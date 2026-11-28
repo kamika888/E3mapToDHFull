@@ -11568,7 +11568,7 @@ event = {
 #There are only two ways to prevent this behavior - turning off the auto-assistance to allies/puppets in general (would have horrible consequences)
 #or putting a trade embargo between Germany and Vichy, which is also very undesirable.
 #better alternative is just to give AI Vichy about as much free oil as it's going to be losing. (around -30 for civilian economy and -50 for military)
-#on top of that, enforcing the "oil shortage" industrial modifier.
+#to make it fair, also enforcing the "oil shortage" industrial modifier.
 
 event = {
 	id = 2401514
@@ -12736,6 +12736,7 @@ event = {
 		#2. Since the above preserves FrontAI and doesn't trigger a full evacuation, after 18 days front control is reverted to france with UK and commonwealth under no_exp_forces
 		#This causes remaining UK troops to disengage from the frontline and also evacuate back to the home area
 		command = { trigger = { NOT = { flag = GAME_VERSION } }		type = event which = 2401703 where = ENG when = 18 } #front_leader_30
+		command = { trigger = { flag = GAME_VERSION }				type = event which = 2401703 where = ENG when = 40 } #front_leader_30
 		command = { 												type = event which = 2400032 where = ENG when =  0 } #invasionNo
 		command = { 												type = event which = 2400033 where = ENG when = 90 } #invasionYes
 		
@@ -12783,10 +12784,22 @@ event = {
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
+		trigger = { country = ENG }
+		#command = { type = local_clrflag which = no_foreign_garrison }
+		command = { type = local_clrflag which = evac_rally_prov }
+		command = { type = local_clrflag which = evac_dest_prov  }
 		command = { type = local_clrflag which = noExpFRA }
-		#command = { trigger = { country = ENG }					type = local_clrflag which = no_foreign_garrison }
-		command = { trigger = { country = ENG }						type = local_clrflag which = evac_rally_prov }
-		command = { trigger = { country = ENG }						type = local_clrflag which = evac_dest_prov  }
+		command = { type = local_clrflag which = noExpNOR }
+		command = { type = ai which = "NOEXP_unenforce.ai"	}
+		command = { type = ai which = "redeployDStandard.ai" }
+		command = { type = ai which = "redeploy30.ai"		}
+		command = { type = ai which = "front_leader30.ai"	}
+		command = { type = ai which = "nations\ENG_postFrance.ai" }
+	}
+	action = {
+		trigger = { NOT = { country = ENG } }
+		command = { type = local_clrflag which = noExpFRA }
+		command = { type = local_clrflag which = noExpNOR }
 		command = { type = ai which = "NOEXP_unenforce.ai"	}
 		command = { type = ai which = "redeployDStandard.ai" }
 		command = { type = ai which = "redeploy30.ai"		}
@@ -12827,7 +12840,7 @@ event = {
 	name = "AI_EVENT"
 	
 	date = { day = 1 month = january year = 1936 }
-	offset = 10
+	offset = 5
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
