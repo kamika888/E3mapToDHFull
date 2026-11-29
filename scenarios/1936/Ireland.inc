@@ -34,7 +34,7 @@ country =
     relation = { tag = BEL value = 75 }
     relation = { tag = BRA value = 20 }
     relation = { tag = CAN value = 75 }
-    relation = { tag = ENG value = 25 }
+    relation = { tag = ENG value = 25 access = yes }
     relation = { tag = ETH value = 100 }
     relation = { tag = FIN value = 50 }
     relation = { tag = VIC value = 25 }
