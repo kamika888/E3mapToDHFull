@@ -521,9 +521,30 @@ $PATCH22_CHUNKS = @(
     @{ Offset = 0x00293847; Data = '6ZUmdACQ' }
 )
 
+# Patch 23: NULL-Safe String Construction Guard (Info Panel Crash Safety Net)
+# FUN_0053EE00 builds the engine's display strings and calls strlen() on its source pointer
+# twice (0x0053EE3A / 0x0053EE57) without any NULL check. When a destructed (stale) CLeader is
+# still referenced by an info panel's leader list, the name accessor returns NULL and the second
+# strlen faults: EIP=0x0053EE3A 'repne scasb' with EDI=0, ECX=0xFFFFFFFF (AV reading address 0).
+# The 5-byte hook at 0x0053EE2F replaces 'or ecx,-1 ; mov edi,esi' with a jump to a cave that
+# substitutes a pointer to an empty string whenever the source pointer is NULL, then resumes the
+# original flow at 0x0053EE34. Non-NULL pointers pass through completely unchanged.
+$SIG23_OFFSET  = 0x0013EE2F
+$ORIG23_SIG    = [byte[]]@(0x83, 0xC9, 0xFF, 0x8B, 0xFE)
+$PATCH23_SIG   = [byte[]]@(0xE9, 0xCC, 0x72, 0x89, 0x00)
+
+$PATCH23_CHUNKS = @(
+    # Hook at 0x0053EE2F / file offset 0x0013EE2F (5 bytes) -> Cave 23 @ 0x00DD6100
+    @{ Offset = 0x0013EE2F; Data = '6cxyiQA=' },
+    # Cave 23 at 0x00DD6100 / file offset 0x00491100 (32 bytes: 19 code + 1 empty string + pad)
+    #   test esi,esi / jnz +5 / mov esi,0x00DD6113 / or ecx,-1 / mov edi,esi / jmp 0x0053EE34
+    @{ Offset = 0x00491100; Data = 'hfZ1Bb4TYd0Ag8n/i/7pIY12/wAAAAAAAAAAAAAAAAA=' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256    = "74E1A03892699D9EF195E5C5F2E098746072D77139A929AA1A376923C9838845"
+$PATCH_SHA256    = "D367C938C94EAA8B542B0A30C5E2DAAC3DC1A5F23467C431294F2F2F8915F379"
+$PREV_V93_SHA256 = "74E1A03892699D9EF195E5C5F2E098746072D77139A929AA1A376923C9838845"
 $PREV_V91_SHA256 = "DCA6FB785261615F5BBCB8A887A3558B63C18ED97C9F720717A394FC4C89D913"
 $PREV_V90_SHA256 = "DA816F5EC549CD0EA2B74D4BD0079C576CB1A7E49C9B3D0ADA107D7376D7E125"
 $PREV_V89_SHA256 = "1B48DAF6C3451C8D1E43DCAE6C21E343C9A8D883CB445388DDA2632BC211A185"
@@ -742,6 +763,13 @@ function Show-Header {
     Write-Host "      - Excludes en-route CInvasionAI armies from exporting local home surplus below nAreaNeed."
     Write-Host "      - Protects InvasionMinGarrisonRatio (default 0.5) of nAreaNeed via corps splitting,"
     Write-Host "        with Marines and Paratroopers exempt. (@ 0x00DD5A00)"
+    Write-Host ""
+    Write-Host "   21. NULL-Safe String Construction Guard (Info Panel Crash Safety Net):"
+    Write-Host "      Engine display strings are built by FUN_0053EE00, which calls strlen() on its source"
+    Write-Host "      pointer with no NULL check, so a stale (already destructed) leader object still listed"
+    Write-Host "      in an info panel faults at 0x0053EE3A (repne scasb, EDI=0). The guard substitutes a"
+    Write-Host "      pointer to an empty string when the source pointer is NULL; valid pointers are unaffected."
+    Write-Host "      (FUN_0053EE00 @ 0x0053EE2F / .mod Cave @ 0x00DD6100)"
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
 
@@ -954,16 +982,26 @@ function Check-FileState([string]$path) {
             $sig22Orig = ((Compare-Object $buf22 $ORIG22_SIG) -eq $null)
             $sig22Patch = ((Compare-Object $buf22 $PATCH22_SIG) -eq $null)
         }
+        $sig23Orig = $false; $sig23Patch = $false
+        if ($fs.Length -ge ($SIG23_OFFSET + 5)) {
+            $null = $fs.Seek($SIG23_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf23 = New-Object byte[] 5
+            $null = $fs.Read($buf23, 0, 5)
+            $sig23Orig = ((Compare-Object $buf23 $ORIG23_SIG) -eq $null)
+            $sig23Patch = ((Compare-Object $buf23 $PATCH23_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch) {
-        $state = "Patched (All Fixes + Theater Evac Mode + Evac Priority + Homeland & Invasion Floor)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch) {
+        $state = "Patched (All Fixes + Theater Evac Mode + Evac Priority + Homeland & Invasion Floor + String Guard)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and -not $sig23Patch) {
+        $state = "Patched (All Fixes + Theater Evac Mode + Evac Priority + Homeland & Invasion Floor, No String Guard)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and -not $sig22Patch) {
         $state = "Patched (All Fixes + Discriminative Garrison + Strat Redep + Nuclear AI + Front AI + Landlocked Allied Staging + Offmap Trade Date Fix + Theater Evacuation Mode)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and -not $sig21Patch) {
@@ -1058,6 +1096,8 @@ function Check-FileState([string]$path) {
         Sig21Patch  = $sig21Patch
         Sig22Orig   = $sig22Orig
         Sig22Patch  = $sig22Patch
+        Sig23Orig   = $sig23Orig
+        Sig23Patch  = $sig23Patch
     }
 }
 
@@ -1221,6 +1261,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 23: NULL-Safe String Construction Guard (@ 0x0053EE2F / 0x00DD6100)
+        foreach ($chunk in $PATCH23_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1364,6 +1411,7 @@ GameVersion = 1
     if (-not $dstState.Sig20Patch)  { $failedSigs += "Patch 20 (Offmap Production Trade Date Corruption Fix)" }
     if (-not $dstState.Sig21Patch)  { $failedSigs += "Patch 21 (Allied Theater Evacuation Mode)" }
     if (-not $dstState.Sig22Patch)  { $failedSigs += "Patch 22 (Homeland Emergency, Evac Priority & InvasionAI Floor)" }
+    if (-not $dstState.Sig23Patch)  { $failedSigs += "Patch 23 (NULL-Safe String Construction Guard)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
