@@ -996,7 +996,7 @@ landunit =
 	landunit =
 	{ 
 		id       = { type = 23500 id = 700 }
-		location = 406 # Pola
+		location = 3357 # Pola
 		name     = "Comando Reggimento San Marco"
 			division = { 
 				id = { type = 23500 id = 701 }

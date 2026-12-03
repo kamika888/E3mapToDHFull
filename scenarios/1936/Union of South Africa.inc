@@ -183,32 +183,39 @@ inventions = { 3000027 }
      location = 1120 
      id       = {  type = 26600 id = 1  } 
      Division = 
+     {  id       = {  type = 26600 id = 6  } 
+       name     = "South African Army HQ" 
+       type     = hq
+	   model    = 2 
+       strength = 90 
+      } 
+     Division = 
      {  id       = {  type = 26600 id = 2  } 
        name     = "1st South African Infantry Division" 
        type     = infantry
 	   model    = 6 
-       strength = 5 
+       strength = 65 
       } 
      Division = 
      {  id       = {  type = 26600 id = 3  } 
        name     = "2nd South African Infantry Division" 
        type     = infantry
 	   model    = 6 
-       strength = 5 
+       strength = 65 
       } 
      Division = 
      {  id       = {  type = 26600 id = 4  } 
        name     = "3rd South African Infantry Division" 
        type     = infantry
 	   model    = 6 
-       strength = 5 
+       strength = 65 
       } 
      Division = 
      {  id       = {  type = 26600 id = 5  } 
        name     = "1st Mounted Commando Division" 
        type     = cavalry
 	   model    = 6 
-       strength = 10 
+       strength = 70 
       } 
     } 
  

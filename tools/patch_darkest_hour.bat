@@ -565,9 +565,26 @@ $PATCH24_CHUNKS = @(
     @{ Offset = 0x00296B2D; Data = '2A0QYt0A' }
 )
 
+# Patch 25: Graph-Based Naval Sea Reachability (@ 0x004ED600 / 0x00DD6488 / 0x00DD6700)
+$SIG25_OFFSET  = 0x000ED600
+$ORIG25_SIG    = [byte[]]@(0x53, 0x56, 0x8B, 0x74, 0x24, 0x10)
+$PATCH25_SIG   = [byte[]]@(0xE9, 0x22, 0x92, 0x8E, 0x00, 0x90)
+
+$PATCH25_CHUNKS = @(
+    # Patch 25 Data block in .mod (@ 0x00DD6700 / file offset 0x00491700, 256 bytes)
+    @{ Offset = 0x00491700; Data = 'AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEVuYWJsZUdyYXBoU2VhUmVhY2hhYmlsaXR5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Patch 25 Code block in .mod (@ 0x00DD6800 / file offset 0x00491800, 886 bytes)
+    @{ Offset = 0x00491800; Data = 'UFFSVrhAZ90AugBn3QDoqPv//15aWVjppEj//1NWi3QkEOnfbXH/gz0AZ90AAHTshcl06IN8JAQAdOFVieWD7EBTVleJTfyhtCerAIXAD4QXAwAAiUX4ixWQdocAhdIPjgYDAACJVfSLQRKFwA+O+AIAADnQD43wAgAAiUXwi3UMhfYPjuICAAA51g+N2gIAAGn+sgQAAAN9+Il97DnwdSqAuYABAAAAD4W9AgAAi4FUAgAAg/gID4SqAgAAg/gJD4ShAgAA6aACAACDuVQCAAAID4WTAgAAg79UAgAACA+FhgIAAIC5gAEAAAAPhXkCAACAv4ABAAAAD4VsAgAA/3UI6Llocf+EwA+FXAIAAP91CItN7OimaHH/hMAPhUkCAACLTfSDwQOD4fyJTeiDPQRn3QAAdAqhCGfdADtF9H03i1X0jQSRUOgP+pz/g8QEhcAPhAECAACjBGfdAANF6KMMZ90Ai030iQ0IZ90AxwUQZ90AAAAAAKEwNYkAMckx0oXAdA2LSBSB4f///wAPt1AYiU3kiVXgi3UIOzUQZ90AdTE7BRRn3QB1KYtd+DsdJGfdAHUeOw0YZ90AdRY7FRxn3QB1DoE9IGfdAP8AAABzAutJiz0EZ90Ai03owekCMcD886uhMDWJAIt1CItd+ItN5ItV4Ik1EGfdAKMUZ90AiR0kZ90AiQ0YZ90AiRUcZ90AxwUgZ90AAQAAAIs1BGfdAItF8IoUBotNDIocDoTSdAo42g+UwOkwAQAAhNsPhSYBAACB7FACAACJ54l9xLmUAAAAMcD886uLfcTHBziIfgCLRQiJh0gCAAChIGfdAI1IAYkNIGfdAIlFzItV8IgEFos9DGfdAIkXx0XYAAAAAMdF1AEAAACLRdg7RdQPjaAAAACLFIdAiUXYacqyBAAAA034iU3ci4GQAgAAhcB+14uZmAIAAIXbdM2JRciLkXQEAACJVdDHgXQEAAAAAAAAiwOFwH5EO0X0fT+APAYAdTlp0LIEAAADVfiDulQCAAAIdSdTUotF3FBQ/3XEMcnoerRl/4TAdBKLA4pNzIgMBotV1IkEl0KJVdSDwwz/Tch1rotN3ItF0ImBdAQAAOlU////gcRQAgAAi0UMigwGOk3MD5TA6xSLTfxfXluJ7F3ptfz//7AB6wIwwF9eW4nsXcIIAA==' },
+    # Hook_P25_INIChain (@ 0xdd6488 / file offset 0x00491488, 5 bytes)
+    @{ Offset = 0x00491488; Data = '6XMDAAA=' },
+    # Hook_P25_CanSeaReach (@ 0x4ed600 / file offset 0x000ED600, 6 bytes)
+    @{ Offset = 0x000ED600; Data = '6SKSjgCQ' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256    = "6DA86834F48CD9FF7E8B1C0E1252B0C7B93B52E58F718AB14F83B90EEC9B50C2"
+$PATCH_SHA256    = "E4384DA41687882EC4D3B8435A43C49216A46B5FB190248375B64A9F7666D802"
+$PREV_V94_SHA256 = "6DA86834F48CD9FF7E8B1C0E1252B0C7B93B52E58F718AB14F83B90EEC9B50C2"
 $PREV_V93_SHA256 = "74E1A03892699D9EF195E5C5F2E098746072D77139A929AA1A376923C9838845"
 $PREV_V91_SHA256 = "DCA6FB785261615F5BBCB8A887A3558B63C18ED97C9F720717A394FC4C89D913"
 $PREV_V90_SHA256 = "DA816F5EC549CD0EA2B74D4BD0079C576CB1A7E49C9B3D0ADA107D7376D7E125"
@@ -1022,15 +1039,25 @@ function Check-FileState([string]$path) {
             $sig24Orig = ((Compare-Object $buf24 $ORIG24_SIG) -eq $null)
             $sig24Patch = ((Compare-Object $buf24 $PATCH24_SIG) -eq $null)
         }
+        $sig25Orig = $false; $sig25Patch = $false
+        if ($fs.Length -ge ($SIG25_OFFSET + 6)) {
+            $null = $fs.Seek($SIG25_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf25 = New-Object byte[] 6
+            $null = $fs.Read($buf25, 0, 6)
+            $sig25Orig = ((Compare-Object $buf25 $ORIG25_SIG) -eq $null)
+            $sig25Patch = ((Compare-Object $buf25 $PATCH25_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and -not $sig25Patch) {
         $state = "Patched (All Fixes + Theater Evac + Invasion Floor + String Guard + FrontAI Rebalancing)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and -not $sig24Patch) {
         $state = "Patched (All Fixes + Theater Evac Mode + Evac Priority + Homeland & Invasion Floor + String Guard)"
@@ -1134,6 +1161,8 @@ function Check-FileState([string]$path) {
         Sig23Patch  = $sig23Patch
         Sig24Orig   = $sig24Orig
         Sig24Patch  = $sig24Patch
+        Sig25Orig   = $sig25Orig
+        Sig25Patch  = $sig25Patch
     }
 }
 
@@ -1311,6 +1340,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 25: Graph-Based Naval Sea Reachability (@ 0x004ED600 / 0x00DD6700)
+        foreach ($chunk in $PATCH25_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1456,6 +1492,7 @@ GameVersion = 1
     if (-not $dstState.Sig22Patch)  { $failedSigs += "Patch 22 (Homeland Emergency, Evac Priority & InvasionAI Floor)" }
     if (-not $dstState.Sig23Patch)  { $failedSigs += "Patch 23 (NULL-Safe String Construction Guard)" }
     if (-not $dstState.Sig24Patch)  { $failedSigs += "Patch 24 (FrontAI Rebalancing & Recapture Guard)" }
+    if (-not $dstState.Sig25Patch)  { $failedSigs += "Patch 25 (Graph-Based Naval Sea Reachability)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

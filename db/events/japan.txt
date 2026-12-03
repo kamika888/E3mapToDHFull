@@ -790,6 +790,7 @@ event = {
 		command = { type = relation which = CSX value = -50 }
 		command = { type = capital which = 2551 } # Chongqing +
 		#command = { type = secedeprovince which = JAP value = 1337 when = 1 }
+		command = { type = local_setflag which = stem_evac_modifier value = 100 }
 	}
 }
 
@@ -836,11 +837,12 @@ event = {
 		command = { type = damage_division 			which = 22400 value = 28  where = 50 }
 		command = { type = damage_division 			which = 22300 value = 182 where = 50 }
 		
-		command = { type = ground_def_eff 	when = 1	 value = -0.45 } #-15
-		command = { type = max_organization which = land value = -40   } #-10
-		command = { type = morale 			which = land value = -25   } #-10
+		command = { type = ground_def_eff 			when = 1	 value = -0.45 } #-15
+		command = { type = max_organization 		which = land value = -40   } #-10
+		command = { type = morale 					which = land value = -25   } #-10
 		
 		command = { type = local_setflag 			which = 1330110082 }
+		command = { type = local_setflag			which = stem_evac_modifier value = 100 }
 	}
 
 	action = {
@@ -873,7 +875,10 @@ event = {
 
 	trigger = {
 		event = 1330110083
-		local_flag = 1330110082
+		OR = {
+			event = 1330110082
+			NOT = { local_flag = 1330110083 }
+		}
 		OR = {
 			flag = { which = japChi when = 1 value = 30  }
 			event = { id = 1330110081  days = 90 } #JAP Bloody Saturday / three months
@@ -895,11 +900,12 @@ event = {
 
 	action = {
 		name = ACTION_NAME_GREAT
-		command = { type = dissent 				value = -1 }
-		command = { type = ground_def_eff 		when  = 1	 value = 0.15 }
-		command = { type = morale 				which = land value = 10   }
-		command = { type = max_organization 	which = land value = 10   }
-		#command = { type = strength 			which = land when = 1 where = 0 org = 1 value = 0.10 } 
+		command = { 										type = dissent				value = -1 }
+		command = { 										type = local_setflag		which = stem_evac_modifier value = 50 }
+		command = { trigger = { local_flag = 1330110083 }	type = ground_def_eff 		when  = 1	 value = 0.15 }
+		command = { trigger = { local_flag = 1330110083 }	type = morale 				which = land value = 10   }
+		command = { trigger = { local_flag = 1330110083 }	type = max_organization 	which = land value = 10   }
+		#command = { trigger = { local_flag = 1330110083 }	type = strength 			which = land when = 1 where = 0 org = 1 value = 0.10 } 
 	}
 }
 

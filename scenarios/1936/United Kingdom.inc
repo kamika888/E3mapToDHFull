@@ -6,7 +6,7 @@ country =
 { tag                    = ENG
   ai_settings			 = { flags = { RESInit = 1 WARDebt = 20 ideology = 5 } }
   capital                = 19
-	manpower               = 20 
+	manpower               = 70 
 	dissent 			   = 10
 	energy                 = 60400
 	metal                  = 30200
@@ -312,7 +312,7 @@ techapps               = {
 #Interwar Armoured Car 
 2860 2870 2880 2020
 #Armor 
-7600 7610 2620 2010 2630 2640 2646 2650
+7600 7610 2620 2010 2630 2640 2646 2650 2030
 #Great War Heavy Field Artillery 
 2290 2300 2310 2900 2910 2920
 #Early Static Anti-Air Artillery 
@@ -560,8 +560,8 @@ landunit =
      Division = 
      {  id       = {  type = 12700 id = 511  } 
        name     = "52nd (Lowland) Division" 
-       type     = infantry 
-	   model    = 5
+       type     = bergsjaeger 
+	   model    = 7
        strength = 10
       }  
      Division = 
@@ -863,7 +863,14 @@ landunit =
      id       = {  type = 12700 id = 55  } 
      Division = 
      {  id       = {  type = 12700 id = 56  } 
-       name     = "King's African Rifles" 
+       name     = "King's African Rifles 1" 
+       type     = militia 
+	   model    = 3
+       strength = 70
+      } 
+     Division = 
+     {  id       = {  type = 12700 id = 550  } 
+       name     = "King's African Rifles 2" 
        type     = militia 
 	   model    = 3
        strength = 70
@@ -879,6 +886,105 @@ landunit =
        type     = garrison 
 	   model    = 3
        strength = 30
+      } 
+    } 
+   landunit = 
+   {  name     = "Middle East Army" 
+     location = 900 
+     id       = {  type = 12700 id = 532  } 
+     Division = 
+     {  id       = {  type = 12700 id = 533  } 
+       name     = "Middle East Army" 
+       type     = hq 
+	   model    = 2
+       strength = 100
+      } 
+    } 
+   landunit = 
+   {  name     = "Egypt Armoured Division" 
+     location = 900 
+     id       = {  type = 12700 id = 534  } 
+     Division = 
+     {  id       = {  type = 12700 id = 535  } 
+       name     = "Egypt Armoured Division" 
+       type     = light_armor 
+	   model    = 0
+       strength = 20
+      } 
+    } 
+   landunit = 
+   {  name     = "Cyprus Defense Force" 
+     location = 444 
+     id       = {  type = 12700 id = 536  } 
+     Division = 
+     {  id       = {  type = 12700 id = 537  } 
+       name     = "Cyprus Defense Force" 
+       type     = garrison 
+	   model    = 3
+       strength = 10
+	   locked   = yes
+      } 
+    } 
+   landunit = 
+   {  name     = "British Indian Army" 
+     location = 1469 
+     id       = {  type = 12700 id = 538  } 
+     Division = 
+     {  id       = {  type = 12700 id = 539  } 
+       name     = "British Indian Army" 
+       type     = hq 
+	   model    = 2
+       strength = 100
+      } 
+    } 
+   landunit = 
+   {  name     = "Arab Camel Corps" 
+     location = 1066 
+     id       = {  type = 12700 id = 540  } 
+     Division = 
+     {  id       = {  type = 12700 id = 541  } 
+       name     = "Arab Camel Corps" 
+       type     = cavalry 
+	   model    = 10
+       strength = 20
+      } 
+    } 
+   landunit = 
+   {  name     = "Arab Rifle Corps" 
+     location = 1066 
+     id       = {  type = 12700 id = 542  } 
+     Division = 
+     {  id       = {  type = 12700 id = 543  } 
+       name     = "Arab Rifle Corps" 
+       type     = militia 
+	   model    = 3
+       strength = 50
+      } 
+    } 
+   landunit = 
+   {  name     = "Arab Legion" 
+     location = 1796 
+     id       = {  type = 12700 id = 544  } 
+     Division = 
+     {  id       = {  type = 12700 id = 545  } 
+       name     = "Arab Legion" 
+       type     = militia 
+	   model    = 3
+       strength = 30
+      } 
+    } 
+   landunit = 
+   {  name     = "Cairo Brigade" 
+     location = 903 
+     id       = {  type = 12700 id = 546  } 
+     Division = 
+     {  id       = {  type = 12700 id = 547  } 
+       name     = "Cairo Brigade" 
+       type     = infantry 
+	   model    = 8
+       strength = 60
+	   extra    = artillery
+	   brigade_model = 4
       } 
     } 
    # ################# 
@@ -2117,6 +2223,23 @@ landunit =
     } 
 	
 	
+	# Land Divisions Under Construction# 
+	division_development = {
+		name  = "1st Armored Division" 
+		type  = light_armor 
+		model = 0 
+		cost  = 10 
+		id    = {  type = 12700 id = 548  } 
+		date  = {  year = 1936 month = january day = 28  } 
+	} 
+	division_development = {
+		name  = "Royal Marine Division" 
+		type  = marine 
+		model = 2 
+		cost  = 5 
+		id    = {  type = 12700 id = 549  } 
+		date  = {  year = 1936 month = april day = 28  } 
+	} 
 	# Warships Under Construction# 
 	division_development = {
 		name  = "HMS Warspite" # 1934-37 refit

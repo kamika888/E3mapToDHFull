@@ -6552,6 +6552,7 @@ event = {
 
 	action = {
 		command = { type = ai which = "nations\GER_POL.ai" }
+		command = { type = local_setflag which = stem_evac_modifier value = 20 }
 	}
 }
 
@@ -6584,6 +6585,7 @@ event = {
 
 	action = {
 		command = { type = ai which = "nations\GER_FRA.ai" }
+		command = { type = local_setflag which = stem_evac_modifier value = 20 }
 	}
 }
 
@@ -8886,6 +8888,7 @@ event = {
 	action = {
 		command = { type = ai 				which = "nations\JAP_prep.ai" }
 		command = { type = local_setflag	which = warPrep }
+		command = { type = local_setflag	which = strict_front_release }
 		
 		command = { type = remove_units which = all where = -3 when = 0 value = 3086 } #just in case
 		command = { trigger = { NOT = { control = { province = 3086 } } } type = secedeprovince	which = JAP value = 3086 when = 2 } #just in case
@@ -8926,6 +8929,7 @@ event = {
 		command = { trigger = { NOT = { flag = GAME_VERSION } }	type = ai which = "redeployDStandard.ai" }
 		command = { trigger = { flag = GAME_VERSION }			type = ai which = "redeployDMiddle.ai" }
 		command = { type = local_clrflag	which = warPrep }
+		command = { type = local_clrflag	which = strict_front_release }
 	}
 }
 
@@ -10194,6 +10198,7 @@ event = {
 	trigger = {
 		ai = yes
 		NOT = { war = { country = SOV } }
+		NOT = { flag = { which = GAME_VERSION when = 1 value = 1 } }
 		area = { area = "Jilin" 		country = -3 data = 1 }
 		area = { area = "Heilongjiang" 	country = -3 data = 1 }
 		area = { area = "Liaoning" 		country = -3 data = 1 }
@@ -10257,6 +10262,7 @@ event = {
 		NOT = { event = 2011202 }
 		OR = {
 			NOT = { ai = JAP }
+			flag = { which = GAME_VERSION when = 1 value = 1 }
 			AND = {
 				war = { country = JAP country = SOV }
 				NOT = { non_aggression = { country = JAP country = SOV } }
@@ -10665,7 +10671,7 @@ event = {
 			}
 			AND = {
 				country = CHI
-				army = 450
+				army = 500
 			}
 			AND = {
 				policy = { type = professional_army value = 8 } #General Mob C
@@ -12731,7 +12737,7 @@ event = {
 		command = {  												type = ai which = "front_leader.ai" } #front_leader_300
 		#command = { 												type = local_setflag which = no_foreign_garrison value = 2 }
 		command = { 												type = local_setflag which = evac_rally_prov value = 1720 }
-		command = { 												type = local_setflag which = evac_dest_prov  value = 21   } #Portsmouth (auto-fallback if lost)
+		command = { 												type = local_setflag which = evac_dest_prov  value = 23   } #Plymouth (auto-fallback if lost)
 		command = { 												type = event which = 2400040 where = VIC when = 0  } #exp_0
 		command = { 												type = event which = 2400043 where = VIC when = 30 } #exp_30
 		
@@ -13097,6 +13103,60 @@ event = {
 
 	action = {
 		command = { type = remove_claim_region which = "Italy" }
+	}
+}
+
+#Commonwealth deliver troops directly to England rather than to France at start
+
+event = {
+	id = 2401715
+	random = no 
+	tag = { CAN U02 SAF }
+	persistent = yes
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		NOT = { local_flag = 2401715 }
+		flag = { which = GAME_VERSION when = 1 value = 1 }
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 30
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = local_setflag which = 2401715 }
+		command = { type = ai which = "nations\ENG_commonwealth.ai" }
+	}
+}
+
+event = {
+	id = 2401716
+	random = no 
+	tag = { U02 }
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		atwar = yes
+		NOT = { local_flag = noExpFRA }
+		OR = {
+			NOT = {	flag = { which = GAME_VERSION when = 1 value = 1 } }
+			army = { size = 110 country = ENG }
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 20
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = ai which = "NOEXP_unenforce.ai"	}
 	}
 }
 

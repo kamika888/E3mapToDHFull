@@ -8,7 +8,7 @@ country =
   belligerence           = 3
   ai					 = "EXP_1.ai"
   capital                = 1184
-	manpower               = 2317
+	manpower               = 1317
 	# Resource Reserves 
 	energy                 = 46000 
 	metal                  = 28000 
