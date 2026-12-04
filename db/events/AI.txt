@@ -956,6 +956,24 @@ event = {
 	}
 }
 
+##########################
+# Evac flags clear
+##########################
+
+event = {
+	id = 2400067
+	random = no 
+	persistent = yes
+	
+	name = "AI_EVENT"	
+
+	action = {
+		trigger = { NOT = { local_flag = forceEvac } }
+		command = { type = local_clrflag which = evac_rally_prov  }
+		command = { type = local_clrflag which = evac_dest_prov   }
+	}
+}
+
 ###############################################
 # morale collapses/recovers events
 ###############################################
@@ -6150,7 +6168,7 @@ event = {
 			war = { country = SOV }
 			war = { country = USA }
 		}
-		NOT = { area = { area = "Chahar"	country = MEN data = 1 value = 75 } }
+		NOT = { area = { area = "Chahar"	country = MEN data = 1 value = 85 } }
 	}
 
 	name = "AI_EVENT"
@@ -10439,6 +10457,9 @@ event = {
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
+		command = { type = local_setflag which = garSpec }
+		command = { type = local_setflag which = gar value = 50 }
+		command = { type = ai which = "garrison50.ai" }
 		command = { type = ai which = "nations\SOV_FIN.ai" }
 	}
 }
@@ -12574,7 +12595,9 @@ event = {
 		ai = yes
 		local_flag = AllInit
 		alliance = { country = ENG } #Includes england itself
+		NOT = { country = NOR }
 		war = { country = GER }
+		NOT = { war = { country = GER country = BEL } }
 		OR = {
 			region = { region = "Norway" country = -2 data = 1 value = 60 }	#Losing in Norway
 			control = { province = 56 data = -2 }							#Lost Paris
@@ -12588,6 +12611,7 @@ event = {
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
+		trigger = { NOT = { flag = GAME_VERSION } }
 		command = { type = local_setflag which = noExpNOR }
 		#command = { trigger = { NOT = { local_flag = noExpFRA } } 	type = ai which = "noExpNOR.ai" }
 		#command = { trigger = { 		local_flag = noExpFRA 	} 	type = ai which = "noExpNORFRA.ai" }
@@ -12671,6 +12695,19 @@ event = {
 		command = { type = local_clrflag which = norEvc2 }
 		command = { type = local_clrflag which = norEvc3 }
 	}
+	action = {
+		trigger = { flag = GAME_VERSION }
+		command = { type = local_setflag which = noExpNOR }
+		command = { type = ai which = "noExpNOR.ai" }
+		command = { type = local_setflag which = evac_rally_prov value = 2276 }
+		command = { type = local_setflag which = evac_dest_prov  value = 5    } #Kirkwall
+		
+		
+		command = { trigger = { country = ENG } type = event which = 2401714 where = NOR when = 0  }
+		command = { trigger = { country = VIC } type = add_corps 	value = naval where = 125 }
+		command = { trigger = { country = VIC } type = add_division value = transport when = 1 }
+		command = { type = event which = 2400067 where = -1 when = 30  }
+	}
 }
 
 #Evacuate troops from France / Dunkirk
@@ -12726,6 +12763,7 @@ event = {
 		command = { type = local_setflag which = noExpFRA }
 		command = { type = local_setflag which = noExpNOR }
 		command = { type = local_setflag which = 2401701  }
+		command = { type = local_setflag which = forceEvac }
 
 		command = { 												type = ai which = "redeployDLow.ai" }
 		command = { 												type = ai which = "redeploy90.ai"  }
@@ -12798,6 +12836,7 @@ event = {
 		#command = { type = local_clrflag which = no_foreign_garrison }
 		command = { type = local_clrflag which = evac_rally_prov }
 		command = { type = local_clrflag which = evac_dest_prov  }
+		command = { type = local_clrflag which = forceEvac }
 		command = { type = local_clrflag which = noExpFRA }
 		command = { type = local_clrflag which = noExpNOR }
 		command = { type = ai which = "NOEXP_unenforce.ai"	}
@@ -12898,7 +12937,7 @@ event = {
 			event = { id = 2006012 days = 60 } #two months from italy joining the war
 		}
 		OR = {
-			NOT = { war = { country = U04 } }
+			NOT = { exists = U04 }
 			NOT = { non_aggression = { country = U04 } }
 		}
 	}
@@ -13106,6 +13145,45 @@ event = {
 	}
 }
 
+event = {
+	id = 2401714
+	random = no 
+	country = NOR
+	
+	trigger = {	
+		OR = {
+			flag = "ENGINE:SILENT_EVENT"
+			random = 100
+		}
+	}
+
+	name = "AI_EVENT"
+
+	action = {
+		command = {  }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+		command = { type = switch_allegiance which = -2 where = ENG }
+	}
+}
+
 #Commonwealth deliver troops directly to England rather than to France at start
 
 event = {
@@ -13142,6 +13220,7 @@ event = {
 		ai = yes
 		local_flag = AllInit
 		atwar = yes
+		local_flag = 2401715
 		NOT = { local_flag = noExpFRA }
 		OR = {
 			NOT = {	flag = { which = GAME_VERSION when = 1 value = 1 } }
@@ -21573,6 +21652,7 @@ event = {
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
+		NOT = { flag = GAME_VERSION }
 		war		 = { country = GER }
 		alliance = { country = VIC }
 		control = { province = 20	data = -3 }

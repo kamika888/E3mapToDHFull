@@ -4,7 +4,7 @@
 
 country =
 { tag                    = FIN
-	ai_settings			  = { flags = { RESInit = 1 popularMobilization = 1 ideology = 5 } }
+	ai_settings			  = { flags = { RESInit = 1 ideology = 5 } }
 	# Resource Reserves 
 	energy                 = 900
 	metal                  = 450
@@ -331,27 +331,27 @@ inventions = { 3000027 }
 	   brigade_model = 2
       } 
     } 
-   landunit = 
-   {  location = 142 
-     name     = "III Armeijakunta" 
-     id       = {  type = 32000 id = 18  } 
-     Division = 
-     {  id    = {  type = 32000 id = 19  } 
-       name  = "8. Divisioona" 
-	   strength   = 5
-       type  = infantry 
-       model = 7 
-      } 
-     Division = 
-     {  id    = {  type = 32000 id = 20  } 
-       name  = "10. Divisioona" 
-	   strength   = 5
-       type  = infantry 
-       model = 7 
-       extra = anti_air 
-	   brigade_model = 2
-      } 
-    } 
+#   landunit = 
+#   {  location = 142 
+#     name     = "III Armeijakunta" 
+#     id       = {  type = 32000 id = 18  } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 19  } 
+#       name  = "8. Divisioona" 
+#	   strength   = 5
+#       type  = infantry 
+#       model = 7 
+#      } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 20  } 
+#       name  = "10. Divisioona" 
+#	   strength   = 5
+#       type  = infantry 
+#       model = 7 
+#       extra = anti_air 
+#	   brigade_model = 2
+#      } 
+#    } 
    landunit = 
    {  location = 142 
      name     = "IV Armeijakunta" 
@@ -371,48 +371,48 @@ inventions = { 3000027 }
        model = 5 
       } 
     } 
-   landunit = 
-   {  location = 142 
-     name     = "VII Armeijakunta" 
-     id       = {  type = 32000 id = 24  } 
-     Division = 
-     {  id    = {  type = 32000 id = 25  } 
-       name  = "7. Divisioona" 
-	   strength   = 5
-       type  = infantry 
-       model = 6 
-      } 
-     Division = 
-     {  id    = {  type = 32000 id = 26  } 
-       name  = "19. Divisioona" 
-	   strength   = 5
-       type  = infantry 
-       model = 6 
-       extra = anti_air 
-	   brigade_model = 2
-      } 
-    } 
-   landunit = 
-   {  location = 142 
-     name     = "Kenttätäydennysprikaati" 
-     id       = {  type = 32000 id = 27  } 
-     Division = 
-     {  id    = {  type = 32000 id = 28  } 
-       name  = "21. Divisioona"
-	   strength   = 5	   
-       type  = infantry 
-       model = 6 
-      } 
-     Division = 
-     {  id    = {  type = 32000 id = 29  } 
-       name  = "23. Divisioona"
-	   strength   = 5	   
-       type  = infantry 
-       model = 6 
-       extra = anti_air 
-	   brigade_model = 2
-      } 
-    } 
+#   landunit = 
+#   {  location = 142 
+#     name     = "VII Armeijakunta" 
+#     id       = {  type = 32000 id = 24  } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 25  } 
+#       name  = "7. Divisioona" 
+#	   strength   = 5
+#       type  = infantry 
+#       model = 6 
+#      } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 26  } 
+#       name  = "19. Divisioona" 
+#	   strength   = 5
+#       type  = infantry 
+#       model = 6 
+#       extra = anti_air 
+#	   brigade_model = 2
+#      } 
+#    } 
+#   landunit = 
+#   {  location = 142 
+#     name     = "Kenttätäydennysprikaati" 
+#     id       = {  type = 32000 id = 27  } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 28  } 
+#       name  = "21. Divisioona"
+#	   strength   = 5	   
+#       type  = infantry 
+#       model = 6 
+#      } 
+#     Division = 
+#     {  id    = {  type = 32000 id = 29  } 
+#       name  = "23. Divisioona"
+#	   strength   = 5	   
+#       type  = infantry 
+#       model = 6 
+#       extra = anti_air 
+#	   brigade_model = 2
+#      } 
+#    } 
 
   airunit =
   { id = { type = 32000 id = 37 }
