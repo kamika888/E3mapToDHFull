@@ -581,9 +581,47 @@ $PATCH25_CHUNKS = @(
     @{ Offset = 0x000ED600; Data = '6SKSjgCQ' }
 )
 
+# Patch 26: Immediate Recall of Expeditionary Forces to no_exp_forces_to (@ 0x00691FC3 / 0x00DD6817 / 0x00DD6C00)
+$SIG26_OFFSET  = 0x00291FC3
+$ORIG26_SIG    = [byte[]]@(0x8B, 0x8F, 0xDA, 0x12, 0x00, 0x00)
+$PATCH26_SIG   = [byte[]]@(0xE9, 0x94, 0x4C, 0x74, 0x00, 0x90)
+
+$PATCH26_CHUNKS = @(
+    # Patch 26 Data block in .mod (@ 0x00DD6C00 / file offset 0x00491C00, 64 bytes)
+    @{ Offset = 0x00491C00; Data = 'AQAAAAAAAAAAAAAAAAAAAFJlY2FsbE5vRXhwRm9yY2VzVG8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Patch 26 Code block in .mod (@ 0x00DD6C40 / file offset 0x00491C40, 91 bytes)
+    @{ Offset = 0x00491C40; Data = 'UFFSVrgQbN0AugBs3QDoaPf//15aWVjpZET//4M9AGzdAAB0KItDCoXAdCGLgCABAACFwHQXi1cGUo2IuAAAAIsB/1AkhMAPhdOzi/+LQwqLj9oSAADpLrOL/w==' },
+    # Hook_P26_INIChain (@ 0xdd6817 / file offset 0x00491817, 5 bytes)
+    @{ Offset = 0x00491817; Data = '6SQEAAA=' },
+    # Hook_P26_RecallNoExp (@ 0x691fc3 / file offset 0x00291FC3, 6 bytes)
+    @{ Offset = 0x00291FC3; Data = '6ZRMdACQ' }
+)
+
+# Patch 27: Non-Belligerent Province Flip Prevention & Stranded Land Unit Redeployment (@ 0x005AFE3E / 0x0051F731 / 0x005B9E3D / 0x00DD6C57 / 0x00DD6D00)
+$SIG27_OFFSET  = 0x001AFE3E
+$ORIG27_SIG    = [byte[]]@(0x8B, 0x86, 0x48, 0x02, 0x00, 0x00)
+$PATCH27_SIG   = [byte[]]@(0xE9, 0x3F, 0x6F, 0x82, 0x00, 0x90)
+
+$PATCH27_CHUNKS = @(
+    # Patch 27 Data block in .mod (@ 0x00DD6D00 / file offset 0x00491D00, 64 bytes)
+    @{ Offset = 0x00491D00; Data = 'AQAAAAAAAABFbmdpbmUAAEZpeFN0cmFuZGVkTm9uQmVsbGlnZXJlbnRVbml0cwAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Patch 27 Code block in .mod (@ 0x00DD6D40 / file offset 0x00491D40, 496 bytes)
+    @{ Offset = 0x00491D40; Data = 'UFFSaDAIiABqEGjwqtwAaGBj3QBoEG3dAGgIbd0A/xXsqtwAoPCq3ACEwHQNPDAPlcAPtsCjAG3dAFpZWOk+Q///gz0Abd0AAHQni4ZIAgAAhcB0HYuP2AMAAIXJdBM5wXQPi1EGicFS6NJEZ/+EwHQLi4ZIAgAA6YeQff/pkpB9/1NWV4nOhfYPhNcAAACAvn0BAAAAD4XKAAAAg34mAA+EwAAAAIO+dgEAAAAPhbMAAACAvnsBAAAAD4WmAAAAi4YcAQAAjY4cAQAA/1AEhcAPhY8AAACJ8egSRHT/iceF/w+EfgAAAIn56AEhcf+EwA+EbwAAAIuf2AMAAIXbD4RhAAAAi4ZIAgAAhcAPhFMAAAA52A+ESwAAAItQBlKJ2egaRGf/hMB1PGoAV4uOSAIAAOiowWz/hMB1KouGSAIAAIuI2hIAAIXJdAuLgTA7AAA7QwZ0D4nx6NK4dP852HQEsAHrAjDAX15bw4M9AG3dAAB0KYsGifH/UCiEwHQegL6EAQAAAHULifHo8v7//4TAdQXpj4p0/+kRiXT/ifHoS0N0/+lOiHT/i1XwhdJ0OoM9AG3dAAB0KYsCidH/UCiEwHQbi03w6LX+//+EwHQai1XwxoKEAQAAAelNL37/i1Xwi0IM6Rgvfv/pbDF+/w==' },
+    # Hook_P27_INIChain (@ 0xdd6c57 / file offset 0x00491C57, 5 bytes)
+    @{ Offset = 0x00491C57; Data = '6eQAAAA=' },
+    # Hook_P27_BlockNonBelligerentCap (@ 0x5afe3e / file offset 0x001AFE3E, 6 bytes)
+    @{ Offset = 0x001AFE3E; Data = '6T9vggCQ' },
+    # Hook_P27_DetectStrandedLand (@ 0x51f731 / file offset 0x0011F731, 7 bytes)
+    @{ Offset = 0x0011F731; Data = '6XZ3iwCQkA==' },
+    # Hook_P27_Cmd36Validate (@ 0x5b9e3d / file offset 0x001B9E3D, 6 bytes)
+    @{ Offset = 0x001B9E3D; Data = '6ajQgQCQ' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256    = "E4384DA41687882EC4D3B8435A43C49216A46B5FB190248375B64A9F7666D802"
+$PATCH_SHA256    = "4073DB50449D602BCFB46BD9B7B9FC14283513F21F5C58C051635CF565070377"
+$PREV_V96_SHA256 = "4DB8290307F0D01996A4AF4BC3857E0F5430E77930108CBC33E0BE59D29A4321"
+$PREV_V95_SHA256 = "E4384DA41687882EC4D3B8435A43C49216A46B5FB190248375B64A9F7666D802"
 $PREV_V94_SHA256 = "6DA86834F48CD9FF7E8B1C0E1252B0C7B93B52E58F718AB14F83B90EEC9B50C2"
 $PREV_V93_SHA256 = "74E1A03892699D9EF195E5C5F2E098746072D77139A929AA1A376923C9838845"
 $PREV_V91_SHA256 = "DCA6FB785261615F5BBCB8A887A3558B63C18ED97C9F720717A394FC4C89D913"
@@ -1047,15 +1085,35 @@ function Check-FileState([string]$path) {
             $sig25Orig = ((Compare-Object $buf25 $ORIG25_SIG) -eq $null)
             $sig25Patch = ((Compare-Object $buf25 $PATCH25_SIG) -eq $null)
         }
+        $sig26Orig = $false; $sig26Patch = $false
+        if ($fs.Length -ge ($SIG26_OFFSET + 6)) {
+            $null = $fs.Seek($SIG26_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf26 = New-Object byte[] 6
+            $null = $fs.Read($buf26, 0, 6)
+            $sig26Orig = ((Compare-Object $buf26 $ORIG26_SIG) -eq $null)
+            $sig26Patch = ((Compare-Object $buf26 $PATCH26_SIG) -eq $null)
+        }
+        $sig27Orig = $false; $sig27Patch = $false
+        if ($fs.Length -ge ($SIG27_OFFSET + 6)) {
+            $null = $fs.Seek($SIG27_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf27 = New-Object byte[] 6
+            $null = $fs.Read($buf27, 0, 6)
+            $sig27Orig = ((Compare-Object $buf27 $ORIG27_SIG) -eq $null)
+            $sig27Patch = ((Compare-Object $buf27 $PATCH27_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and -not $sig27Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and -not $sig26Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and -not $sig25Patch) {
         $state = "Patched (All Fixes + Theater Evac + Invasion Floor + String Guard + FrontAI Rebalancing)"
@@ -1163,6 +1221,10 @@ function Check-FileState([string]$path) {
         Sig24Patch  = $sig24Patch
         Sig25Orig   = $sig25Orig
         Sig25Patch  = $sig25Patch
+        Sig26Orig   = $sig26Orig
+        Sig26Patch  = $sig26Patch
+        Sig27Orig   = $sig27Orig
+        Sig27Patch  = $sig27Patch
     }
 }
 
@@ -1347,6 +1409,20 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 26: Immediate Recall of Expeditionary Forces to no_exp_forces_to (@ 0x00691FC3 / 0x00DD6C00)
+        foreach ($chunk in $PATCH26_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
+        # Patch 27: Non-Belligerent Province Flip Prevention & Stranded Land Unit Redeployment (@ 0x005AFE3E / 0x0051F731 / 0x005B9E3D / 0x00DD6D00)
+        foreach ($chunk in $PATCH27_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1493,6 +1569,8 @@ GameVersion = 1
     if (-not $dstState.Sig23Patch)  { $failedSigs += "Patch 23 (NULL-Safe String Construction Guard)" }
     if (-not $dstState.Sig24Patch)  { $failedSigs += "Patch 24 (FrontAI Rebalancing & Recapture Guard)" }
     if (-not $dstState.Sig25Patch)  { $failedSigs += "Patch 25 (Graph-Based Naval Sea Reachability)" }
+    if (-not $dstState.Sig26Patch)  { $failedSigs += "Patch 26 (Immediate Exp Force Recall for no_exp_forces_to)" }
+    if (-not $dstState.Sig27Patch)  { $failedSigs += "Patch 27 (Non-Belligerent Flip & Stranded Land Redeployment)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

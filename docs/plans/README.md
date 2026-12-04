@@ -30,6 +30,7 @@ This directory contains comprehensive architectural documentation, reverse engin
 | **Patch 18 Ext** | Graphics & UI Rendering Performance (Patches A + B) | `0x0040FF00`, `0x00409040`, `0x00405B85`, `0x004066F0`, `0x0040671F`, `0x0040674D`, `0x00406160`, `0x0040D787`, `0x00404CA7` | `0x00DD2BB0-0x00DD2EC9` (.mod cave) | Automatic | [`plan_graphics_rendering_performance.md`](plan_graphics_rendering_performance.md) |
 | **Patch 24** | FrontAI Rebalancing Config, Strict Release & Allied Recapture Guard | `0x00696935`, `0x00696A10`, `0x00696DCE`, `0x00696B2D`, `0x00693D37` | `0x00DD6200-0x00DD6636` (.mod cave) | `[AI] FrontRelease*`, `StrictFrontRelease*`, `GuardAlliedFrontRecapture`, `local_flag = strict_front_release` | [`plan_front_ai_rebalancing.md`](plan_front_ai_rebalancing.md) |
 | **Patch 25** | Graph-Based Naval Sea Reachability (`CProvince::CanSeaReach`) | `0x004ED600` (`0x000ED600`), `0x00DD6488` | `0x00DD6700-0x00DD6B76` (.mod cave) | `[AI] EnableGraphSeaReachability` | [`plan_naval_sea_reachability.md`](plan_naval_sea_reachability.md) |
+| **Patch 26** | Immediate Recall of Exp Forces to `no_exp_forces_to` | `0x00691FC3` (`0x00291FC3`), `0x00DD6817` | `0x00DD6C00-0x00DD6C9B` (.mod cave) | `[AI] RecallNoExpForcesTo` | [`plan_recall_no_exp_forces_to.md`](plan_recall_no_exp_forces_to.md) |
 
 ---
 
@@ -100,6 +101,9 @@ Externalizes `CMilitaryAI::BalanceFrontsAndGarrisons` thresholds (`FrontReleaseR
 
 ### 25. [Graph-Based Naval Sea Reachability (`CProvince::CanSeaReach`)](plan_naval_sea_reachability.md)
 Replaces vanilla `CProvince::CanSeaReach` (`0x004ED600` -> `0x004ED4E0`) with a lazy, per-`(country, game_hour)` ocean connected-component flood-fill directly invoking `CNavalPathFinder::CanTraverseEdge` (`0x00431F90`) with a clean stack dummy `CNavy`. Ensures invasion target selection, embarkation port selection, transport fleet basin matching, allied overseas dispatch, naval mission reachability, and convoy routing all honor `adj-defs.csv` canals, hostile canal garrisons (e.g. `GER` troops in `DEN`-controlled Copenhagen `294`), custom `db\straits.csv` straits, and disconnected seas. Gated behind `[AI] EnableGraphSeaReachability = 0/1` in `db\mod_settings.ini`.
+
+### 26. [Immediate Recall of Expeditionary Forces to `no_exp_forces_to`](plan_recall_no_exp_forces_to.md)
+Hooks `CMilitaryAI::RecallExpeditionaryForces` (`0x00691FC3`) to check `CAI::m_NoExpForcesTo` (`+0xB8`), immediately recalling non-fighting, non-retreating expeditionary armies whenever the recipient tag is added to `no_exp_forces_to` (e.g., for theater evacuations without transferring front leadership). Gated behind `[AI] RecallNoExpForcesTo = 0/1` in `db\mod_settings.ini`.
 
 
 ---
