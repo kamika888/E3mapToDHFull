@@ -655,9 +655,28 @@ $PATCH29_CHUNKS = @(
     @{ Offset = 0x002AACB9; Data = '6TXGcgCQkJCQkJA=' }
 )
 
+# Patch 30: Invasion AI Sizing, Patch 22 Overcount Fix & Silent-Cancellation Audit Logging (@ 0x00692C31 / 0x006A1040 / 0x00692220 / 0x00DD7257 / 0x00DD7400)
+$SIG30_OFFSET  = 0x00292220
+$ORIG30_SIG    = [byte[]]@(0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x28)
+$PATCH30_SIG   = [byte[]]@(0xE9, 0x0D, 0x5B, 0x74, 0x00, 0x90)
+
+$PATCH30_CHUNKS = @(
+    # Patch 30 Data + Code block in .mod (@ 0x00DD7400..0x00DD8212 / file offset 0x00492400, 3603 bytes)
+    @{ Offset = 0x00492400; Data = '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' },
+    # Hook_P30_INIChain (@ 0x00DD7257 / file offset 0x00492257, 5 bytes)
+    @{ Offset = 0x00492257; Data = '6aQEAAA=' },
+    # Hook_P30_CountAssignableDivs (@ 0x00692C31 / file offset 0x00292C31, 5 bytes)
+    @{ Offset = 0x00292C31; Data = '6G1LdAA=' },
+    # Hook_P30_LogSilentRemoveUnit (@ 0x006A1040 / file offset 0x002A1040, 6 bytes)
+    @{ Offset = 0x002A1040; Data = '6b9ocwCQ' },
+    # Hook_P30_CalcInvasionDivsNeeded (@ 0x00692220 / file offset 0x00292220, 6 bytes)
+    @{ Offset = 0x00292220; Data = '6Q1bdACQ' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256    = "03481CE47E0194A8653B3F735D3E5F447D2C9F3515B0B913C56EEA095B963E92"
+$PATCH_SHA256    = "DA12470E29FF60B3F5680AB6FF5AC851099EC72147F209CA86F9DC4621536B3F"
+$PREV_V99_SHA256 = "03481CE47E0194A8653B3F735D3E5F447D2C9F3515B0B913C56EEA095B963E92"
 $PREV_V98_SHA256 = "866D02552557CC1D2D6D3BB3BC72ED04C8D0DA1C7D3107AA2F8075B162E2EF0C"
 $PREV_V97_SHA256 = "4073DB50449D602BCFB46BD9B7B9FC14283513F21F5C58C051635CF565070377"
 $PREV_V96_SHA256 = "4DB8290307F0D01996A4AF4BC3857E0F5430E77930108CBC33E0BE59D29A4321"
@@ -1157,15 +1176,25 @@ function Check-FileState([string]$path) {
             $sig29Orig = ((Compare-Object $buf29 $ORIG29_SIG) -eq $null)
             $sig29Patch = ((Compare-Object $buf29 $PATCH29_SIG) -eq $null)
         }
+        $sig30Orig = $false; $sig30Patch = $false
+        if ($fs.Length -ge ($SIG30_OFFSET + 6)) {
+            $null = $fs.Seek($SIG30_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf30 = New-Object byte[] 6
+            $null = $fs.Read($buf30, 0, 6)
+            $sig30Orig = ((Compare-Object $buf30 $ORIG30_SIG) -eq $null)
+            $sig30Patch = ((Compare-Object $buf30 $PATCH30_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and -not $sig30Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and -not $sig29Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix)"
@@ -1289,6 +1318,8 @@ function Check-FileState([string]$path) {
         Sig28Patch  = $sig28Patch
         Sig29Orig   = $sig29Orig
         Sig29Patch  = $sig29Patch
+        Sig30Orig   = $sig30Orig
+        Sig30Patch  = $sig30Patch
     }
 }
 
@@ -1501,6 +1532,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 30: Invasion AI Sizing, Patch 22 Overcount Fix & Silent-Cancellation Audit Logging (@ 0x00692C31 / 0x006A1040 / 0x00692220 / 0x00DD7400)
+        foreach ($chunk in $PATCH30_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1651,6 +1689,7 @@ GameVersion = 1
     if (-not $dstState.Sig27Patch)  { $failedSigs += "Patch 27 (Non-Belligerent Flip & Stranded Land Redeployment)" }
     if (-not $dstState.Sig28Patch)  { $failedSigs += "Patch 28 (Stale Sea-Transport Cancellation & Queue Cap)" }
     if (-not $dstState.Sig29Patch)  { $failedSigs += "Patch 29 (Clear Stale Attack Missions)" }
+    if (-not $dstState.Sig30Patch)  { $failedSigs += "Patch 30 (Invasion AI Sizing & Audit Logging)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

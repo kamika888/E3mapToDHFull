@@ -80,7 +80,7 @@ Retrieved from the linked list at `pCountry + 0xE86E`. Vtable: `0x007F3868`.
 | `+0x100` | `uint32` | `sum(friendly_nbs)` across front provinces (`op_defensive` denominator) |
 | `+0x104` | `float` | `sum(en_str)` across front provinces (`offensive` denominator) |
 | `+0x108` | `float` | `sum(w34)` across front provinces (`defensive` denominator) |
-| `+0x124` | `uint8` | `vs_human` flag (`1` if any front enemy is human-controlled, selecting `[CAI_FrontPrefs + 0x8C]` `distrib_vs_human`; `0` selects `[+0x88]` `distrib_vs_ai`) |
+| `+0x124` | `uint8` | `vs_human` flag (`1` if any front enemy is human-controlled, selecting `[CAI_FrontPrefs + 0x8C]` `distrib_vs_human`; `0` selects `[+0x88]` `distrib_vs_ai`; vanilla bug: also set to `1` when bordering `REB` or `ALI`, see Section 4.4) |
 | `+0x125` | `uint8` | Hold-in-place / disable reserve withdrawal flag |
 | `+0x126` | `uint32` | Hourly front tick counter |
 | `+0x12A` | `CIntList` | `m_RearReserveCandidateProvinces`: interior rear-reserve candidate provinces evaluated by `0x00681CD0` |
@@ -192,6 +192,17 @@ In retail Darkest Hour, each continuous connected strip of exposed land-border p
   4. Post-donation odds check (`0x00695020..0x00695068`): `donor_enemy_divs / (donor_divs - unit_divs)` must remain better than `req_enemy_divs / req_divs`.
 - **Front Merging & Stage 3 Interior Bottleneck Cleanup (`Hook 10` @ `0x00693EE0`)**:
   Because `CProvince + 0x4A8` holds a single `CFrontAI*`, injecting an interior bottleneck (`+0x42 = 0x5B`) via `Hook 4` would block vanilla front merging if `CProvince + 0x4A8` stayed populated across `0x00693EE0`, and when two separate fronts border the same empty interior bottleneck (such as `102 Wolkowysk` between Northern and Southern fronts before a pocket closes), whichever front executes `Hook 4` first claims `CProvince + 0x4A8` (if the other front owns the armies there, `Hook 9A` holds them at the required minimum while `Loop B` on that other front cannot reinforce the province above what arrived). `Hook 10` cleans all `+0x42 == 0x5B` nodes at entry to `0x00693EE0` whenever `[pFront + 0x9E] == 0` so vanilla `0x0068A2B0` merges fronts cleanly once the bottleneck reaches the frontline.
+
+### 4.4 Vanilla `m_bFacingHuman` (`+0x124`) Bug with `REB` and `ALI`
+
+In vanilla `Darkest Hour.exe`, the global country controller table `g_CountryControllerType[0x158]` at `0x00DC0FD4` is initialized at `0x007883A0` (`0` = AI, `1` = local human, `2` = remote multiplayer human, `4` = `REB` / Partisans at `0x00DC1530` (`0x157`), `5` = `ALI` / Aliens at `0x00DC1260` (`0xA3`)).
+
+- **Buggy Check (`0x00683535..0x00683547` in `CFrontAI::MoveUnitsToFront`)**: When scanning adjacent enemy border provinces, the engine loads `edx = [tag * 4 + 0x00DC0FD4]` and tests `test edx, edx` (`!= 0`) instead of `edx == 1 || edx == 2`. Consequently, any front bordering even a single `REB` or `ALI` province sets `[CFrontAI + 0x124] = 1` (`m_bFacingHuman`).
+- **Downstream Effects**:
+  1. `CFrontAI::MoveUnitsToFront` selects `distrib_vs_human` (`[CAI_FrontPrefs + 0x8C]`) instead of `distrib_vs_ai` (`[+0x88]`).
+  2. In `CMilitaryAI::BalanceFrontsAndGarrisons` (`0x00696718`, `0x00696887`, `0x00696ACC`), any front with `[+0x124] != 0` skips per-country `max_front_ratios` (including `REB = 0.1` in `ai/default.ai`) and instead applies `default max_front_ratio * 1.25` (`0x007E4080`).
+  3. Any front with `[+0x124] != 0` also sets the country-wide `any_front_faces_human` flag (`[ebp - 0x25] = 1` at `0x006960F0`), multiplying `max_front_ratio` by `0.50` (`0x007E34C0`) on every other AI-facing front of that entire nation.
+- **Status**: Documented only (not currently patched). A future fix would replace the `test edx, edx; je` check at `0x0068353F` with a `1..2` range check (`dec edx; cmp edx, 1; ja`).
 ---
 
 ## 5. Anatomy of Earlier Debugging Pitfalls & Realignment Fixes (Post-Mortem Reference)
