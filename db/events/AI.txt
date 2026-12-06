@@ -8880,7 +8880,7 @@ event = {
 }
 
 #Start buildup for the pacific war
-#stop new coastal invasions of china ? or continue until the coast is definitely secured?
+#need to stop coastal invasions at this point, because any new invasion force would quickly get drawn down to bare minimum and become vulnerable
 
 event = {
 	id = 2401310
@@ -8898,7 +8898,18 @@ event = {
 			war = { country = USA }
 			event = 2049300 #Treaty of Glasgow/US defeated
 		}
-		flag = { which = japChi when = 1 value = 30 }
+		OR = {
+			AND = {
+				flag = { which = japChi when = 1 value = 30  }
+				control = { province = 1313 data = -3 }
+				control = { province = 1243 data = -3 }
+				#control = { province = 2572 data = -3 }
+				#control = { province = 6497 data = -3 }
+				control = { province = 2533 data = -3 }
+				control = { province = 1225 data = -3 }
+			}
+			flag = { which = japChi when = 1 value = 35  }
+		}
 		#Total force size at least 40% of CHI's (including exp_forces)
 		land_percentage = { country = CHI value = 0.40 }
 		control = { province = 3086 data = -3 }
@@ -8914,6 +8925,7 @@ event = {
 
 	action = {
 		command = { type = ai 				which = "nations\JAP_prep.ai" }
+		command = { type = ai				which = "invasionNo.ai" }
 		command = { type = local_setflag	which = warPrep }
 		command = { type = local_setflag	which = strict_front_release }
 		
@@ -8953,6 +8965,7 @@ event = {
 
 	action = {
 		command = { 											type = ai which = "nations\JAP_USA.ai" }
+		command = { 											type = ai which = "invasionYes.ai" }
 		command = { trigger = { NOT = { flag = GAME_VERSION } }	type = ai which = "redeployDStandard.ai" }
 		command = { trigger = { flag = GAME_VERSION }			type = ai which = "redeployDMiddle.ai" }
 		command = { type = local_clrflag	which = warPrep }

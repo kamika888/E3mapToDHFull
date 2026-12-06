@@ -1,8 +1,8 @@
 # Patch 30: Invasion AI Sizing, Patch 22 Overcount Fix & Silent-Cancellation Audit Logging
 
-**Status:** Implemented, Built & Verified (`.mod` `0x00DD7400..0x00DD8212`, `3,603` bytes, `Darkest Hour.exe SHA256 = DA12470E29FF60B3F5680AB6FF5AC851099EC72147F209CA86F9DC4621536B3F`)  
+**Status:** Implemented, Built & Verified (`.mod` `0x00DD7400..0x00DD8452`, `4,179` bytes, `Darkest Hour.exe SHA256 = EDEDE76A71ADF5011A88073F548AFFD4634948C51158216EC11B058A8B53BC0C`)  
 **Target Binary:** `Darkest Hour.exe` (Darkest Hour v1.05.2, Base `0x00400000`, Checksum `TENE`, built on top of Patches 1-29)  
-**Scope:** Three `.text` hooks (`0x00692C31`, `0x006A1040`, `0x00692220`) + 1 five-byte INI chain jump in `.mod` (`0x00DD7257`), code/data block at `0x00DD7400..0x00DD8212` (`3,603` bytes of `7,380` free bytes in `.mod` `0x00DD732C..0x00DD8FFF`), reusing Patch 22, Patch 24, and STEM helpers.
+**Scope:** Four `.text` hooks (`0x00692C31`, `0x006A1040`, `0x00692220`, `0x0069F9F4`) + 1 five-byte INI chain jump in `.mod` (`0x00DD7257`), code/data block at `0x00DD7400..0x00DD8452` (`4,179` bytes of `7,380` free bytes in `.mod` `0x00DD732C..0x00DD8FFF`), reusing Patch 22, Patch 24, and STEM helpers.
 
 ---
 
@@ -50,6 +50,11 @@ Patch 30 resolves all three with minimal binary changes and exposes full configu
   1. `0x0044A9C0` returns distance in 100 km units (`0x0066EEFD` scales by `100.0`), so `5.0` (`[0x007E3848]`) treats everything within **500 km** at 100% weight -- sweeping in huge inland stacks on the dense E3 map (`Guangdong` has 21 provinces, bordering `Jiangxi` with 62 Chinese divisions, `Guangxi`, `Hunan`, etc.).
   2. Distant/adjacent-area enemy divisions already committed to active fronts are counted identically to free reserves.
   3. Aside from a flat `0.5` militia multiplier, division combat power and `GDE` are ignored. In `autosave3.eug` (`1939-11-09`), `JAP` (`GDE = 1.10`, INF `SA = 9.8`, EffMaxOrg `~64.1`) faces `CHI` (`GDE = 0.17`, INF `SA = 7.5` / MIL `SA = 3.3`, EffMaxOrg `~27.8`), making a Japanese infantry division worth several Chinese divisions in combat.
+
+### 4. Unscaled Pre-Assault Beach Odds Check (`CInvasionAI::Update` @ `0x0069F9F4..0x0069FAE8`)
+- Discovered during live Oct 1939-Feb 1940 testing (`invasions.txt` + autosaves): Japan repeatedly staged and launched `3` divisions against `Jiangmen (1317)` only to abort off the coast 4-6 days later at `0x0069FE6A`.
+- `Jiangmen (1317)` was held by `3-5` weak Chinese divisions (`1` INF `SA=8` + `3-4` MIL `SA=3-4`, `CHI GDE = 0.17`, `EffMaxOrg = 28`). While `FUN_00692220` (`Hook 3`) correctly sized the landing force at `3` Japanese divisions (`~0.9-1.1` JAP-equivalent defenders), `CInvasionAI::Update` (`0x0069F9F4..0x0069FAE8`) summed **raw division count** on the beach (`3.0-5.0`, with no `GDE`, `soft_attack`, `max_org`, `strength`, or militia scaling), scaled by `(1.0 + coastal_fort * 0.1)`, and aborted (`0x0069FAE3: je 0x0069fe5e -> 0x0069FE64`) whenever `def * (1 + fort * 0.1) >= atk_divs`.
+- Aligning `0x0069F9F4` with Patch 30's division quality model (`Hook 4`) keeps both invasion planning and beach assault execution consistent.
 
 ---
 
@@ -167,24 +172,30 @@ Placed in the unused tail of `.mod` starting at **`0x00DD7400`** (file offset **
        - `0x0069F5C4` (transports `< at_staging/3 + 1` abort -> logs at `0x0069F637`)
      - OR `ret_addr == 0x006A1DBD` (normal fleet unload upon reaching beach -- NOT a cancellation), OR
      - `target_prov > 0 && [pArmy + 0x0C] == target_prov` (army already landed on/captured the invasion target -- NOT an abort).
-  2. Snapshots `staging_port = [pArmy + 0x294]`, `target_prov = [pArmy + 0x298]`, `pCountry = [pInvasionAI + 0x0A]` **before** removal.
+  2. Snapshots `staging_port = [pArmy + 0x294]`, `target_prov = [pArmy + 0x298]`, `pCountry = [pInvasionAI + 0x0A]`, `loc_prov = [pArmy + 0x0C]`, and `is_steal = (ret_addr == 0x006AA035)` **before** removal. When `ret_addr == 0x006AA035` (`CSubAI::AddUnit`), unwraps `[esp + 0x28]` to extract the **outer AI caller VA** that actually claimed the army.
   3. Calls `Cave_P30_OrigRemoveUnit` via internal `call` (`ecx = pInvasionAI`, `push pArmy`) so `[pInvasionAI + 0xB4]`, mission state, and Patch 19 Hook D are completely finalized.
-  4. Scans remaining list `[pInvasionAI + 0xB4]` for any surviving army `u` with `[u + 0x29C] != 0` and `[u + 0x294] == staging_port` (and `[u + 0x298] == target_prov` when `target_prov > 0`).
+  4. Scans remaining list `[pInvasionAI + 0xB4]` for any surviving army on the same invasion: when `staging_port > 0`, matches `staging_port` (regardless of `bIsAttack`, eliminating per-division spam when staging units are reassigned); when `staging_port <= 0` (launched), requires `bIsAttack != 0` and `target_prov`.
   5. Only if `remaining == 0` (entire invasion silently cancelled):
-     - Maps `ret_addr` to reason string:
+     - Maps caller VA (unwrapped outer caller for `0x006AA035`) to reason string:
        - `0x0069E943`: `"no transports"`
        - `0x0069EC38`: `"target unreachable at sea"`
        - `0x0069DBDC`: `"straggler left behind at launch"`
        - `0x0069F856`: `"target no longer hostile/stale"`
        - `0x0069F99C`: `"cannot unload at target"`
-       - `0x0069FE6A`: `"retreating/low org/bad odds"`
+       - `0x0069FE6A`: `"beach odds/low org abort"`
        - `0x006A0156`, `0x006A017C`: `"no embark port or path failed"`
        - `0x006A089A`, `0x006A08F7`: `"low org or inland stationary"`
        - `0x006A1648`: `"low org at staging"`
        - `0x00DCA87D`: `"reassigned to another AI"`
-       - Any other caller (`0x0069D6E5`, etc.): `"other"`
-     - Resolves country name (`[pCountry + 0x0E]->vtable[+0x0C]()`, fallback `"?"`), target name (`prov > 0 -> [0x004E9370(target)]+0x0E`? Wait: check province name via `[0x004E9370(prov)]->vtable[+0x0C]()` matching `0x0069E796..0x0069E7A8`, or `"none"` if `<= 0`), and staging port name (`prov > 0 -> ...`, or `"embarked/none"` if `<= 0`).
-     - Calls `FUN_0068f420` (`call 0x0068F420`) **directly** with static format string `"%s silently aborted invasion of %s from %s (%s, 0x%08X)."` and the 5 arguments (`country`, `target`, `port`, `reason`, `ret_addr`), then cleans stack cleanly.
+       - `0x00689AC2`, `0x00689E6A` (via `0x006AA035`): `"reassigned to Front AI"`
+       - `0x0068EE3C`, `0x0068EE8A`, `0x0068EE9A` (via `0x006AA035`): `"reassigned to Garrison AI"`
+       - `0x00697CD9`, `0x00697D65`, `0x00697E13` (via `0x006AA035`): `"reassigned to Military AI"`
+       - `0x0069F171`, `0x006A1032`, `0x006A1206` (via `0x006AA035`): `"reassigned within Invasion AI"`
+       - Fallback: `"reassigned to another AI"` if `is_steal == 1`, else `"other"`.
+     - Resolves country name (`[pCountry + 0x0E]->vtable[+0x0C]()`, fallback `"?"`), target name (`[0x004E9370(target)]->vtable[+0x0C]()`, fallback `"none"`), and location/port context:
+       - `staging_port > 0`: uses `"%s silently aborted invasion of %s from %s (%s, 0x%08X)."` with `<StagingPort>`.
+       - `staging_port <= 0`: uses `"%s silently aborted invasion of %s at %s (%s, 0x%08X)."` with `"sea"` if `loc_prov <= 0` else `<CurrentProv>`.
+     - Calls `FUN_0068f420` (`call 0x0068F420`) **directly** with the chosen static format literal and 5 arguments, then cleans stack cleanly.
 
 ### 5. Component 3 -- `Hook 3` @ `0x00692220` (6 bytes -> `jmp Cave_P30_CalcInvasionDivsNeeded; nop`)
 - Displaced bytes: `55 8b ec 83 ec 28` (`push ebp; mov ebp, esp; sub esp, 0x28`).
@@ -220,6 +231,13 @@ Placed in the unused tail of `.mod` starting at **`0x00DD7400`** (file offset **
     - Friendly / allied `CArea` (`owner == attacker` or `allied && war-check` matching vanilla `0x0069240C..0x00692461`): for provinces bordering `pTargetProv->CArea`, keeps vanilla `0.5 * min(1.0, InvasionDistanceScale / dist) * raw_div_count` added to `friendly_credit` (`local_1c`). *(See Regression Audit: keeps attacker's own adjacent-front pinning symmetric or unpenalized.)*
     - Hostile `CArea`: per army `div_q_sum * (IsFrontCommitted ? InvasionFrontCommittedWeight : 1.0)`, scaled by `min(1.0, InvasionDistanceScale / dist) * InvasionAdjAreaWeight`, added to `total_need`.
   - **Final**: `res = max(round(total_need - friendly_credit), round(local_floor))`; `if (1 <= res <= 2) res = 3; if (res < 1) res = 1; if (InvasionMaxDivisions > 0 && res > InvasionMaxDivisions) res = InvasionMaxDivisions;`.
+
+### 6. Component 4 -- `Hook 4` @ `0x0069F9F4` (6 bytes -> `jmp Cave_P30_CalcBeachDefenders; nop`)
+- Displaced bytes: `8b 80 c2 01 00 00` (`mov eax, [eax + 0x1C2]` loading `pTargetProv->m_pUnitList`).
+- Toggle fallback: if `[0x00DD7404] == 0` (`EnableSmartInvasionSizing == 0`), executes `mov eax, [eax + 0x1C2]; jmp 0x0069F9FA` (exact vanilla).
+- When active:
+  - Calls shared helper `fn_P30_CalcAttackerBaseline(pAttacker = [CInvasionAI + 0x0A])` (`0x00DD7E98`) to populate `[ebp - 0x24..-0x2C]` (`atk_GDE`, `atk_inf_SA`, `atk_inf_MaxOrg`).
+  - Walks hostile land armies on `pTargetProv` (`IsLandArmy` + `IsAtWar`) and sums `fn_P30_DivQuality(pDiv, bOnTarget = 1)` across child divisions into vanilla's `[esp + 0x2C]` beach defender float (`def_sum`), then resumes at `0x0069FA4C` where vanilla applies `(1.0 + coastal_fort * 0.1)` and compares against total attacking divisions.
 
 ---
 
