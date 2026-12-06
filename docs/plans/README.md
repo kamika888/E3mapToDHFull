@@ -105,6 +105,15 @@ Replaces vanilla `CProvince::CanSeaReach` (`0x004ED600` -> `0x004ED4E0`) with a 
 ### 26. [Immediate Recall of Expeditionary Forces to `no_exp_forces_to`](plan_recall_no_exp_forces_to.md)
 Hooks `CMilitaryAI::RecallExpeditionaryForces` (`0x00691FC3`) to check `CAI::m_NoExpForcesTo` (`+0xB8`), immediately recalling non-fighting, non-retreating expeditionary armies whenever the recipient tag is added to `no_exp_forces_to` (e.g., for theater evacuations without transferring front leadership). Gated behind `[AI] RecallNoExpForcesTo = 0/1` in `db\mod_settings.ini`.
 
+### 27. [Non-Belligerent Province Flip Prevention & Stranded Land Redeployment](plan_stranded_non_belligerent_units.md)
+Prevents non-belligerent province control flip-flopping and strategically redeploys stranded land armies lacking war or military-access rights, while letting expeditionary forces honor their borrower's diplomatic access until returned. Gated behind `[Engine] FixStrandedNonBelligerentUnits = 0/1` in `db\mod_settings.ini`.
+
+### 28. [Stale Sea-Transport Cancellation & Transport Queue Cap](plan_stale_sea_transport_fix.md)
+Cancels peaceful `CInvasionAI` sea-transport orders whose targets fell to hostile control (both waiting and embarked, returning embarked fleets safely to port) and caps unembarked `CanSeaTransport` queuing at `SeaTransportQueueCapMultiplier * transports`. Gated behind `[AI] CancelStaleSeaTransport` and `SeaTransportQueueCapMultiplier` in `db\mod_settings.ini`.
+
+### 29. [Clear Stale Attack Missions & Prevent Hourly Movement Oscillation](plan_clear_stale_attack_missions.md)
+Clears stale AI land `attack` (`type = 1`) missions when the target is no longer hostile (`0x0050C649`), when `CFrontAI` cancels movement back to the unit's current province (`0x00684166`), or when `CMilitaryAI::MoveUnit` redirects a land unit (`0x006AACB9`), eliminating hourly movement start/cancel org-drain loops. Gated behind `[AI] ClearStaleAttackMissions = 0/1` in `db\mod_settings.ini`.
+
 
 ---
 
