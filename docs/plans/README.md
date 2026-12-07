@@ -31,6 +31,7 @@ This directory contains comprehensive architectural documentation, reverse engin
 | **Patch 24** | FrontAI Rebalancing Config, Strict Release & Allied Recapture Guard | `0x00696935`, `0x00696A10`, `0x00696DCE`, `0x00696B2D`, `0x00693D37` | `0x00DD6200-0x00DD6636` (.mod cave) | `[AI] FrontRelease*`, `StrictFrontRelease*`, `GuardAlliedFrontRecapture`, `local_flag = strict_front_release` | [`plan_front_ai_rebalancing.md`](plan_front_ai_rebalancing.md) |
 | **Patch 25** | Graph-Based Naval Sea Reachability (`CProvince::CanSeaReach`) | `0x004ED600` (`0x000ED600`), `0x00DD6488` | `0x00DD6700-0x00DD6B76` (.mod cave) | `[AI] EnableGraphSeaReachability` | [`plan_naval_sea_reachability.md`](plan_naval_sea_reachability.md) |
 | **Patch 26** | Immediate Recall of Exp Forces to `no_exp_forces_to` | `0x00691FC3` (`0x00291FC3`), `0x00DD6817` | `0x00DD6C00-0x00DD6C9B` (.mod cave) | `[AI] RecallNoExpForcesTo` | [`plan_recall_no_exp_forces_to.md`](plan_recall_no_exp_forces_to.md) |
+| **Patch 31** | Front AI Strat Redeploy, Cross-Area Front Garrison Fix & Domestic Recapture Guard | `0x0068416F`, `0x0068439D`, `0x0068C899`, `0x00694851`, `0x00694955`, `0x00695FF4` | `0x00DD8500-0x00DD890B` (.mod cave) | `[AI] FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, `GuardDomesticFrontRecapture` | [`plan_front_ai_sr_and_garrison_front_fix.md`](plan_front_ai_sr_and_garrison_front_fix.md) |
 
 ---
 
@@ -113,6 +114,9 @@ Cancels peaceful `CInvasionAI` sea-transport orders whose targets fell to hostil
 
 ### 29. [Clear Stale Attack Missions & Prevent Hourly Movement Oscillation](plan_clear_stale_attack_missions.md)
 Clears stale AI land `attack` (`type = 1`) missions when the target is no longer hostile (`0x0050C649`), when `CFrontAI` cancels movement back to the unit's current province (`0x00684166`), or when `CMilitaryAI::MoveUnit` redirects a land unit (`0x006AACB9`), eliminating hourly movement start/cancel org-drain loops. Gated behind `[AI] ClearStaleAttackMissions = 0/1` in `db\mod_settings.ini`.
+
+### 31. [Front AI Strategic Redeployment, Cross-Area Front Garrison Override Fix & Domestic Front Recapture Guard](plan_front_ai_sr_and_garrison_front_fix.md)
+Allows `CFrontAI::MoveUnitsToFront` Loop A (`0x0068416F`) and Loop B pass 1 (`0x0068439D`) to use Strategic Redeployment via `CAI::ShouldStrategicRedeploy` when eligible (while keeping STEM salient evacuations on foot), fixes `CGarrisonAI::UpdateGarrisons` (`0x0068C899`) to recognize multi-area fronts spanning the evaluated `CArea` so border areas don't miscount front defenders as `0`, and extends Patch 24's recapture guard to domestic front capture sites (`0x00694851`, `0x00694955`, `0x00695FF4`). Gated behind `FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, and `GuardDomesticFrontRecapture` under `[AI]` in `db\mod_settings.ini`.
 
 
 ---

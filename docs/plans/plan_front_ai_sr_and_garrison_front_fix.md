@@ -1,0 +1,66 @@
+# Patch 31: Front AI Strategic Redeployment, Cross-Area Front Garrison Override Fix & Domestic Front Recapture Guard
+
+## Executive Summary
+
+**Patch 31** introduces three toggleable AI improvements in `db/mod_settings.ini` (`[AI]`):
+
+1. **`FrontAILoopAStratRedeploy = 1`**: Allows `CFrontAI::MoveUnitsToFront` (Loop A interior redeployments at `0x0068416F` and Loop B pass 1 empty-frontline fills at `0x0068439D`) to use Strategic Redeployment via `CAI::ShouldStrategicRedeploy` (`0x006AC380`) when eligible, eliminating multi-month overland marches across large theaters (e.g. `JAP` units walking north-south across China despite `strat_redeploy_threshold = 7`). Evacuating STEM salient units (`EvacQuota > 0`) are strictly exempt and always march on foot.
+2. **`FixCrossAreaFrontGarrisonOverride = 1`**: Fixes `CGarrisonAI::UpdateGarrisons` (`0x0068C899`) where retail compared each `CFrontAI`'s primary `GetArea()` (`0x0068A080`) against the evaluated `CArea*`. Merged multi-area fronts span multiple `CArea`s, causing `CGarrisonAI` on border areas outside the front's first province's area (e.g. `JAP` Indochina `{7027, 2949}` bordering `695` `CHI`) to count `0` friendly front defenders and falsely compute a `2 * enemy_divs` garrison deficit that sucked troops from Central China into `7027`.
+3. **`GuardDomesticFrontRecapture = 1`**: Extends Patch 24's front recapture guard to domestic front capture sites in `CMilitaryAI::UpdateFronts` (`0x00694851`, `0x00694955`) and `CMilitaryAI::BalanceFrontsAndGarrisons` (`0x00695FF4`), preventing over-capped `CFrontAI`s (at or above `effective_max_front_ratio * FrontReinforceRatioMultiplier`) from reclaiming `CGarrisonAI` or newly arrived unassigned SR divisions off domestic frontline tiles (breaking the `7027 -> 2949 -> 674 -> 7027` roundabout while keeping `7027` as a staging port).
+
+---
+
+## Engine Findings & Architecture
+
+### 1. Front AI Loop A / Loop B Pass 1 Strategic Redeployment (`0x00DD863C`)
+- Retail `CFrontAI::MoveUnitsToFront` only called `CAI::ShouldStrategicRedeploy` (`0x006AC380`) in Loop B's final pass (`0x00684F17`), whereas Loop A (`0x0068416F`) and Loop B pass 1 (`0x0068439D`) called `CMilitaryAI::MoveUnit` (`0x006AAFF0`) directly.
+- Shared helper `fn_P31_TryFrontStratRedeploy` (`0x00DD863C`) enforces:
+  1. `[0x00DD8500] != 0` (`FrontAILoopAStratRedeploy`).
+  2. STEM salient protection: skips SR if STEM is active (`[0x00DCBAB0] == 1`) and `byte [g_pGraphTable + loc + 0x42000] != 0`.
+  3. Retail `CAI::ShouldStrategicRedeploy(pUnit, dest_prov_id)` (`0x006AC380`) checks tech/access/supply depot/speedup/`strat_redeploy_threshold`/`max_redeploying`.
+  4. On approval: increments `[pFrontProv + 0x0C]` in Loop A, removes `pUnit` from local `CUnitList` `[ebp - 0xC4]` via `vtable+0x18` (`0x00457E80`) before freeing `CLandUnit*`, removes `pUnit->m_Id` from `[pFrontAI + 0xC8]` (`m_ReservedUnits`) without touching `[ebp - 0x1C]`, and invokes `CCountry::StrategicRedeploy` (`0x0045FED0`), skipping the post-move `[pFrontProv + 0x44]` append (`jmp 0x006841EF` in Loop A; `jmp 0x006843BB` in Loop B pass 1).
+
+### 2. Cross-Area Front Garrison Override Fix (`0x00DD8744`)
+- At `0x0068C899`, `CGarrisonAI::UpdateGarrisons` sums front divisions covering `pArea` (`ebx`, `[ebp - 0x3C]`) before evaluating the border-defense floor `2 * enemy_divs - friendly_divs` (`0x0068CA00`).
+- `Cave_P31_GarrisonFrontAreaMatch` (`0x00DD8744`) runs `CFrontAI::GetArea(edi)` (`0x0068A080`); if that does not equal `ebx`, it walks `pArea->m_Provinces` (`[ebx + 0x2C]`) and matches if any `CProvince` has `m_pFrontAI` (`[pProv + 0x4A8]`) equal to `edi`.
+
+### 3. Domestic Front Recapture Guard (`0x00DD8780`–`0x00DD890B`)
+- Helper `fn_P31_ShouldBlockFrontCapture(eax = CCountry*, ecx = CFrontAI*) -> al` (`0x00DD8780`):
+  - Enforces a safety floor allowing capture whenever `present_divs < front_prov_count`.
+  - Computes `effective_max_front_ratio` identically to Patch 24 (`[CAI + 0xE0]` * `1.25` when facing human, else `CAI::GetMaxFrontRatio` via primary enemy tag) and blocks capture (`al = 1`) when `current_ratio >= effective_max_front_ratio * FrontReinforceRatioMultiplier` (`0x00DD6210`).
+- Hooked at:
+  - `0x00694851` (`Cave_P31_UpdateFrontsGuard1`): guards domestic province unit capture for `CGarrisonAI`-owned units.
+  - `0x00694955` (`Cave_P31_UpdateFrontsGuard2`): guards adjacent domestic frontline capture for `CGarrisonAI`-owned units.
+  - `0x00695FF4` (`Cave_P31_BalanceUnassignedGuard`): guards `BalanceFrontsAndGarrisons` assignment of unassigned/newly arrived SR units onto domestic front provinces.
+
+---
+
+## Memory Map & Hook Sites (`.mod` `0x00DD8500`–`0x00DD890B`, 1,036 bytes)
+
+| Component | VA / File Offset | Size | Description |
+|---|---|---|---|
+| **Data Block** | `0x00DD8500` / `0x00493500` | 12 B | 3 `u32` INI toggles (`FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, `GuardDomesticFrontRecapture`) |
+| **INI Key Strings** | `0x00DD8520`–`0x00DD858B` | 108 B | Null-terminated `[AI]` key names |
+| **`Cave_P31_Init`** | `0x00DD8600` / `0x00493600` | 58 B | Parses `[AI]` toggles via `fn_P24_ReadIntINI` (`0x00DD63BB`), chains to `0x00DCB0C0` |
+| **`fn_P31_TryFrontStratRedeploy`** | `0x00DD863C` / `0x0049363C` | 196 B | Shared Loop A / Loop B pass 1 SR helper |
+| **`Cave_P31_LoopAStratRedeploy`** | `0x00DD8700` / `0x00493700` | 32 B | Loop A SR wrapper |
+| **`Cave_P31_LoopB1StratRedeploy`** | `0x00DD8720` / `0x00493720` | 35 B | Loop B pass 1 SR wrapper |
+| **`Cave_P31_GarrisonFrontAreaMatch`** | `0x00DD8744` / `0x00493744` | 59 B | Multi-area `CFrontAI` matcher for `CGarrisonAI` |
+| **`fn_P31_ShouldBlockFrontCapture`** | `0x00DD8780` / `0x00493780` | 226 B | `FrontReinforceRatioMultiplier` ratio check helper |
+| **`Cave_P31_UpdateFrontsGuard1`** | `0x00DD8864` / `0x00493864` | 62 B | Domestic on-front capture guard |
+| **`Cave_P31_UpdateFrontsGuard2`** | `0x00DD88A4` / `0x004938A4` | 62 B | Domestic front-adjacent capture guard |
+| **`Cave_P31_BalanceUnassignedGuard`** | `0x00DD88E4` / `0x004938E4` | 40 B | Unassigned arrival front capture guard |
+| **Hook: INI Chain** | `0x00DD789E` / `0x0049289E` | 5 B | `jmp Cave_P31_Init` (replaces `jmp 0x00DCB0C0`) |
+| **Hook 1A** | `0x0068416F` / `0x0028416F` | 5 B | `jmp Cave_P31_LoopAStratRedeploy` |
+| **Hook 1B** | `0x0068439D` / `0x0028439D` | 5 B | `jmp Cave_P31_LoopB1StratRedeploy` |
+| **Hook 2A (SIG31)** | `0x0068C899` / `0x0028C899` | 11 B | `jmp Cave_P31_GarrisonFrontAreaMatch` + 6 NOPs |
+| **Hook 2B-1** | `0x00694851` / `0x00294851` | 7 B | `jmp Cave_P31_UpdateFrontsGuard1` + 2 NOPs |
+| **Hook 2B-2** | `0x00694955` / `0x00294955` | 7 B | `jmp Cave_P31_UpdateFrontsGuard2` + 2 NOPs |
+| **Hook 2B-3** | `0x00695FF4` / `0x00295FF4` | 5 B | `jmp Cave_P31_BalanceUnassignedGuard` |
+
+---
+
+## Verification
+
+- `Darkest Hour_modified.exe` patched cleanly and verified with `patch_darkest_hour.bat -Verify` (all 31 signatures passing, `SHA256 = FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE`).
+- Active `Darkest Hour.exe` was left on Patch 30 (`F6F3ABD095740B96...`) during deployment because `Darkest Hour.exe` was currently open and locked; re-running `patch_darkest_hour.bat` after closing the game will apply Patch 31 to `Darkest Hour.exe`.
