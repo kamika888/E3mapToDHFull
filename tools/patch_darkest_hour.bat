@@ -701,6 +701,28 @@ $PATCH31_CHUNKS = @(
     @{ Offset = 0x00295FF4; Data = '6esodAA=' }
 )
 
+# Patch 32: Province City Icons Without Capital Requirement (@ 0x004E4FE0 / 0x004E50C9 / 0x004E511E / 0x00DD8A00 / 0x00DD8A40)
+# Vanilla CProvince::Draw only draws gfx\city_<provid>.bmp when the province is the controller's
+# capital, otherwise it loads the generic gfx\map\city.bmp. This patch drops the capital test, so
+# any province whose city_<provid>.bmp exists in map\Map_X\gfx is drawn, and caches a "no icon"
+# state (+0x4B0 = 2, +0x432 = 0) for provinces without a file so the fopen() probes run only once.
+$SIG32_OFFSET  = 0x000E4FE0
+$ORIG32_SIG    = [byte[]]@(0xC6, 0x44, 0x24, 0x13, 0x00)
+$PATCH32_SIG   = [byte[]]@(0xE9, 0x1B, 0x3A, 0x8F, 0x00)
+
+$PATCH32_CHUNKS = @(
+    # Hook_P32_CityIconGate (@ 0x004E4FE0 / file offset 0x000E4FE0, 29 bytes: jmp cave + 24 NOPs)
+    @{ Offset = 0x000E4FE0; Data = '6Rs6jwCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJA=' },
+    # Hook_P32_MapDirProbe (@ 0x004E50C9 / file offset 0x000E50C9, 5 bytes)
+    @{ Offset = 0x000E50C9; Data = '6XI5jwA=' },
+    # Hook_P32_MapDirProbeNoMod (@ 0x004E511E / file offset 0x000E511E, 5 bytes)
+    @{ Offset = 0x000E511E; Data = '6R05jwA=' },
+    # Cave_P32_IconGate (@ 0x00DD8A00 / file offset 0x00493A00, 39 bytes)
+    @{ Offset = 0x00493A00; Data = 'xkQkEwCKhrAEAACEwHQOPAJ0D8ZEJBMB6ZHHcP/p28Vw/+m+x3D/' },
+    # Cave_P32_ProbeFallback (@ 0x00DD8A40 / file offset 0x00493A40, 70 bytes)
+    @{ Offset = 0x00493A40; Data = 'i9BotO6CAFLoyNuc/4PECIXAdRyLjtgDAACFyXQX/3YS6EpXZ/9aO8J1CunAxnD/6c/GcP/GRCQTAMaGsAQAAALpX8dw/w==' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256    = "FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE"
@@ -1223,16 +1245,24 @@ function Check-FileState([string]$path) {
             $sig31Orig = ((Compare-Object $buf31 $ORIG31_SIG) -eq $null)
             $sig31Patch = ((Compare-Object $buf31 $PATCH31_SIG) -eq $null)
         }
+        $sig32Orig = $false; $sig32Patch = $false
+        if ($fs.Length -ge ($SIG32_OFFSET + 5)) {
+            $null = $fs.Seek($SIG32_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf32 = New-Object byte[] 5
+            $null = $fs.Read($buf32, 0, 5)
+            $sig32Orig = ((Compare-Object $buf32 $ORIG32_SIG) -eq $null)
+            $sig32Patch = ((Compare-Object $buf32 $PATCH32_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch) {
-        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and -not $sig31Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and -not $sig30Patch) {
@@ -1293,6 +1323,8 @@ function Check-FileState([string]$path) {
         $state = "Patched (v1.1 - Hardcoded EXP only)"
     } elseif ($sig1Prev -and -not $sig4Patch) {
         $state = "Partially Patched (v1.0)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and -not $sig32Patch) {
+        $state = "Patched (All Fixes + FrontAI SR & Garrison/Front Guards, No Province City Icons)"
     }
 
     return @{
@@ -1363,6 +1395,8 @@ function Check-FileState([string]$path) {
         Sig30Patch  = $sig30Patch
         Sig31Orig   = $sig31Orig
         Sig31Patch  = $sig31Patch
+        Sig32Orig   = $sig32Orig
+        Sig32Patch  = $sig32Patch
     }
 }
 
@@ -1589,6 +1623,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 32: Province City Icons Without Capital Requirement (@ 0x004E4FE0 / 0x004E50C9 / 0x004E511E / 0x00DD8A00 / 0x00DD8A40)
+        foreach ($chunk in $PATCH32_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1741,6 +1782,7 @@ GameVersion = 1
     if (-not $dstState.Sig29Patch)  { $failedSigs += "Patch 29 (Clear Stale Attack Missions)" }
     if (-not $dstState.Sig30Patch)  { $failedSigs += "Patch 30 (Invasion AI Sizing & Audit Logging)" }
     if (-not $dstState.Sig31Patch)  { $failedSigs += "Patch 31 (FrontAI SR & Cross-Area Garrison / Domestic Recapture Guards)" }
+    if (-not $dstState.Sig32Patch)  { $failedSigs += "Patch 32 (Province City Icons Without Capital Requirement)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

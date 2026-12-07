@@ -32,6 +32,7 @@ This directory contains comprehensive architectural documentation, reverse engin
 | **Patch 25** | Graph-Based Naval Sea Reachability (`CProvince::CanSeaReach`) | `0x004ED600` (`0x000ED600`), `0x00DD6488` | `0x00DD6700-0x00DD6B76` (.mod cave) | `[AI] EnableGraphSeaReachability` | [`plan_naval_sea_reachability.md`](plan_naval_sea_reachability.md) |
 | **Patch 26** | Immediate Recall of Exp Forces to `no_exp_forces_to` | `0x00691FC3` (`0x00291FC3`), `0x00DD6817` | `0x00DD6C00-0x00DD6C9B` (.mod cave) | `[AI] RecallNoExpForcesTo` | [`plan_recall_no_exp_forces_to.md`](plan_recall_no_exp_forces_to.md) |
 | **Patch 31** | Front AI Strat Redeploy, Cross-Area Front Garrison Fix & Domestic Recapture Guard | `0x0068416F`, `0x0068439D`, `0x0068C899`, `0x00694851`, `0x00694955`, `0x00695FF4` | `0x00DD8500-0x00DD890B` (.mod cave) | `[AI] FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, `GuardDomesticFrontRecapture` | [`plan_front_ai_sr_and_garrison_front_fix.md`](plan_front_ai_sr_and_garrison_front_fix.md) |
+| **Patch 32** | Province City Icons Without Capital Requirement | `0x004E4FE0`, `0x004E50C9`, `0x004E511E` | `0x00DD8A00-0x00DD8A86` (.mod cave) | Automatic | [`plan_province_city_icons.md`](plan_province_city_icons.md) |
 
 ---
 
@@ -117,6 +118,9 @@ Clears stale AI land `attack` (`type = 1`) missions when the target is no longer
 
 ### 31. [Front AI Strategic Redeployment, Cross-Area Front Garrison Override Fix & Domestic Front Recapture Guard](plan_front_ai_sr_and_garrison_front_fix.md)
 Allows `CFrontAI::MoveUnitsToFront` Loop A (`0x0068416F`) and Loop B pass 1 (`0x0068439D`) to use Strategic Redeployment via `CAI::ShouldStrategicRedeploy` when eligible (while keeping STEM salient evacuations on foot), fixes `CGarrisonAI::UpdateGarrisons` (`0x0068C899`) to recognize multi-area fronts spanning the evaluated `CArea` so border areas don't miscount front defenders as `0`, and extends Patch 24's recapture guard to domestic front capture sites (`0x00694851`, `0x00694955`, `0x00695FF4`). Gated behind `FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, and `GuardDomesticFrontRecapture` under `[AI]` in `db\mod_settings.ini`.
+
+### 32. [Province City Icons Without Capital Requirement](plan_province_city_icons.md)
+Removes the `Country::GetCapitalProvince` test in `CProvince::Draw` (`0x004E4FE0`), so a province city icon (`city_<provid>.bmp`, resolved through the vanilla `map\Map_X\gfx` search order) is drawn for any province that has the file, not only for its controller's capital. The generic `gfx\map\city.bmp` fallback stays restricted to real capitals, and provinces without an icon are cached as such (`+0x4B0 = 2`) so the `fopen()` probes run only once per province.
 
 
 ---
