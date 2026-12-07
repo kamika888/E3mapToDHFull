@@ -1,8 +1,8 @@
-# Patch 30: Invasion AI Sizing, Patch 22 Overcount Fix & Silent-Cancellation Audit Logging
+# Patch 30: Invasion AI Sizing, Pre-Assault Odds, CAdmiralAI Transport Guard, Patch 22 Fix & Silent-Cancellation Audit Logging
 
-**Status:** Implemented, Built & Verified (`.mod` `0x00DD7400..0x00DD8452`, `4,179` bytes, `Darkest Hour.exe SHA256 = EDEDE76A71ADF5011A88073F548AFFD4634948C51158216EC11B058A8B53BC0C`)  
+**Status:** Implemented, Built & Verified (`.mod` `0x00DD7400..0x00DD848F`, `4,240` bytes, `Darkest Hour.exe SHA256 = F6F3ABD095740B96137BF814D5443FDA396F8C5A4326FF755679AC8B9A81044D`)  
 **Target Binary:** `Darkest Hour.exe` (Darkest Hour v1.05.2, Base `0x00400000`, Checksum `TENE`, built on top of Patches 1-29)  
-**Scope:** Four `.text` hooks (`0x00692C31`, `0x006A1040`, `0x00692220`, `0x0069F9F4`) + 1 five-byte INI chain jump in `.mod` (`0x00DD7257`), code/data block at `0x00DD7400..0x00DD8452` (`4,179` bytes of `7,380` free bytes in `.mod` `0x00DD732C..0x00DD8FFF`), reusing Patch 22, Patch 24, and STEM helpers.
+**Scope:** Five `.text` hooks (`0x00692C31`, `0x006A1040`, `0x00692220`, `0x0069F9F4`, `0x006618C9`) + 1 five-byte INI chain jump in `.mod` (`0x00DD7257`), code/data block at `0x00DD7400..0x00DD848F` (`4,240` bytes of `7,380` free bytes in `.mod` `0x00DD732C..0x00DD8FFF`), reusing Patch 22, Patch 24, and STEM helpers.
 
 ---
 
@@ -55,6 +55,11 @@ Patch 30 resolves all three with minimal binary changes and exposes full configu
 - Discovered during live Oct 1939-Feb 1940 testing (`invasions.txt` + autosaves): Japan repeatedly staged and launched `3` divisions against `Jiangmen (1317)` only to abort off the coast 4-6 days later at `0x0069FE6A`.
 - `Jiangmen (1317)` was held by `3-5` weak Chinese divisions (`1` INF `SA=8` + `3-4` MIL `SA=3-4`, `CHI GDE = 0.17`, `EffMaxOrg = 28`). While `FUN_00692220` (`Hook 3`) correctly sized the landing force at `3` Japanese divisions (`~0.9-1.1` JAP-equivalent defenders), `CInvasionAI::Update` (`0x0069F9F4..0x0069FAE8`) summed **raw division count** on the beach (`3.0-5.0`, with no `GDE`, `soft_attack`, `max_org`, `strength`, or militia scaling), scaled by `(1.0 + coastal_fort * 0.1)`, and aborted (`0x0069FAE3: je 0x0069fe5e -> 0x0069FE64`) whenever `def * (1 + fort * 0.1) >= atk_divs`.
 - Aligning `0x0069F9F4` with Patch 30's division quality model (`Hook 4`) keeps both invasion planning and beach assault execution consistent.
+
+### 5. `CAdmiralAI` Hijacking Loaded / Pure-Transport Fleets (`0x00661870..0x00661914`)
+- Diagnosed via live `x32dbg` breakpoints on `CancelDisembark` (`0x0051FCF0`) and `CSubAI::MoveUnit` (`0x006AAFF0`): while Japan's loaded transport fleet (`0x696BAA60`) sat stationary in `Hainan Strait (2158)` disembarking into undefended `Jiangmen (1317)` (and earlier `Xiamen (1247)` from `Taiwan Strait (2263)`), `CAdmiralAI` (`0x00661870..0x00661914`, `"NAVAL: %s sends %s to attack enemy fleets at %s."`) spotted an enemy fleet in adjacent `Luzon Strait (5713)`.
+- Because `0x00661879..0x006618C7` only checked `IsNavalUnit`, owner tag, not in combat, not retreating, and not moving -- **never** checking `HasEmbarkedUnits` (`0x005177F0`) or transport-ship count (`0x00516CC0`) -- `CAdmiralAI` ordered the unarmed, loaded invasion fleet to move into `5713` to attack the enemy fleet.
+- Vanilla (`0x0051FC74..0x0051FCF7 -> 0x0051BBD0`) immediately cancels all embarked units' amphibious disembarkation as soon as their carrying transport fleet begins moving, and `CInvasionAI` (`0x0069FC48`) then pulls the fleet back to `2158`, creating an infinite cancel/restart loop every few hours.
 
 ---
 
@@ -238,6 +243,13 @@ Placed in the unused tail of `.mod` starting at **`0x00DD7400`** (file offset **
 - When active:
   - Calls shared helper `fn_P30_CalcAttackerBaseline(pAttacker = [CInvasionAI + 0x0A])` (`0x00DD7E98`) to populate `[ebp - 0x24..-0x2C]` (`atk_GDE`, `atk_inf_SA`, `atk_inf_MaxOrg`).
   - Walks hostile land armies on `pTargetProv` (`IsLandArmy` + `IsAtWar`) and sums `fn_P30_DivQuality(pDiv, bOnTarget = 1)` across child divisions into vanilla's `[esp + 0x2C]` beach defender float (`def_sum`), then resumes at `0x0069FA4C` where vanilla applies `(1.0 + coastal_fort * 0.1)` and compares against total attacking divisions.
+
+### 7. Component 5 -- `Hook 5` @ `0x006618C9` (6 bytes -> `jmp Cave_P30_AdmiralSkipTransports; nop`)
+- Displaced bytes: `8b 56 22 8d 4e 22` (`mov edx, [esi + 0x22]; lea ecx, [esi + 0x22]`).
+- Inside `CAdmiralAI`'s friendly fleet selection loop (`0x00661870..0x00661926`):
+  - Calls `HasEmbarkedUnits(esi)` (`0x005177F0`): if `al != 0` (the fleet is carrying embarked land units), jumps to `0x00661920` to skip the fleet.
+  - Calls `CountTransports(esi)` (`0x00516CC0`): if `eax > 0` (the fleet contains transport ships), compares transport count against total ship count (`[esi + 0x22]->vtable[+4]()`): if `transports == total_ships` (pure transport fleet), jumps to `0x00661920` to skip it; if it is a mixed fleet with combat escorts (`transports < total_ships` and empty of troops), resumes at `0x006618D2` with `eax = total_ships`.
+  - If `CountTransports == 0`, restores `mov edx, [esi + 0x22]; lea ecx, [esi + 0x22]` and resumes at `0x006618CF`.
 
 ---
 
