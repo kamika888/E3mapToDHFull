@@ -19,12 +19,16 @@
   2. STEM salient protection: skips SR if STEM is active (`[0x00DCBAB0] == 1`) and `byte [g_pGraphTable + loc + 0x42000] != 0`.
   3. Retail `CAI::ShouldStrategicRedeploy(pUnit, dest_prov_id)` (`0x006AC380`) checks tech/access/supply depot/speedup/`strat_redeploy_threshold`/`max_redeploying`.
   4. On approval: increments `[pFrontProv + 0x0C]` in Loop A, removes `pUnit` from local `CUnitList` `[ebp - 0xC4]` via `vtable+0x18` (`0x00457E80`) before freeing `CLandUnit*`, removes `pUnit->m_Id` from `[pFrontAI + 0xC8]` (`m_ReservedUnits`) without touching `[ebp - 0x1C]`, and invokes `CCountry::StrategicRedeploy` (`0x0045FED0`), skipping the post-move `[pFrontProv + 0x44]` append (`jmp 0x006841EF` in Loop A; `jmp 0x006843BB` in Loop B pass 1).
+  5. **In-Transit SR Accounting (`0x00DD8910`, hooked at `0x00683C1D`)**: Because `CCountry::StrategicRedeploy` removes divisions from `CFrontAI->m_Units` into `CCountry::m_listStrategicRedeployment`, `Cave_P31_FrontCountInTransitSR` walks `m_listStrategicRedeployment` (`[pCountry + 0x451C]`) before Loop A / Loop B and increments `[pFrontProv + 0x0C]` for each en-route division whose destination (`[pDiv + 0x14C]`) matches a `CFrontProvince` in `CFrontAI->m_FrontProvinces`, preventing `CFrontAI` from repeatedly queuing surplus SRs to the same high-priority province.
+
+### 1B. STEM Allied-Territory Telemetry (`0x00DD8AA0` & `0x00DD8B20`)
+- Relaxed STEM's telemetry writer (`0x00DCFE37`) and telemetry update guard (`0x00DCF14F`) from `pProv->m_pController == pCountry` to also allow allied front leaders (e.g. `JAP` operating on `U87`/`MEN` soil) to record telemetry into `+0x80000` / `+0x4C000` for `stem_debug.csv`, while preserving any row already claimed by the domestic controller.
 
 ### 2. Cross-Area Front Garrison Override Fix (`0x00DD8744`)
 - At `0x0068C899`, `CGarrisonAI::UpdateGarrisons` sums front divisions covering `pArea` (`ebx`, `[ebp - 0x3C]`) before evaluating the border-defense floor `2 * enemy_divs - friendly_divs` (`0x0068CA00`).
 - `Cave_P31_GarrisonFrontAreaMatch` (`0x00DD8744`) runs `CFrontAI::GetArea(edi)` (`0x0068A080`); if that does not equal `ebx`, it walks `pArea->m_Provinces` (`[ebx + 0x2C]`) and matches if any `CProvince` has `m_pFrontAI` (`[pProv + 0x4A8]`) equal to `edi`.
 
-### 3. Domestic Front Recapture Guard (`0x00DD8780`â€“`0x00DD890B`)
+### 3. Domestic Front Recapture Guard (`0x00DD8780`–`0x00DD890B`)
 - Helper `fn_P31_ShouldBlockFrontCapture(eax = CCountry*, ecx = CFrontAI*) -> al` (`0x00DD8780`):
   - Enforces a safety floor allowing capture whenever `present_divs < front_prov_count`.
   - Computes `effective_max_front_ratio` identically to Patch 24 (`[CAI + 0xE0]` * `1.25` when facing human, else `CAI::GetMaxFrontRatio` via primary enemy tag) and blocks capture (`al = 1`) when `current_ratio >= effective_max_front_ratio * FrontReinforceRatioMultiplier` (`0x00DD6210`).
@@ -35,12 +39,12 @@
 
 ---
 
-## Memory Map & Hook Sites (`.mod` `0x00DD8500`â€“`0x00DD890B`, 1,036 bytes)
+## Memory Map & Hook Sites (`.mod` `0x00DD8500`–`0x00DD890B`, 1,036 bytes)
 
 | Component | VA / File Offset | Size | Description |
 |---|---|---|---|
 | **Data Block** | `0x00DD8500` / `0x00493500` | 12 B | 3 `u32` INI toggles (`FrontAILoopAStratRedeploy`, `FixCrossAreaFrontGarrisonOverride`, `GuardDomesticFrontRecapture`) |
-| **INI Key Strings** | `0x00DD8520`â€“`0x00DD858B` | 108 B | Null-terminated `[AI]` key names |
+| **INI Key Strings** | `0x00DD8520`–`0x00DD858B` | 108 B | Null-terminated `[AI]` key names |
 | **`Cave_P31_Init`** | `0x00DD8600` / `0x00493600` | 58 B | Parses `[AI]` toggles via `fn_P24_ReadIntINI` (`0x00DD63BB`), chains to `0x00DCB0C0` |
 | **`fn_P31_TryFrontStratRedeploy`** | `0x00DD863C` / `0x0049363C` | 196 B | Shared Loop A / Loop B pass 1 SR helper |
 | **`Cave_P31_LoopAStratRedeploy`** | `0x00DD8700` / `0x00493700` | 32 B | Loop A SR wrapper |
@@ -57,10 +61,15 @@
 | **Hook 2B-1** | `0x00694851` / `0x00294851` | 7 B | `jmp Cave_P31_UpdateFrontsGuard1` + 2 NOPs |
 | **Hook 2B-2** | `0x00694955` / `0x00294955` | 7 B | `jmp Cave_P31_UpdateFrontsGuard2` + 2 NOPs |
 | **Hook 2B-3** | `0x00695FF4` / `0x00295FF4` | 5 B | `jmp Cave_P31_BalanceUnassignedGuard` |
+| **`Cave_P31_FrontCountInTransitSR`** | `0x00DD8910` / `0x00493910` | 91 B | Counts `CCountry::m_listStrategicRedeployment` divisions into `[pFrontProv + 0x0C]` |
+| **Hook 1C (SR-in-Transit)** | `0x00683C1D` / `0x00283C1D` | 6 B | `jmp Cave_P31_FrontCountInTransitSR` + 1 NOP |
+| **`Cave_P31_StemTelemetryAllowAllied`** | `0x00DD8AA0` / `0x00493AA0` | 113 B | Allows allied front leaders to write STEM telemetry rows (skips if domestic controller already claimed) |
+| **Hook 2C (STEM Telemetry)** | `0x00DCFE37` / `0x0048AE37` | 15 B | `jmp Cave_P31_StemTelemetryAllowAllied` + 10 NOPs |
+| **`Cave_P31_StemGuardAllowAllied`** | `0x00DD8B20` / `0x00493B20` | 69 B | Allows allied front leaders owning the `+0x4C000` telemetry slot to update STEM telemetry |
+| **Hook 2D (STEM Guard)** | `0x00DCF14F` / `0x0048A14F` | 12 B | `jmp Cave_P31_StemGuardAllowAllied` + 7 NOPs |
 
 ---
 
 ## Verification
 
-- `Darkest Hour_modified.exe` patched cleanly and verified with `patch_darkest_hour.bat -Verify` (all 31 signatures passing, `SHA256 = FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE`).
-- Active `Darkest Hour.exe` was left on Patch 30 (`F6F3ABD095740B96...`) during deployment because `Darkest Hour.exe` was currently open and locked; re-running `patch_darkest_hour.bat` after closing the game will apply Patch 31 to `Darkest Hour.exe`.
+- `Darkest Hour.exe` and `Darkest Hour_modified.exe` patched cleanly and verified with `patch_darkest_hour.bat -Verify` (all 32 signatures passing, `SHA256 = 5A516414075FF92F9794A50B74A9760A8D34CA8D53ABAC4D9BEA5D7EA8F91587`).

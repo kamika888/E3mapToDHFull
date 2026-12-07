@@ -677,7 +677,7 @@ $PATCH30_CHUNKS = @(
     @{ Offset = 0x002618C9; Data = '6YVrdwCQ' }
 )
 
-# Patch 31: Front AI Strategic Redeployment, Cross-Area Front Garrison Override Fix & Domestic Front Recapture Guard (@ 0x0068416F / 0x0068439D / 0x0068C899 / 0x00694851 / 0x00694955 / 0x00695FF4 / 0x00DD789E / 0x00DD8500)
+# Patch 31: Front AI Strategic Redeployment, SR-in-Transit Accounting, Cross-Area Front Garrison Override Fix, Domestic Front Recapture Guard & STEM Allied Telemetry (@ 0x0068416F / 0x0068439D / 0x00683C1D / 0x0068C899 / 0x00694851 / 0x00694955 / 0x00695FF4 / 0x00DCFE37 / 0x00DCF14F / 0x00DD789E / 0x00DD8500)
 $SIG31_OFFSET  = 0x0028C899
 $ORIG31_SIG    = [byte[]]@(0x8B, 0xCF, 0xE8, 0xE0, 0xD7, 0xFF)
 $PATCH31_SIG   = [byte[]]@(0xE9, 0xA6, 0xBE, 0x74, 0x00, 0x90)
@@ -698,7 +698,19 @@ $PATCH31_CHUNKS = @(
     # Hook_P31_UpdateFrontsGuard2 (@ 0x00694955 / file offset 0x00294955, 7 bytes)
     @{ Offset = 0x00294955; Data = '6Uo/dACQkA==' },
     # Hook_P31_BalanceUnassignedGuard (@ 0x00695FF4 / file offset 0x00295FF4, 5 bytes)
-    @{ Offset = 0x00295FF4; Data = '6esodAA=' }
+    @{ Offset = 0x00295FF4; Data = '6esodAA=' },
+    # Cave_P31_FrontCountInTransitSR (@ 0x00DD8910 / file offset 0x00493910, 91 bytes)
+    @{ Offset = 0x00493910; Data = 'gz0Ahd0AAHRHYIt16IX2dD6LThyFyXQ3i5EcRQAAhdJ0LYsai1IIhdt084uDTAEAAIXAdOmLfgSF/3Tiiw+LfwiFyXTzOUEEde7/QQzrz2GLhUD////puLKK/w==' },
+    # Hook_P31_FrontCountInTransitSR (@ 0x00683C1D / file offset 0x00283C1D, 6 bytes)
+    @{ Offset = 0x00283C1D; Data = '6e5MdQCQ' },
+    # Cave_P31_StemTelemetryAllowAllied (@ 0x00DD8AA0 / file offset 0x00493AA0, 113 bytes)
+    @{ Offset = 0x00493AA0; Data = 'i4nYAwAAi1X8O034dRFmi0EGZomEcgDABADph3P//4XJdElRUv9xBotN+LiQpkQA/9BaWYTAdDSJ98HnBQHXgccAAAgAgD8BdQ5mi0EGZjmEcgDABAB0FItF+GaLQAZmiYRyAMAEAOk6c///6c90//8=' },
+    # Hook_P31_StemTelemetryAllowAllied (@ 0x00DCFE37 / file offset 0x0048AE37, 15 bytes)
+    @{ Offset = 0x0048AE37; Data = '6WSMAACQkJCQkJCQkJCQ' },
+    # Cave_P31_StemGuardAllowAllied (@ 0x00DD8B20 / file offset 0x00493B20, 69 bytes)
+    @{ Offset = 0x00493B20; Data = 'i4QB2AMAADtF+HQvhcB0MFL/cAaLTfi4kKZEAP/QWoTAdB2LTCQEi1X8i0X4ZotABmY5hEoAwAQAdQXp+2X//+n7Zf//' },
+    # Hook_P31_StemGuardAllowAllied (@ 0x00DCF14F / file offset 0x0048A14F, 12 bytes)
+    @{ Offset = 0x0048A14F; Data = '6cyZAACQkJCQkJCQ' }
 )
 
 # Patch 32: Province City Icons Without Capital Requirement (@ 0x004E4FE0 / 0x004E50C9 / 0x004E511E / 0x00DD8A00 / 0x00DD8A40)
@@ -725,7 +737,8 @@ $PATCH32_CHUNKS = @(
 
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256    = "FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE"
+$PATCH_SHA256     = "5A516414075FF92F9794A50B74A9760A8D34CA8D53ABAC4D9BEA5D7EA8F91587"
+$PREV_V103_SHA256 = "FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE"
 $PREV_V102_SHA256 = "F6F3ABD095740B96137BF814D5443FDA396F8C5A4326FF755679AC8B9A81044D"
 $PREV_V101_SHA256 = "EDEDE76A71ADF5011A88073F548AFFD4634948C51158216EC11B058A8B53BC0C"
 $PREV_V100_SHA256 = "DA12470E29FF60B3F5680AB6FF5AC851099EC72147F209CA86F9DC4621536B3F"
