@@ -693,12 +693,12 @@ $PATCH31_CHUNKS = @(
     @{ Offset = 0x0028439D; Data = '6X5DdQA=' },
     # Hook_P31_GarrisonFrontAreaMatch (@ 0x0068C899 / file offset 0x0028C899, 11 bytes)
     @{ Offset = 0x0028C899; Data = '6aa+dACQkJCQkJA=' },
-    # Hook_P31_UpdateFrontsGuard1 (@ 0x00694851 / file offset 0x00294851, 7 bytes)
-    @{ Offset = 0x00294851; Data = '6Q5AdACQkA==' },
+    # Hook_P31_UpdateFrontsGuard1 (@ 0x00694851 / file offset 0x00294851, 7 bytes -> Cave_P31_UpdateFrontsGuard1_Floor)
+    @{ Offset = 0x00294851; Data = '6fpDdACQkA==' },
     # Hook_P31_UpdateFrontsGuard2 (@ 0x00694955 / file offset 0x00294955, 7 bytes)
     @{ Offset = 0x00294955; Data = '6Uo/dACQkA==' },
-    # Hook_P31_BalanceUnassignedGuard (@ 0x00695FF4 / file offset 0x00295FF4, 5 bytes)
-    @{ Offset = 0x00295FF4; Data = '6esodAA=' },
+    # Hook_P31_BalanceUnassignedGuard (@ 0x00695FF4 / file offset 0x00295FF4, 5 bytes -> Cave_P31_BalanceUnassignedGuard2)
+    @{ Offset = 0x00295FF4; Data = '6ScsdAA=' },
     # Cave_P31_FrontCountInTransitSR (@ 0x00DD8910 / file offset 0x00493910, 91 bytes)
     @{ Offset = 0x00493910; Data = 'gz0Ahd0AAHRHYIt16IX2dD6LThyFyXQ3i5EcRQAAhdJ0LYsai1IIhdt084uDTAEAAIXAdOmLfgSF/3Tiiw+LfwiFyXTzOUEEde7/QQzrz2GLhUD////puLKK/w==' },
     # Hook_P31_FrontCountInTransitSR (@ 0x00683C1D / file offset 0x00283C1D, 6 bytes)
@@ -710,7 +710,25 @@ $PATCH31_CHUNKS = @(
     # Cave_P31_StemGuardAllowAllied (@ 0x00DD8B20 / file offset 0x00493B20, 69 bytes)
     @{ Offset = 0x00493B20; Data = 'i4QB2AMAADtF+HQvhcB0MFL/cAaLTfi4kKZEAP/QWoTAdB2LTCQEi1X8i0X4ZotABmY5hEoAwAQAdQXp+2X//+n7Zf//' },
     # Hook_P31_StemGuardAllowAllied (@ 0x00DCF14F / file offset 0x0048A14F, 12 bytes)
-    @{ Offset = 0x0048A14F; Data = '6cyZAACQkJCQkJCQ' }
+    @{ Offset = 0x0048A14F; Data = '6cyZAACQkJCQkJCQ' },
+    # Data_P31_MinFrontTileDivisions (u32 1 @ 0x00DD850C / file offset 0x0049350C, 4 bytes)
+    @{ Offset = 0x0049350C; Data = 'AQAAAA==' },
+    # Key_P31_MinFrontTileDivisions (@ 0x00DD8590 / file offset 0x00493590, 22 bytes)
+    @{ Offset = 0x00493590; Data = 'TWluRnJvbnRUaWxlRGl2aXNpb25zAA==' },
+    # Cave_P31_Init2 (@ 0x00DD8B70 / file offset 0x00493B70, 28 bytes)
+    @{ Offset = 0x00493B70; Data = 'UFFSVriQhd0AugyF3QDoONj//15aWVjpNCX//w==' },
+    # Hook_P31_InitChain2 (@ 0x00DD8635 / file offset 0x00493635, 5 bytes)
+    @{ Offset = 0x00493635; Data = '6TYFAAA=' },
+    # fn_P31_TileNeedsFrontDivs (@ 0x00DD8B98 / file offset 0x00493B98, 129 bytes)
+    @{ Offset = 0x00493B98; Data = 'gz0Mhd0AAH51g/gBfHA9VB8AAHdpU1FSVleJz4sVtCerAIXSdEhpwLIEAACLhALCAQAAhcB0P4twBDHbhfZ0JosGi3YIhcB08zm49AEAAHXrgLh7AQAAAHXijUgiixH/UgQBw+vWOx0Mhd0AfAgwwF9eWllbw7ABX15aWVvDMMDD' },
+    # Cave_P31_BalanceUnassignedGuard2 (@ 0x00DD8C20 / file offset 0x00493C20, 36 bytes)
+    @{ Offset = 0x00493C20; Data = 'ikcghMB0GItGDIn56Gf///+EwHUF6bH8///pvNOL/+nH04v/' },
+    # Cave_P31_UpdateFrontsGuard1_Floor (@ 0x00DD8C50 / file offset 0x00493C50, 33 bytes)
+    @{ Offset = 0x00493C50; Data = 'gz0Ihd0AAHQTi0YMifnoNf///4TAdQXp+Pv//+kg/P//' },
+    # Cave_P31_AlliedGuardFloor (@ 0x00DD8C80 / file offset 0x00493C80, 38 bytes)
+    @{ Offset = 0x00493C80; Data = 'gz0cYt0AAHQYi03Yhcl0EYtHDOgA////hMB1Bemc2P//6YPZ//8=' },
+    # Hook_P31_AlliedGuardFloor (@ 0x00DD6530 / file offset 0x00491530, 7 bytes)
+    @{ Offset = 0x00491530; Data = '6UsnAACQkA==' }
 )
 
 # Patch 32: Province City Icons Without Capital Requirement (@ 0x004E4FE0 / 0x004E50C9 / 0x004E511E / 0x00DD8A00 / 0x00DD8A40)
@@ -735,9 +753,52 @@ $PATCH32_CHUNKS = @(
     @{ Offset = 0x00493A40; Data = 'i9BotO6CAFLoyNuc/4PECIXAdRyLjtgDAACFyXQX/3YS6EpXZ/9aO8J1CunAxnD/6c/GcP/GRCQTAMaGsAQAAALpX8dw/w==' }
 )
 
+# Patch 33: Front-Level province_priorities Ratio Scaling, Multi-Enemy Weighted max_front_ratios & Option C Cushion
+# 5 front-ratio check sites (Pass 1/2/3 in BalanceFrontsAndGarrisons, Patch 24 Allied Guard, Patch 31 Domestic Guard),
+# Patch 24 Option C release cushion (0x00DD64B2), STEM Hook 8D tile weighting (0x00DD254E), and Cave_P33_Init (0x00DD8B87).
+$SIG33_OFFSET  = 0x00296702
+$ORIG33_SIG    = [byte[]]@(0xE8, 0x69, 0x37, 0xFF, 0xFF)
+$PATCH33_SIG   = [byte[]]@(0xE9, 0x6B, 0xE8, 0x73, 0x00)
+
+$PATCH33_CHUNKS = @(
+    # Data_P33_ConfigAndStrings (@ 0x00DD8CB0 / file offset 0x00493CB0, 122 bytes)
+    @{ Offset = 0x00493CB0; Data = 'AQAAAAEAAADNzMw9AAAAQAAAgD8AAAAAAACgP1NjYWxlRnJvbnRSYXRpb0J5UHJvdmluY2VQcmlvAEVuYWJsZU11bHRpRW5lbXlGcm9udFJhdGlvcwBGcm9udFByaW9TY2FsZU1pbgBGcm9udFByaW9TY2FsZU1heAA=' },
+    # BlockA_P33_InitAvgPrioOptCStampCsv (@ 0x00DD8E90 / file offset 0x00493E90, 365 bytes)
+    @{ Offset = 0x00493E90; Data = 'UFFSuMyM3QC6sIzdAOgZ1f//uOqM3QC6tIzdAOgK1f//uAaN3QC6uIzdAOjA1P//uBiN3QC6vIzdAOix1P//WllY6ekh//9VieVTVlcxwFBQOQWwjN0AdHuFyXR3i3EEhfZ0cInLMf+LFot2CIXSdCaLSgSJ2OiMoP//2QW8jN0A2NHf4PbEAXQE3dnrAt3Y2EXw2V3wR4X2dc2F/3Q1iX3s2UXw2nXs2QW8jN0A2NHf4PbEAXQE3dnrAt3Y2QW4jN0A2NHf4PbEQXUE3dnrBt3Y6wLZ6FpaX15bXcOhsIzdAAsFtIzdAHQs2UW82QUEYt0A2NHf4PbEQXUV3djZ7tjR3+D2xAF1BN3Z6wbd2OsC3dnewcPYBQRi3QDDUIXAdCqFyXQmgflUHwAAdx6LQByFwHQXD7dABosV1LrcAIXSdAlAZomESgAAFABYww+3hHIAABQAhcB0BkjpgKn//w+3hHIAwAQA6XOp//8=' },
+    # BlockB_P33_CacheEffTileStubs (@ 0x00DD4B80 / file offset 0x0048FB80, 1149 bytes)
+    @{ Offset = 0x0048FB80; Data = 'VYnlU1ZXgewUBAAA/IkNMI3dAIsVIsDcAIkVNI3dADHSiRU4jd0AiRU8jd0AhckPhOMBAACFwA+E2wEAAItxBIlF7IX2D4RpAQAAjb3g+///uQABAAAxwPOriwaLVgiJVeiFwA+EPwEAAP9wBOh+R3H/g8QEhcAPhCwBAACJReAx0olV5ItF4ItN5DuIkAIAAA+NEgEAAI0USYuAmAIAAI0UkIN6BAQPhPQAAACLAj3/HwAAD4fnAAAAD6uF4Pv//w+C2gAAAFDoI0dx/4PEBInGhfYPhMcAAACLhtgDAACFwA+EuQAAAItYBlOLTezoDGZn/4TAD4SlAAAAiw04jd0AMcC/QI3dADnIfQo5H3Q+QIPHEOvyg/kVD42BAAAAMcCJH4lHBIlHCItV7IuKIAEAAIXJdAtT6DMLjv/ZXwzrB8dHDAAAgD//BTiN3QD/RwSLhsIBAACFwHRFi3AEhfZ0Posei3YIhdt0MYnZiwP/UCiEwHQmidnoctp0/4XAdBv/cAaLTezoc2Vn/4TAdAyLUyKNSyL/UgQBRwiF9nXC/0Xk6dz+//+LdeiF9g+Fpv7//4sNOI3dAIXJdFMxwIlF6IlF5L9Ajd0Ai0cIi1cEOdB9AonQiUXg20Xg2cDYRejZXejYTwzYReTZXeSDxxBJddfZReTZRejZ5N/g9sRAdAbd2N3Y6wje+dkdPI3dAKE4jd0A6wIxwI1l9F9eW13DU1ZXicuJxonXhdt0VoX2dFKAuyQBAAAAdVCDPbSM3QAAdBWJ2Ynw6LL9//+FwH4I2QU8jd0A6zeJ2eiPUIv/hcB8J4sEhdjKiQCFwHQci44gAQAAhcl0EotABlDo7QmO/+sMV9kEJFjrF1fZBCRYgz2wjN0AAHQJidnotkAAAN7JX15bw+iBQQAA6Gbh//+DPbSM3QAAD4QzAQAAhcAPhCsBAACAuCQBAAAAD4UeAQAAVYtVuInlU1ZXUFFSMdJSUlKJxosVIsDcAIXSdBA5NTCN3QB1CDkVNI3dAHQKifGLRhzo9vz//4M9OI3dAAEPjs0AAAD/dezo0URx/4PEBIXAD4SxAAAAicYx2zuekAIAAA+NoQAAAI0UW4uGmAIAAI0UkIN6BAQPhIUAAAD/MuiZRHH/g8QEhcB0d4uA2AMAAIXAdG2LQAaLDTiN3QC/QI3dADkHdAiDxxBJdfbrU4tF6IP4AXQfg/gEdBqLRwiLVwQ50H0CidCJRdzbRdzadwTYTwzrA9lHDIN95AB1DMdF5AEAAADZXeDrF9lF4NjR3+D2xAF0B93Y2V3g6wTd2N3YQ+lT////g33kAHQD2E3gi03si0XwjWX0X15bXcOJ8YtDCotV0Ogj/v//2V2Q6bAXjP+J8YtDCotV0OgO/v//2V286QoZjP+LQwqLVdDo+/3//9ldwOk8G4z/i5HgAAAAifGLQwro4/3//4C+JAEAAAB0BtgNJGLdANkdMGLdAOn4FQAAi5bgAAAAifmLRxzouf3//4C/JAEAAAB0BtgNJGLdAOkUOAAA' },
+    # Hook_P33_Init (@ 0x00DD8B87 / file offset 0x00493B87, 5 bytes)
+    @{ Offset = 0x00493B87; Data = '6QQDAAA=' },
+    # Hook_P33_Pass1Ratio (@ 0x00696702 / file offset 0x00296702, 5 bytes)
+    @{ Offset = 0x00296702; Data = '6WvocwA=' },
+    # Hook_P33_Pass2Ratio (@ 0x00696871 / file offset 0x00296871, 5 bytes)
+    @{ Offset = 0x00296871; Data = '6RHncwA=' },
+    # Hook_P33_Pass3Ratio (@ 0x00696AB6 / file offset 0x00296AB6, 5 bytes)
+    @{ Offset = 0x00296AB6; Data = '6eHkcwA=' },
+    # Hook_P33_P24GuardRatio (@ 0x00DD6580 / file offset 0x00491580, 6 bytes)
+    @{ Offset = 0x00491580; Data = '6Srq//+Q' },
+    # Hook_P33_P31GuardRatio (@ 0x00DD87D7 / file offset 0x004937D7, 6 bytes)
+    @{ Offset = 0x004937D7; Data = '6f3H//+Q' },
+    # Hook_P33_OptionCAdditive (@ 0x00DD64B2 / file offset 0x004914B2, 7 bytes)
+    @{ Offset = 0x004914B2; Data = '6bYqAACQkA==' },
+    # Hook_P33_TileWeight (@ 0x00DD254E / file offset 0x0048D54E, 5 bytes)
+    @{ Offset = 0x0048D54E; Data = '6NQoAAA=' },
+    # Hook_P33_CsvOwnerTag (@ 0x00DD3968 / file offset 0x0048E968, 8 bytes)
+    @{ Offset = 0x0048E968; Data = '6XFWAACQkJA=' },
+    # Expand stemBuf VirtualAlloc 0x140000 -> 0x144000 (+0x140000..+0x143FFF for NormAIPrio owner u16[provId])
+    @{ Offset = 0x0048C3FC; Data = 'QA==' },
+    @{ Offset = 0x0048C8F7; Data = 'QA==' },
+    @{ Offset = 0x0048CACE; Data = 'QA==' },
+    @{ Offset = 0x0048D389; Data = 'QA==' },
+    @{ Offset = 0x0048E6B4; Data = 'QA==' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "5A516414075FF92F9794A50B74A9760A8D34CA8D53ABAC4D9BEA5D7EA8F91587"
+$PATCH_SHA256     = "596A309A88F5DDB888D2CEE6295600FA6A1F867A091014787B33F9C30330AE3A"
+$PREV_V106_SHA256 = "29AF6EB405D4E82172EFE1B4BD21D1F4FCA00764481A017753FE7E8AD3A9A7CA"
+$PREV_V105_SHA256 = "1CD5D96A24DB992BE87F13EC8BF27A56243D1CAEB56056DF09F72225D614C0FB"
+$PREV_V104_SHA256 = "5A516414075FF92F9794A50B74A9760A8D34CA8D53ABAC4D9BEA5D7EA8F91587"
 $PREV_V103_SHA256 = "FB707FBC5BB20B6A6691E0E01463234AA554ABD6DF9D217F194B16DF6C358FE"
 $PREV_V102_SHA256 = "F6F3ABD095740B96137BF814D5443FDA396F8C5A4326FF755679AC8B9A81044D"
 $PREV_V101_SHA256 = "EDEDE76A71ADF5011A88073F548AFFD4634948C51158216EC11B058A8B53BC0C"
@@ -1266,15 +1327,25 @@ function Check-FileState([string]$path) {
             $sig32Orig = ((Compare-Object $buf32 $ORIG32_SIG) -eq $null)
             $sig32Patch = ((Compare-Object $buf32 $PATCH32_SIG) -eq $null)
         }
+        $sig33Orig = $false; $sig33Patch = $false
+        if ($fs.Length -ge ($SIG33_OFFSET + 5)) {
+            $null = $fs.Seek($SIG33_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf33 = New-Object byte[] 5
+            $null = $fs.Read($buf33, 0, 5)
+            $sig33Orig = ((Compare-Object $buf33 $ORIG33_SIG) -eq $null)
+            $sig33Patch = ((Compare-Object $buf33 $PATCH33_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and -not $sig33Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and -not $sig31Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit)"
@@ -1410,6 +1481,8 @@ function Check-FileState([string]$path) {
         Sig31Patch  = $sig31Patch
         Sig32Orig   = $sig32Orig
         Sig32Patch  = $sig32Patch
+        Sig33Orig   = $sig33Orig
+        Sig33Patch  = $sig33Patch
     }
 }
 
@@ -1643,6 +1716,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 33: Front-Level province_priorities Ratio Scaling, Multi-Enemy Weighted max_front_ratios & Option C Cushion (@ 0x00696702 / 0x00696871 / 0x00696AB6 / 0x00DD6580 / 0x00DD87D7 / 0x00DD64B2 / 0x00DD254E / 0x00DD8B87 / 0x00DD4B80 / 0x00DD8CB0)
+        foreach ($chunk in $PATCH33_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1796,6 +1876,7 @@ GameVersion = 1
     if (-not $dstState.Sig30Patch)  { $failedSigs += "Patch 30 (Invasion AI Sizing & Audit Logging)" }
     if (-not $dstState.Sig31Patch)  { $failedSigs += "Patch 31 (FrontAI SR & Cross-Area Garrison / Domestic Recapture Guards)" }
     if (-not $dstState.Sig32Patch)  { $failedSigs += "Patch 32 (Province City Icons Without Capital Requirement)" }
+    if (-not $dstState.Sig33Patch)  { $failedSigs += "Patch 33 (Front Ratio Priority Scaling & Multi-Enemy Weighting)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
