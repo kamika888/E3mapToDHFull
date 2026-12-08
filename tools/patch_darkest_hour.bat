@@ -793,9 +793,30 @@ $PATCH33_CHUNKS = @(
     @{ Offset = 0x0048E6B4; Data = 'QA==' }
 )
 
+# Patch 34: Airfield Icon Offset & City Icon Z-Order (@ 0x004E56AD / 0x004E56B5 / 0x004E56C7 / 0x00DD8970)
+# CProvince::Draw offsets the airfield sprite (+0x43A) by +16/+16 from City XPos/YPos when a city
+# icon was drawn, and draws the airfield after the city icon (+0x432), causing the airfield to cover
+# the city. This patch increases the city-icon airfield offset from 0x10 (16px) to 0x14 (20px) and
+# hooks the airfield draw call to re-blit the city icon (and supply icon if drawn) on top.
+$SIG34_OFFSET  = 0x000E56C7
+$ORIG34_SIG    = [byte[]]@(0x8B, 0x8E, 0x3A, 0x04, 0x00)
+$PATCH34_SIG   = [byte[]]@(0xE9, 0xA4, 0x32, 0x8F, 0x00)
+
+$PATCH34_CHUNKS = @(
+    # AirfieldOffset_Y_16_to_20 (@ 0x004E56AD / file offset 0x000E56AD, 1 byte)
+    @{ Offset = 0x000E56AD; Data = 'FA==' },
+    # AirfieldOffset_X_16_to_20 (@ 0x004E56B5 / file offset 0x000E56B5, 1 byte)
+    @{ Offset = 0x000E56B5; Data = 'FA==' },
+    # Hook_P34_AirfieldDraw (@ 0x004E56C7 / file offset 0x000E56C7, 12 bytes: jmp cave + 7 NOPs)
+    @{ Offset = 0x000E56C7; Data = '6aQyjwCQkJCQkJCQ' },
+    # Cave_P34_CityOverAirfield (@ 0x00DD8970 / file offset 0x00493970, 123 bytes)
+    @{ Offset = 0x00493970; Data = 'i446BAAAVYsR/1IQgHwkEwB0Y4uOMgQAAIXJdFn/tvYDAAD/tvIDAACLAf9QGIuOMgQAAIlZalWLEf9SEPcFRISpAAACAAB0LYuG2AMAADsFkMrQAHUf2YZwAgAA2B2AM34A3+D2xEF1DIuOXgQAAFWLEf9SEOnozHD/' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "596A309A88F5DDB888D2CEE6295600FA6A1F867A091014787B33F9C30330AE3A"
+$PATCH_SHA256     = "1F4B3C7F869E7AE522DB7408C0D0B22EBF52837AE33EEED25287985D0FBDEFB5"
+$PREV_V107_SHA256 = "596A309A88F5DDB888D2CEE6295600FA6A1F867A091014787B33F9C30330AE3A"
 $PREV_V106_SHA256 = "29AF6EB405D4E82172EFE1B4BD21D1F4FCA00764481A017753FE7E8AD3A9A7CA"
 $PREV_V105_SHA256 = "1CD5D96A24DB992BE87F13EC8BF27A56243D1CAEB56056DF09F72225D614C0FB"
 $PREV_V104_SHA256 = "5A516414075FF92F9794A50B74A9760A8D34CA8D53ABAC4D9BEA5D7EA8F91587"
@@ -818,15 +839,11 @@ $PREV_V87_SHA256 = "1217958C85AFFE29AE052C24EA6EF554BF74648FDDA71C82B793D4EA0656
 $PREV_V87_SHA256 = "A3377DB79AA78E4BD3C79B4473F67BB0933A5E934AB9FB883597DE52E678EF83"
 $PREV_V87_SHA256 = "37A3A245EAF9171A832922FD850E29DA89E757837FBE3F15B06210FE3ED35F28"
 $PREV_V86_SHA256 = "AF95D767E626A38E4DA41A6D8663FB5510536E62A9BD09887158C450F1C19ABF"
-
 $PREV_V85_SHA256 = "A68D8AA90F0B6FC317B2E56A1FE4CBB21BE769F9156B5774C2C029B6ED9646C1"
-
 $PREV_V85_SHA256 = "3F857026F969FE7F54796152276112FF3F039425966DB728D20B98D47877BA6B"
-
 $PREV_V84_SHA256 = "3D7ED7C0716DBBC50EE3FE1C299846889F7ED50DDB9EAD0A8E07DBBF02540634"
-
 $PREV_V83_SHA256 = "ADF0208483A1C2D9AAB61C13CF3C53D8A20368DEFCBF2C6B3E33052E4BFA16C9"
-  $PREV_V82_SHA256 = "1911F5C4F67D8DDAA8E60D7FE2A64F9D0B0B0D2A6E6B9BDDDFECDBEB5F2B78A1"
+$PREV_V82_SHA256 = "1911F5C4F67D8DDAA8E60D7FE2A64F9D0B0B0D2A6E6B9BDDDFECDBEB5F2B78A1"
 $PREV_V81_SHA256 = "31DFA8858898B4B182873D94D1F883C9305D388159679068DBC7504E1F26C601"
 $PREV_V80_SHA256 = "B97E919311216ABACF0FAF100001C500E09BF3D17CE89CEB320C1647F765329F"
 $PREV_V79_SHA256 = "05078531995BE38B80B62E2E6EE197DB9EF6D4D23075433E88F28FDA6CBE38E4"
@@ -1335,15 +1352,25 @@ function Check-FileState([string]$path) {
             $sig33Orig = ((Compare-Object $buf33 $ORIG33_SIG) -eq $null)
             $sig33Patch = ((Compare-Object $buf33 $PATCH33_SIG) -eq $null)
         }
+        $sig34Orig = $false; $sig34Patch = $false
+        if ($fs.Length -ge ($SIG34_OFFSET + 5)) {
+            $null = $fs.Seek($SIG34_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf34 = New-Object byte[] 5
+            $null = $fs.Read($buf34, 0, 5)
+            $sig34Orig = ((Compare-Object $buf34 $ORIG34_SIG) -eq $null)
+            $sig34Patch = ((Compare-Object $buf34 $PATCH34_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and -not $sig34Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and -not $sig33Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons)"
@@ -1483,6 +1510,8 @@ function Check-FileState([string]$path) {
         Sig32Patch  = $sig32Patch
         Sig33Orig   = $sig33Orig
         Sig33Patch  = $sig33Patch
+        Sig34Orig   = $sig34Orig
+        Sig34Patch  = $sig34Patch
     }
 }
 
@@ -1723,6 +1752,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 34: Airfield Icon Offset & City Icon Z-Order (@ 0x004E56AD / 0x004E56B5 / 0x004E56C7 / 0x00DD8970)
+        foreach ($chunk in $PATCH34_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
         if ($fs.Length -lt 0x00494000) {
             $fs.SetLength(0x00494000)
@@ -1877,6 +1913,7 @@ GameVersion = 1
     if (-not $dstState.Sig31Patch)  { $failedSigs += "Patch 31 (FrontAI SR & Cross-Area Garrison / Domestic Recapture Guards)" }
     if (-not $dstState.Sig32Patch)  { $failedSigs += "Patch 32 (Province City Icons Without Capital Requirement)" }
     if (-not $dstState.Sig33Patch)  { $failedSigs += "Patch 33 (Front Ratio Priority Scaling & Multi-Enemy Weighting)" }
+    if (-not $dstState.Sig34Patch)  { $failedSigs += "Patch 34 (Airfield Icon Offset & City Icon Z-Order)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

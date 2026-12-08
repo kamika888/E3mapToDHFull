@@ -95,4 +95,15 @@
      interventionism   = 1  
     } 
  
+       headofstate            = {  type = 9 id = 1148601  }
+       headofgovernment       = {  type = 9 id = 1148602  }
+       foreignminister        = {  type = 9 id = 1148603  }
+       armamentminister       = {  type = 9 id = 1148604  }
+       ministerofsecurity     = {  type = 9 id = 1148605  }
+       ministerofintelligence = {  type = 9 id = 1148606  }
+       chiefofstaff           = {  type = 9 id = 1148607  }
+       chiefofarmy            = {  type = 9 id = 1148608  }
+       chiefofnavy            = {  type = 9 id = 1148609  }
+       chiefofair             = {  type = 9 id = 1148610  }
+
   }
