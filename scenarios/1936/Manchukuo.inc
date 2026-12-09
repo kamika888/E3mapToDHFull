@@ -7,7 +7,7 @@ country =
   regular_id             = CHI
   puppet                 = JAP
   control				 = JAP #AI will not autonomously suppress revolts otherwise
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel5 = 1 war_preparedness = 7 ideology = 2 } } #min dissent 20-25
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel5 = 1 war_preparedness = 7 ideology = 2 TerritorialDefense = 1 } } #min dissent 20-25
 	# Resource Reserves 
 	energy                 = 900
 	metal                  = 450

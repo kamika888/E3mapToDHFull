@@ -7,7 +7,7 @@ country =
   regular_id             = MON
   puppet                 = JAP
   #control                = JAP
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 7 ideology = 2 AI1936_land = 2 } }
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 7 ideology = 2 AI1936_land = 2 TerritorialDefense = 1 } }
   ai					 = "nations\MEN.ai"
   intrinsic_gov_type     = fascist
   capital                = 5629

@@ -8,7 +8,7 @@ country =
   regular_id             = CHI
   puppet				 = SOV
   #control				 = SOV
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel6 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 8 } }
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel6 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 8 TerritorialDefense = 1 } }
   ai					 = "nations\SIK.ai"
   # Resource Reserves
   energy                 = 20000

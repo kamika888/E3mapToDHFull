@@ -8,7 +8,7 @@ country =
   puppet                 = JAP
   control                = JAP
   name					 = U8736
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel2 = 1 ideology = 2 japChi_local = 15 } }
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel2 = 1 ideology = 2 japChi_local = 15 TerritorialDefense = 1 } }
   ai					 = "exp_0.ai"
   intrinsic_gov_type     = fascist
   dissent				 = 30

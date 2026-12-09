@@ -7,7 +7,7 @@ country =
   regular_id             = CHI
   puppet                 = CHI
   control				 = CHI
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 3 } }
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 3 TerritorialDefense = 1 } }
   dissent				 = 10
   extra_tc               = 10
   # Resource Reserves

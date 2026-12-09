@@ -8,7 +8,7 @@ country =
   intrinsic_gov_type     = leninist
   extra_tc               = 7
   capital                = 1270 # Yan'an
-  ai_settings			 = { flags = { RESInit = 1 ControlDeny = 1 do_not_demob = 1 ideology = 9 inMajorWar = 1 } }
+  ai_settings			 = { flags = { RESInit = 1 ControlDeny = 1 do_not_demob = 1 ideology = 9 inMajorWar = 1 TerritorialDefense = 1 } }
 	# Resource Reserves 
 	energy                 = 1240
 	metal                  = 520

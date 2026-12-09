@@ -7,7 +7,7 @@ country =
 { tag                    = CXB
   regular_id             = CHI
   control				 = CHI
-  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 3 } }
+  ai_settings			 = { flags = { RESInit = 1 puppetLevel7 = 1 do_not_demob = 1 war_preparedness = 5 ideology = 3 TerritorialDefense = 1 } }
   intrinsic_gov_type     = paternal_autocrat
   extra_tc               = 2
   dissent				 = 10
