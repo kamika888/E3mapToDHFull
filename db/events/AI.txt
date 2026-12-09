@@ -9150,19 +9150,82 @@ event = {
 	}
 }
 
+event = {
+	id = 2401332
+	random = no 
+	country = JAP
+	persistent = yes
+	
+	trigger = {	
+		local_flag = AllInit
+		ai = yes
+		local_flag = warPrep
+		NOT = { local_flag = warPrep2 }
+		flag = { which = japChi when = 1 value = 45  }
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 15
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		#withdraw more troops from china
+		command = { type = local_setflag 	which = warPrep2 }
+		command = { type = ai which = "nations\JAP_prep2.ai" }
+
+		#Necessary AI cheat - even with AsiaPassive and reduced max_front_ratios, Japan may still be prone to occupying much more of China than it really needs to
+		#It can also be baited by the player into taking even more useless land and overextending itself.
+		#It is next to impossible to prevent this since AI can't be told to stop at an arbitrary line.
+		command = { type = extra_tc			value =   30 }
+		command = { type = free_supplies	value =   30 }
+	}
+}
+
+event = {
+	id = 2401333
+	random = no 
+	country = JAP
+	persistent = yes
+	
+	trigger = {	
+		local_flag = AllInit
+		ai = yes
+		local_flag = warPrep
+		local_flag = warPrep2
+		NOT = { flag = { which = japChi when = 1 value = 45 } }
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 15
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		#commit more troops to china
+		command = { type = local_clrflag 	which = warPrep2 }
+		command = { type = ai  which = "nations\JAP_prep.ai" }
+		
+		command = { type = extra_tc			value =  -30 }
+		command = { type = free_supplies	value =  -30 }
+	}
+}
+
 #one-time helper if japan is struggling to accumulate enough troops for the pacific war
 
 event = {
-	id = 2401332
+	id = 2401335
 	random = no 
 	country = JAP
 	
 	trigger = {	
 		local_flag = AllInit
-		local_flag = asiaPassive
+		#local_flag = asiaPassive
 		local_flag = warPrep
 		ai = yes
-		event = 550 #US Lend-Lease Act (Asia)
+		event = 560 #US Oil Embargo
 		NOT = { garrison = { country = -3 province = 3086 type = land size = 45 area = 0 } }
 		NOT = {
 			war = { country = SOV }
@@ -9190,94 +9253,6 @@ event = {
 		command = { type = non_aggression which = U03 where = CHI when = 3 } 
 		command = { type = non_aggression which = U03 where = CHC when = 3 } 
 		command = { type = non_aggression which = U03 where = REB when = 3 } 
-	}
-}
-
-event = {
-	id = 2401333
-	random = no 
-	country = JAP
-	
-	trigger = {	
-		local_flag = AllInit
-		local_flag = asiaPassive
-		local_flag = warPrep
-		ai = yes
-		NOT = {
-			war = { country = SOV }
-			war = { country = USA }
-			war = { country = ENG }
-		}
-		flag = { which = japChi when = 1 value = 40  }
-	}
-
-	name = "AI_EVENT"
-	
-	date = { day = 1 month = january year = 1936 }
-	offset = 15
-	deathdate = { day = 29 month = december year = 1963 }
-
-	action = {
-		#withdraw more troops from china
-		command = { type = ai which = "nations\JAP_prep2.ai" }
-	}
-}
-
-#Necessary AI cheat - even with AsiaPassive, Japan will still be prone to occupying much more of China than it really needs to, and it can be baited by the player into taking even more useless land.
-#It is next to impossible to prevent this since AI can't be told to stop at an arbitrary line.
-
-event = {
-	id = 2401334
-	random = no 
-	country = JAP
-	persistent = yes
-	
-	trigger = {	
-		local_flag = AllInit
-		NOT = { local_flag = japChi_AI_counter }
-		ai = yes
-		flag = { which = japChi when = 1 value = 40 }
-	}
-
-	name = "AI_EVENT"
-	
-	date = { day = 1 month = january year = 1936 }
-	offset = 15
-	deathdate = { day = 29 month = december year = 1963 }
-
-	action = {
-		command = { type = extra_tc			value =   30 }
-		command = { type = free_supplies	value =   30 }
-		command = { type = local_setflag	which = japChi_AI_counter }
-	}
-}
-
-event = {
-	id = 2401335
-	random = no 
-	country = JAP
-	
-	trigger = {	
-		local_flag = AllInit
-		local_flag = japChi_AI_counter
-		NOT = {
-			AND = {
-				ai = yes
-				flag = { which = japChi when = 1 value = 40 }
-			}
-		}
-	}
-
-	name = "AI_EVENT"
-	
-	date = { day = 1 month = january year = 1936 }
-	offset = 15
-	deathdate = { day = 29 month = december year = 1963 }
-
-	action = {
-		command = { type = extra_tc			value =  -30 }
-		command = { type = free_supplies	value =  -30 }
-		command = { type = local_clrflag	which = japChi_AI_counter }
 	}
 }
 
