@@ -36,6 +36,7 @@ This directory contains comprehensive architectural documentation, reverse engin
 | **Patch 33** | Front-Level `province_priorities` Ratio Scaling, Multi-Enemy `max_front_ratios` & Option C Cushion | `0x00696702`, `0x00696871`, `0x00696AB6`, `0x00DD6580`, `0x00DD87D7`, `0x00DD64B2`, `0x00DD254E`, `0x00DD8B87` | `0x00DD4B80-0x00DD4FF7`, `0x00DD8CB0-0x00DD8FDD` (.mod caves) | `[AI] ScaleFrontRatioByProvincePrio`, `FrontPrioScaleMin`, `FrontPrioScaleMax`, `EnableMultiEnemyFrontRatios` | [`plan_front_ratio_and_multi_enemy_weighting.md`](plan_front_ratio_and_multi_enemy_weighting.md) |
 | **Patch 34** | Airfield Icon Offset & City Icon Z-Order | `0x004E56AD`, `0x004E56B5`, `0x004E56C7` | `0x00DD8970-0x00DD89EA` (.mod cave) | Automatic | [`plan_airfield_icon_offset_zorder.md`](plan_airfield_icon_offset_zorder.md) |
 | **Patch 40** | Home Territory Terrain Combat Bonus & Combat-Tooltip Line | `0x00500832`, `0x00DD8ED2`, `0x005E6426` | `0x00DD9000-0x00DD9510` (.mod data/caves; `.mod` 64 KB -> 128 KB) | `[Combat] EnableHomeTerrainBonus`, `HomeBonus< Terrain >` | [`plan_home_territory_combat_bonus.md`](plan_home_territory_combat_bonus.md) |
+| **Patch 41** | Paratrooper River-Crossing Assist | `0x004C2F86`, `0x00DD9175` | `0x00DD9600-0x00DD9BF1` (.mod data/caves) | `[Combat] EnableParatrooperRiverAssist`, `ParatrooperRiverPenaltyReduction`, `ParatrooperRiverStrengthRatio` | [`plan_paratrooper_river_crossing_assist.md`](plan_paratrooper_river_crossing_assist.md) |
 
 ---
 

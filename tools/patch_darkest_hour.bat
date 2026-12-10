@@ -935,9 +935,33 @@ $PATCH40_CHUNKS = @(
     @{ Offset = 0x000002A8; Data = 'AAACAA==' }
 )
 
+# Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800)
+# Friendly paratroopers standing in the target province reduce the river-crossing penalty of every allied
+# division attacking that province across a river. The reduction scales with the paratroopers' total current
+# strength versus the attackers' total crossing strength, configured in db\mod_settings.ini under [Combat]
+# (EnableParatrooperRiverAssist / ParatrooperRiverPenaltyReduction / ParatrooperRiverStrengthRatio).
+# The modified value is written back to the vanilla river modifier slot, so the existing combat tooltip river
+# line shows the effective penalty. Must be applied after Patch 40 because it hooks the P40 init cave tail.
+$SIG41_OFFSET  = 0x000C2F86
+$ORIG41_SIG    = [byte[]]@(0xD9, 0x44, 0x24, 0x2C, 0xD8)
+$PATCH41_SIG   = [byte[]]@(0xE9, 0x75, 0x68, 0x91, 0x00)
+
+$PATCH41_CHUNKS = @(
+    # Data_P41_ConfigAndStrings (VA 0x00DD9600 / fo 0x00494600, 192 bytes)
+    @{ Offset = 0x00494600; Data = 'AQAAAAAAgD8AACA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAP0VuYWJsZVBhcmF0cm9vcGVyUml2ZXJBc3Npc3QAAAAAUGFyYXRyb29wZXJSaXZlclBlbmFsdHlSZWR1Y3Rpb24AAAAAAAAAAFBhcmF0cm9vcGVyUml2ZXJTdHJlbmd0aFJhdGlvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' },
+    # Cave_P41_Init (VA 0x00DD9700 / fo 0x00494700, 56 bytes; hooks the P40 init chain tail)
+    @{ Offset = 0x00494700; Data = 'UFFSuECW3QC6AJbdAOgu+///uGCW3QC6BJbdAOjf+v//uIiW3QC6CJbdAOjQ+v//WllY6YgZ//8=' },
+    # Cave_P41_RiverAssist (VA 0x00DD9800 / fo 0x00494800, 1009 bytes)
+    @{ Offset = 0x00494800; Data = 'YIM9AJbdAAAPhNMDAACLRCQIhcAPhMcDAABqYFD/FUwwfgCFwA+FtgMAAItEJAijGJbdAItEJFCFwA+EoQMAAGigAgAAUP8VTDB+AIXAD4WNAwAAi0QkUKMglt0Ai0gSiQ0clt0Ai4Qk5AAAAIXAD4RsAwAAaEwCAABQ/xVMMH4AhcAPhVgDAACLhCTkAAAAi4BIAgAAhcAPhEMDAACjFJbdAMcFDJbdAAAAAAChIJbdAIuAwgEAAIXAD4RPAQAAi0AEoySW3QChJJbdAIXAD4Q6AQAAagxQ/xVMMH4AhcAPhSkBAAChJJbdAIsIi1AIiQ00lt0AiRUolt0AhckPhPwAAABoTAIAAFH/FUwwfgCFwA+F6AAAAKE0lt0Ai4BIAgAAhcAPhNUAAABqCFD/FUwwfgCFwA+FxAAAAKE0lt0Ai4BIAgAAD7dIBoH5AAIAAA+DqQAAAI0UjdjKiQA5Ag+FmgAAAFGLDRSW3QDoHg1n/4XAD4SGAAAAoTSW3QCLQCajLJbdAKEslt0AhcB0cGoMUP8VTDB+AIXAdWOhLJbdAIsIi1AIiQ04lt0AiRUslt0Ahcl00Gj0AAAAUf8VTDB+AIXAdcChOJbdAP+wMAEAAOgJTnL/g8QEPZAAAAB1pqE4lt0A8w8QBQyW3QDzD1iA8AAAAPMPEQUMlt0A64ehKJbdAKMklt0A6bn+///HBRCW3QAAAAAAoRiW3QCLQFSjJJbdAMcFLJbdAAACAAChJJbdAIXAD4RLAQAAgz0slt0AAA+EPgEAAP8NLJbdAGoMUP8VTDB+AIXAD4UnAQAAoSSW3QCLCItQCIkNNJbdAIkVKJbdAIXJD4T6AAAAaEwCAABR/xVMMH4AhcAPheYAAAChNJbdAItADIXAD4TWAAAAozCW3QCLFSCW3QCLipACAACFyQ+OvQAAAIP5QH4FuUAAAACLspgCAACF9g+EpQAAAIkNOJbdAI0EScHgAlBW/xVMMH4AhcAPhYkAAACLDTiW3QChMJbdADkGdQaDfgQBdAiDxgxJdfDrbKE0lt0Ai0AmoziW3QChOJbdAIXAdFZqDFD/FUwwfgCFwHVJoTiW3QCLCItQCIkNMJbdAIkVOJbdAIXJdNBo9AAAAFH/FUwwfgCFwHXAoTCW3QDzDxAFEJbdAPMPWIDwAAAA8w8RBRCW3QDroaEolt0AoySW3QDpqP7//6EQlt0AhcB0UPMPEAUIlt0A8w9ZBRCW3QBmD37AhcB0OPMPEA0Mlt0A8w9eyPMPXQ08lt0A8w9ZDQSW3QDzDxAVPJbdAPMPXNHzDxBEJEzzD1nC8w8RRCRMYdlEJCzYBXQzfgDpn5Nu/w==' },
+    # Hook_P41_InitChain (@ 0x00DD9175 / fo 0x00494175, 5 bytes; replaces the P40 init cave tail JMP)
+    @{ Offset = 0x00494175; Data = '6YYFAAA=' },
+    # Hook_P41_RiverAssist (@ 0x004C2F86 / fo 0x000C2F86, 5 bytes)
+    @{ Offset = 0x000C2F86; Data = '6XVokQA=' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "B9BAD3508B4CBE802BED3D903451CD282099771BDA30FFB1374A8A8A2581BA72"
+$PATCH_SHA256     = "72F0028F9F43931C4039412C2940D97D5947230BD06C7A3AD845C134310819EE"
 $PREV_V111_SHA256 = "2EB4BB4198A2D8C64C8630E7F97CCD4BBA83D39FC1F047BF22CCB76DBCCCC086"
 $PREV_V110_SHA256 = "9FBB8849F78035923CC4CB80D234EE0EDF26019AB8CA2EF88C54E95DA2873429"
 $PREV_V109_SHA256 = "BE8AD1FB8B07A43E40971106CDE65D1016AA41C020F6FCE62F84CBD87620104D"
@@ -1186,6 +1210,13 @@ function Show-Header {
     Write-Host "      (CDivision::GetCombatValue @ 0x00500832 / Tooltip @ 0x005E6426 / .mod @ 0x00DD9000)"
     Write-Host ""
     Write-Host "      (FUN_0053EE00 @ 0x0053EE2F / .mod Cave @ 0x00DD6100)"
+    Write-Host "   23. Paratrooper River-Crossing Assist (db\mod_settings.ini [Combat]):"
+    Write-Host "      Friendly paratroopers standing in the target province reduce the river-crossing penalty of"
+    Write-Host "      every allied division attacking that province across a river, scaled by their total current"
+    Write-Host "      strength versus the attackers' crossing strength (EnableParatrooperRiverAssist=0/1,"
+    Write-Host "      ParatrooperRiverPenaltyReduction, ParatrooperRiverStrengthRatio)."
+    Write-Host "      (FUN_004C2B30 @ 0x004C2F86 / .mod @ 0x00DD9600)"
+    Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
 
@@ -1542,17 +1573,25 @@ function Check-FileState([string]$path) {
             $sig40Orig = ((Compare-Object $buf40 $ORIG40_SIG) -eq $null)
             $sig40Patch = ((Compare-Object $buf40 $PATCH40_SIG) -eq $null)
         }
+        $sig41Orig = $false; $sig41Patch = $false
+        if ($fs.Length -ge ($SIG41_OFFSET + 5)) {
+            $null = $fs.Seek($SIG41_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf41 = New-Object byte[] 5
+            $null = $fs.Read($buf41, 0, 5)
+            $sig41Orig = ((Compare-Object $buf41 $ORIG41_SIG) -eq $null)
+            $sig41Patch = ((Compare-Object $buf41 $PATCH41_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch) {
-        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus)"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and -not $sig40Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and -not $sig41Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and -not $sig39Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard)"
@@ -1718,6 +1757,8 @@ function Check-FileState([string]$path) {
         Sig39Patch  = $sig39Patch
         Sig40Orig   = $sig40Orig
         Sig40Patch  = $sig40Patch
+        Sig41Orig   = $sig41Orig
+        Sig41Patch  = $sig41Patch
     }
 }
 
@@ -2007,6 +2048,14 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800)
+        foreach ($chunk in $PATCH41_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
+
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
         if ($fs.Length -lt 0x004A4000) {
             $fs.SetLength(0x004A4000)
@@ -2087,7 +2136,7 @@ GameVersion = 1
         }
 
         if ($curIniText -notmatch "\[Combat\]") {
-            $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n"
+            $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n`r`n; Paratrooper river-crossing assist: friendly paratroopers standing in the`r`n; target province reduce the river-crossing penalty of every allied division`r`n; attacking that province across a river.`r`n; 0 = disabled (vanilla river penalty), 1 = enabled`r`nEnableParatrooperRiverAssist = 1`r`n`r`n; Maximum fraction of the river penalty that paratroopers can remove.`r`n; 1.00 = the penalty can be fully negated, 0.50 = at most halved.`r`nParatrooperRiverPenaltyReduction = 1.00`r`n`r`n; Strength ratio used by the coverage formula:`r`n;   coverage = min(1, para_strength / (crossing_strength * ratio))`r`n; 0.625 makes 100 paratrooper strength fully negate 160 crossing strength,`r`n; and removes 80% of the penalty against 200 crossing strength.`r`nParatrooperRiverStrengthRatio = 0.625`r`n"
             [System.IO.File]::AppendAllText($dstIni, $combatAppend, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
     }
@@ -2168,6 +2217,7 @@ GameVersion = 1
     if (-not $dstState.Sig33Patch)  { $failedSigs += "Patch 33 (Front Ratio Priority Scaling & Multi-Enemy Weighting)" }
     if (-not $dstState.Sig34Patch)  { $failedSigs += "Patch 34 (Airfield Icon Offset & City Icon Z-Order)" }
     if (-not $dstState.Sig40Patch)  { $failedSigs += "Patch 40 (Home Territory Terrain Combat Bonus)" }
+    if (-not $dstState.Sig41Patch)  { $failedSigs += "Patch 41 (Paratrooper River-Crossing Assist)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
