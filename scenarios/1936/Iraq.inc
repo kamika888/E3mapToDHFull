@@ -99,7 +99,7 @@ country =
    landunit = 
    {  id       = {  type = 22500 id = 3  } 
      name     = "Royal Iraqi Army" 
-     location = 1865 
+     location = 1866 
      Division = 
      {  id       = {  type = 22500 id = 4  } 
        name     = "1. Iraqi Infantry Division" 

@@ -303,7 +303,7 @@ blueprints = { 6230 6250 6900 }
 
 
  landunit = 
-   {  location = 300 
+   {  location = 510 
      name     = "I. Armeekorps" 
      id       = {  type = 14500 id = 34  } 
      Division = 
@@ -359,7 +359,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 302 
      name     = "II. Armeekorps" 
      id       = {  type = 14500 id = 38  } 
      Division = 
@@ -472,7 +472,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 473 
      name     = "VIII. Armeekorps" 
      id       = {  type = 14500 id = 45  } 
      Division = 
@@ -521,7 +521,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 314 
      name     = "V. Armeekorps" 
      id       = {  type = 14500 id = 49  } 
      Division = 
@@ -549,7 +549,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 81 
      name     = "VI. Armeekorps" 
      id       = {  type = 14500 id = 53  } 
      Division = 
@@ -612,7 +612,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 82 
      name     = "IX. Armeekorps" 
      id       = {  type = 14500 id = 57  } 
      Division = 
@@ -668,7 +668,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 2627 
      name     = "XII. Armeekorps" 
      id       = {  type = 14500 id = 61  } 
      Division = 
@@ -701,7 +701,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 311 
      name     = "IV. Armeekorps" 
      id       = {  type = 14500 id = 65  } 
      Division = 
@@ -778,7 +778,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 376 
      name     = "VII. Armeekorps" 
      id       = {  type = 14500 id = 69  } 
      Division = 
@@ -813,7 +813,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 88 
      name     = "X. Armeekorps" 
      id       = {  type = 14500 id = 74  } 
      Division = 
@@ -862,7 +862,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 86 
      name     = "XI. Armeekorps" 
      id       = {  type = 14500 id = 78  } 
      Division = 
@@ -931,7 +931,7 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    landunit = 
-   {  location = 300 
+   {  location = 312 
      name     = "XIII. Armeekorps" 
      id       = {  type = 14500 id = 1038  } 
      Division = 
@@ -1191,10 +1191,10 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    airunit = 
-   {  location = 300 
+   {  location = 473 
      id       = {  type = 14500 id = 95  } 
      name     = "Luftflotte III" 
-     base     = 300 
+     base     = 473 
      Division = 
      {  id       = {  type = 14500 id = 96  } 
        name     = "KG 53 'Legion Condor'" 
@@ -1218,10 +1218,10 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    airunit = 
-   {  location = 300 
+   {  location = 82 
      id       = {  type = 14500 id = 99  } 
      name     = "Luftflotte IV" 
-     base     = 300 
+     base     = 82 
      Division = 
      {  id       = {  type = 14500 id = 100  } 
        name     = "KG 1 'Hindenburg'" 
@@ -1238,10 +1238,10 @@ blueprints = { 6230 6250 6900 }
       } 
     } 
    airunit = 
-   {  location = 300 
+   {  location = 376 
      id       = {  type = 14500 id = 102  } 
      name     = "Luftflotte V" 
-     base     = 300 
+     base     = 376 
      Division = 
      {  id       = {  type = 14500 id = 103  } 
        name     = "KG 4 'General Wever'" 

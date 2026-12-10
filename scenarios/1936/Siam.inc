@@ -132,7 +132,7 @@ inventions = { 3000027 }
    chiefofair             = {  type = 9 id = 290010  } 
  
    landunit = 
-   {  location = 1343 
+   {  location = 1345 
      name     = "Royal Thai Army" 
      id       = {  type = 23600 id = 1  } 
      Division = 

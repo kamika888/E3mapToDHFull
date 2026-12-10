@@ -191,7 +191,7 @@ country =
    # ############################# 
    landunit = 
    {  id       = {  type = 30600 id = 3  } 
-     location = 532 
+     location = 533 
      name     = "IIème Corps d'Armée Suisse" 
      Division = 
      {  id       = {  type = 30600 id = 4  } 
@@ -221,7 +221,7 @@ country =
    # ############################ 
    landunit = 
    {  id       = {  type = 30600 id = 6  } 
-     location = 532 
+     location = 530 
      name     = "III Corpa di Armata" 
      Division = 
      {  id       = {  type = 30600 id = 7  } 
@@ -259,7 +259,7 @@ country =
    # ############################### 
    landunit = 
    {  id       = {  type = 30600 id = 10  } 
-     location = 532
+     location = 372
      name     = "IV Armeekorps" 
      Division = 
      {  id       = {  type = 30600 id = 11  } 

@@ -288,7 +288,7 @@ inventions = { 3000027 }
     chiefofair             = {  type = 9 id = 240010  }  
  
     landunit =  
-    {  location = 606  
+    {  location = 600  
       name     = "I Corps"  
       id       = {  type = 14800 id = 601  }  
       Division =  
@@ -307,7 +307,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 602  
       name     = "II Corps"  
       id       = {  type = 14800 id = 604  }  
       Division =  
@@ -342,7 +342,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 607  
       name     = "III Corps"  
       id       = {  type = 14800 id = 609  }  
      Division = 
@@ -368,7 +368,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 670  
       name     = "IV Corps"  
       id       = {  type = 14800 id = 613  }  
       Division =  
@@ -387,7 +387,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 628  
       name     = "V Corps"  
       id       = {  type = 14800 id = 616  }  
       Division =  
@@ -413,7 +413,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 620  
       name     = "VI Corps"  
       id       = {  type = 14800 id = 620  }  
       Division =  
@@ -425,7 +425,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 789  
       name     = "VII Corps"  
       id       = {  type = 14800 id = 622  }  
       Division =  
@@ -451,7 +451,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 717  
       name     = "VIII Corps"  
       id       = {  type = 14800 id = 626  }  
       Division =  
@@ -488,7 +488,7 @@ inventions = { 3000027 }
        }  
      }  
     landunit =  
-    {  location = 606  
+    {  location = 765  
       name     = "IX Corps"  
       id       = {  type = 14800 id = 631  }  
       Division =  
@@ -530,7 +530,7 @@ inventions = { 3000027 }
        }  
      }  
 	landunit = {
-		location = 606  
+		location = 761  
 		name     = "1st US Marine 'The Old Breed' Div."  
 		id       = {  type = 14800 id = 641  }  
 		division = {
@@ -542,7 +542,7 @@ inventions = { 3000027 }
 		}  
 	}  
     landunit = {
-		location = 606  
+		location = 761  
 		name     = "2nd US Marine 'Follow Me' Division"  
 		id       = {  type = 14800 id = 639  }  
 		division = {

@@ -235,7 +235,7 @@ claimedprovinces 	= { 5863 1667 5857 5864 1666 5862 1677 5853 5859 5860 3114 585
 	landunit = 
    {  id       = {  type = 30001 id = 1  } 
      name     = "2nd Military District" 
-     location = 1727 
+     location = 1723 
      Division = 
      {  id       = {  type = 30001 id = 2  } 
        name     = "1st Infantry Division" 
@@ -262,7 +262,7 @@ claimedprovinces 	= { 5863 1667 5857 5864 1666 5862 1677 5853 5859 5860 3114 585
    landunit = 
    {  id       = {  type = 30001 id = 5  } 
      name     = "3rd Military District" 
-     location = 1727 
+     location = 1730 
      Division = 
      {  id       = {  type = 30001 id = 6  } 
        name     = "3rd Infantry Division" 

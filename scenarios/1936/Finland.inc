@@ -256,7 +256,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 142 
+   {  location = 145 
      name     = "I Armeijakunta" 
      id       = {  type = 32000 id = 8  } 
      Division = 
@@ -288,7 +288,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 142 
+   {  location = 145 
      name     = "II Armeijakunta" 
      id       = {  type = 32000 id = 12  } 
      Division = 
@@ -353,7 +353,7 @@ inventions = { 3000027 }
 #      } 
 #    } 
    landunit = 
-   {  location = 142 
+   {  location = 146 
      name     = "IV Armeijakunta" 
      id       = {  type = 32000 id = 21  } 
      Division = 
@@ -417,8 +417,8 @@ inventions = { 3000027 }
   airunit =
   { id = { type = 32000 id = 37 }
     name = "Suomen ilmavoimat"
-    location = 142
-    base = 142
+    location = 3327
+    base = 3327
     division =
     { id = { type = 32000 id = 38 }
       name = "Lentorykmentti 1"

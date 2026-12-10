@@ -165,7 +165,7 @@ inventions = { 3000027 }
   
    landunit = 
    {  id       = {  type = 18500 id = 1  } 
-     location = 47 
+     location = 46 
      name     = "Ie Legerkorps" 
      Division = 
      {  id    = {  type = 18500 id = 2  } 
@@ -186,7 +186,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 18500 id = 4  } 
-     location = 47 
+     location = 77 
      name     = "IIe Legerkorps" 
      Division = 
      {  id    = {  type = 18500 id = 5  } 
@@ -207,7 +207,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 18500 id = 7  } 
-     location = 47 
+     location = 49 
      name     = "IIIe Legerkorps" 
      Division = 
      {  id    = {  type = 18500 id = 8  } 

@@ -222,7 +222,7 @@ country =
   # Basic Construction Engineering Development Process
 
   landunit = 
-   {  location = 2241 
+   {  location = 2340 
      id       = {  type = 28500 id = 1  } 
      name     = "Di'1 Fang'tien Jüntuan" 
      Division = 
@@ -269,7 +269,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 2241 
+   {  location = 1390 
      id       = {  type = 28500 id = 8  } 
      name     = "Di'2 Ji'lin Jüntuan" 
      Division = 
@@ -323,7 +323,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 2241 
+   {  location = 2486 
      id       = {  type = 28500 id = 16  } 
      name     = "Di'3 Qiqihar Jüntuan" 
      Division = 
@@ -370,7 +370,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 2241 
+   {  location = 1379 
      id       = {  type = 28500 id = 23  } 
      name     = "Di'4 Harbin Jüntuan" 
      Division = 
@@ -438,7 +438,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 2241 
+   {  location = 1397 
      id       = {  type = 28500 id = 33  } 
      name     = "Di'5 Chengde Jüntuan" 
      Division = 

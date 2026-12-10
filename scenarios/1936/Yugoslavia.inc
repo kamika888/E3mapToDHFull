@@ -284,7 +284,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 19800 id = 10  } 
-     location = 453 
+     location = 386 
      name     = "II. Kraljevska Jugoslavenska Armija" 
      Division = 
      {  id       = {  type = 19800 id = 11  } 
@@ -319,7 +319,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 19800 id = 13  } 
-     location = 453 
+     location = 415 
      name     = "III. Kraljevska Jugoslavenska Armija" 
      Division = 
      {  id       = {  type = 19800 id = 14  } 
@@ -352,7 +352,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 19800 id = 16  } 
-     location = 453 
+     location = 384 
      name     = "III. Kraljevska Teritorijalna Armija" 
      Division = 
      {  id       = {  type = 19800 id = 17  } 
@@ -394,7 +394,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 19800 id = 20  } 
-     location = 453 
+     location = 380 
      name     = "V. Nezavisna Armija" 
      Division = 
      {  id       = {  type = 19800 id = 21  } 

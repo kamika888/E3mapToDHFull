@@ -847,7 +847,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 5  } 
 		name     = "Kihei gurupu" 
-		location = 1184 
+		location = 5632 
 		division = {
 			id       = {  type = 13016 id = 11  } 
 			name     = "Dai 1 Kihei ryodan" 
@@ -876,7 +876,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 8  } 
 		name     = "Seibu Gun" 
-		location = 1184 
+		location = 1190 
 		division = {
 			id       = {  type = 13016 id = 33  } 
 			name     = "Dai 18 Hoheishidan" 
@@ -923,7 +923,7 @@ landunit =
 	landunit = {
 	    id       = {  type = 13016 id = 43  }
 		name     = "Akita Gun"
-		location = 1184 
+		location = 1436 
 		division = {
 			id       = {  type = 13016 id = 446  }
 			name     = "Dai 108 Hoheishidan"
@@ -946,7 +946,7 @@ landunit =
 	landunit = {
 	    id       = {  type = 13016 id = 447  }
 		name     = "Kanazawa Gun"
-		location = 1184 
+		location = 1183 
 		division = {
 			id       = {  type = 13016 id = 448  }
 			name     = "Dai 109 Hoheishidan"
@@ -960,7 +960,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 21  } 
 		name     = "Tobu gun" 
-		location = 1184 
+		location = 1185 
 		division = {
 			id       = {  type = 13016 id = 1036  } 
 			name     = "Dai 3 Hoheishidan"  
@@ -1052,7 +1052,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 28  } 
 		name     = "Kure Kaigunku"  
-		location = 1184 
+		location = 1188 
 		division = {
 			id       = {  type = 13016 id = 26  } 
 			name     = "Kure Rikusentai"
@@ -1064,7 +1064,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 32  } 
 		name     = "Maizuru Kaigunku" 
-		location = 1184 
+		location = 1186 
 		division = {
 			id       = {  type = 13016 id = 20  } 
 			name     = "Maizuru Rikusentai" 
@@ -1076,7 +1076,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 35  } 
 		name     = "Sasebo Kaigunku" 
-		location = 1184 
+		location = 1190 
 		division = {
 			id       = {  type = 13016 id = 38  } 
 			name     = "Sasebo Rikusentai" 
@@ -1107,7 +1107,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 499  }
 		name     = "Chuo Gun"
-		location = 1184 
+		location = 1186 
 		division = {
 			id       = {  type = 13016 id = 19  } 
 			name     = "Dai 16 Hoheishidan" 
@@ -1130,7 +1130,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 42  } 
 		name     = "Uchi mouko gun" # Inner Mongolian army
-		location = 1184 
+		location = 5632 
 		division = {
 			id       = {  type = 13016 id = 14  } 
 			name     = "Uchi mouko gun" 
@@ -1142,7 +1142,7 @@ landunit =
 	landunit = {
 		id       = {  type = 13016 id = 46  } 
 		name     = "Tobu kahoku gun" # Chinese collaborationists 
-		location = 1184 
+		location = 2527 
 		division = {
 			id       = {  type = 13016 id = 50  } 
 			name     = "Dai 1 Tai" 
@@ -1313,8 +1313,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 120 } 
 		name = "Dai 1 Senkan Sentai" 
-		location = 1184 
-		base = 1184
+		location = 1188 
+		base = 1188
 		division = { 
 			id = { type = 13016 id = 123 } 
 			name = "Nagato" 
@@ -1383,8 +1383,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 124 } 
 		name = "Dai 2 Senkan Sentai" 
-		location = 1184 
-		base = 1184
+		location = 1189 
+		base = 1189
 		division = { 
 			id = { type = 13016 id = 121 } 
 			name = "Ise" 
@@ -1595,8 +1595,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 193 } 
 		name = "Dai 5 Sentai" 
-		location = 1184 
-		base = 1184
+		location = 1187 
+		base = 1187
 		division = { 
 			id = { type = 13016 id = 159 } 
 			name = "Nachi" 
@@ -1671,8 +1671,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 231 } 
 		name = "Dai 7 sentai" 
-		location = 1184 
-		base = 1184
+		location = 1190 
+		base = 1190
 		division = { 
 			id = { type = 13016 id = 148 } 
 			name = "Asama" 
@@ -1759,8 +1759,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 280 } 
 		name = "Dai 1 Sensui Kantai" 
-		location = 1184 
-		base = 1184
+		location = 1188 
+		base = 1188
 		division = { 
 			id = { type = 13016 id = 281 } 
 			name = "Dai 1 Sensuisentai" 
@@ -1849,8 +1849,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 293 } 
 		name = "Dai 4 Sensui Kantai" 
-		location = 1184 
-		base = 1184
+		location = 1188 
+		base = 1188
 		division = { 
 			id = { type = 13016 id = 294 } 
 			name = "I-5" 
@@ -1887,8 +1887,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 2211 } 
 		name = "Dai 1 Yuso Kantai" 
-		location = 1184 
-		base = 1184
+		location = 1187 
+		base = 1187
 		division = { 
 			id = { type = 13016 id = 2254 } 
 			name = "Dai 25 Kuchikusentai" 
@@ -1925,8 +1925,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 1510 } 
 		name = "Dai 2 Yuso Kantai" 
-		location = 1184 
-		base = 1184
+		location = 1187 
+		base = 1187
 		division = { 
 			id = { type = 13016 id = 2255 } 
 			name = "Dai 26 Kuchikusentai" 
@@ -2001,8 +2001,8 @@ landunit =
 	navalunit = { 
 		id = { type = 13016 id = 2259 } 
 		name = "Dai 4 Yuso Kantai" 
-		location = 1184 
-		base = 1184
+		location = 1188 
+		base = 1188
 		division = { 
 			id = { type = 13016 id = 2257 } 
 			name = "Dai 28 Kuchikusentai" 
@@ -2108,8 +2108,8 @@ landunit =
 		} 
 	} 
 	airunit = {
-		location = 1184 
-		base     = 1219 
+		location = 3090 
+		base     = 3090 
 		id       = {  type = 13016 id = 240  } 
 		name     = "Dai 1 Kokutai" 
 		division = {
@@ -2120,8 +2120,8 @@ landunit =
 		} 
 	} 
 	airunit = {
-		location = 1184 
-		base     = 1219 
+		location = 3090 
+		base     = 3090 
 		id       = {  type = 13016 id = 244  } 
 		name     = "Dai 2 Kokutai" 
 		division = {
@@ -2144,8 +2144,8 @@ landunit =
 		} 
 	} 
 	airunit = {
-		location = 1184 
-		base     = 1219 
+		location = 3090 
+		base     = 3090 
 		id       = {  type = 13016 id = 248  } 
 		name     = "Dai 5 Nihon Kokutai" 
 		division = {
@@ -2191,8 +2191,8 @@ landunit =
 	airunit = {
 		id       = {  type = 13016 id = 254  } 
 		name     = "Dai 3 Kyokuchi Hikodan" 
-		location = 1184 
-		base     = 1219 
+		location = 3090 
+		base     = 3090 
 		division = {
 			id       = {  type = 13016 id = 255  } 
 			name     = "Dai 3 Kyokuchi Hikodan" 

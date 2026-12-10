@@ -255,7 +255,7 @@ inventions = { 3000027 }
     }
    landunit =
    { id = { type = 15500 id = 5 }
-     location = 401
+     location = 7318
      name = "II. Soma Stratou"
      Division =
      { id = { type = 15500 id = 6 }
@@ -283,7 +283,7 @@ inventions = { 3000027 }
     }
    landunit =
    { id = { type = 15500 id = 8 }
-     location = 401
+     location = 412
      name = "III. Soma Stratou"
      Division =
      { id = { type = 15500 id = 9 }
@@ -318,7 +318,7 @@ inventions = { 3000027 }
     }
    landunit =
    { id = { type = 15500 id = 13 }
-     location = 401
+     location = 7318
      name = "IV. Soma Stratou"
      Division =
      { id = { type = 15500 id = 14 }
@@ -346,7 +346,7 @@ inventions = { 3000027 }
     }
    landunit =
    { id = { type = 15500 id = 16 }
-     location = 401
+     location = 392
      name = "V. Soma Stratou"
      Division =
      { id = { type = 15500 id = 17 }
@@ -372,7 +372,7 @@ inventions = { 3000027 }
     }
    landunit =
    { id = { type = 15500 id = 19 }
-     location = 401
+     location = 396
      name = "VI. Soma Stratou"
      Division =
      { id = { type = 15500 id = 20 }

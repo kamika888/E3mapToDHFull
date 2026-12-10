@@ -229,7 +229,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 6  } 
-     location = 341 
+     location = 347 
      name     = "2a División Orgánica" 
      Division = 
      {  id    = {  type = 27600 id = 7  } 
@@ -243,7 +243,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 8  } 
-     location = 341 
+     location = 354 
      name     = "3a División Orgánica" 
      Division = 
      {  id    = {  type = 27600 id = 9  } 
@@ -257,7 +257,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 10  } 
-     location = 341 
+     location = 357 
      name     = "4a División Orgánica" 
      Division = 
      {  id   = {  type = 27600 id = 11  } 
@@ -271,7 +271,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 12  } 
-     location = 341 
+     location = 330 
      name     = "5a División Orgánica" 
      Division = 
      {  id   = {  type = 27600 id = 13  } 
@@ -285,7 +285,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 14  } 
-     location = 341 
+     location = 2244 
      name     = "Brigadas de Montaña" 
      Division = 
      {  id   = {  type = 27600 id = 15  } 
@@ -297,7 +297,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 16  } 
-     location = 341 
+     location = 333 
      name     = "6a División Orgánica" 
      Division = 
      {  id    = {  type = 27600 id = 17  } 
@@ -311,7 +311,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 18  } 
-     location = 341 
+     location = 1532 
      name     = "7a División Orgánica" 
      Division = 
      {  id   = {  type = 27600 id = 19  } 
@@ -325,7 +325,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 20  } 
-     location = 341 
+     location = 334 
      name     = "8a División Orgánica" 
      Division = 
      {  id    = {  type = 27600 id = 21  } 
@@ -339,7 +339,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 22  } 
-     location = 341 
+     location = 535 
      name     = "Comandancia Militar de Baleares" 
      Division = 
      {  id       = {  type = 27600 id = 23  } 
@@ -351,7 +351,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 24  } 
-     location = 341 
+     location = 963 
      name     = "Comandancia Militar de Canarias" 
      Division = 
      {  id       = {  type = 27600 id = 25  } 
@@ -363,7 +363,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 26  } 
-     location = 341 
+     location = 332 
      name     = "Comandancia Militar de Asturias" # created after the Asturias Insurrection of 1934
      Division = 
      {  id       = {  type = 27600 id = 27  } 
@@ -375,7 +375,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 28  } 
-     location = 341 
+     location = 971 
      name     = "Fuerzas de África Occidental" 
      Division = 
      {  id       = {  type = 27600 id = 29  } 
@@ -387,7 +387,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 30  } 
-     location = 341 
+     location = 2331 
      name     = "Circunscripción Occidental" 
      Division = 
      {  id       = {  type = 27600 id = 31  } 
@@ -420,7 +420,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 35  } 
-     location = 341 
+     location = 2332 
      name     = "Circunscripción Oriental" 
      Division = 
      {  id       = {  type = 27600 id = 36  } 
@@ -446,7 +446,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 39  } 
-     location = 341 
+     location = 1091 
      name     = "Guardias Coloniales" 
      Division = 
      {  id       = {  type = 27600 id = 40  } 
@@ -619,8 +619,8 @@ inventions = { 3000027 }
       } 
     } 
    airunit = 
-   {  location = 341 
-     base     = 341 
+   {  location = 356 
+     base     = 356 
      id       = {  type = 27600 id = 103  } 
      name     = "2a Escuadra Aérea" 
      Division = 
@@ -632,8 +632,8 @@ inventions = { 3000027 }
       } 
     }  
    airunit = 
-   {  location = 341 
-     base     = 341 
+   {  location = 963 
+     base     = 963 
      id       = {  type = 27600 id = 106  } 
      name     = "Fuerzas Aéreas del África" 
      Division = 

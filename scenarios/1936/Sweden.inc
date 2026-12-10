@@ -155,7 +155,7 @@ inventions = { 3000027 }
   # 5 infantry divisions.
   
    landunit = 
-   {  location = 101 
+   {  location = 93 
      name     = "Södra Distrikt" 
      id       = {  type = 29600 id = 1  } 
      Division = 
@@ -167,7 +167,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 101 
+   {  location = 98 
      name     = "Västra Distrikt" 
      id       = {  type = 29600 id = 3  } 
      Division = 
@@ -195,7 +195,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 101 
+   {  location = 121 
      name     = "Norra Distrikt" 
      id       = {  type = 29600 id = 7  } 
      Division = 
@@ -207,7 +207,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 101 
+   {  location = 100 
      name     = "Östra Brigad Distrikt" 
      id       = {  type = 29600 id = 9  } 
      Division = 
@@ -219,7 +219,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 101 
+   {  location = 127 
      name     = "Övre Norrland Militär Område" 
      id       = {  type = 29600 id = 11  } 
      Division = 
@@ -231,7 +231,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 101 
+   {  location = 96 
      name     = "Gotland Militär Område" 
      id       = {  type = 29600 id = 13  } 
      Division = 
@@ -335,8 +335,8 @@ inventions = { 3000027 }
 	navalunit = { 
 		id = { type = 29600 id = 31 } 
 		name = "Göteborgseskadern" 
-		location = 101 
-		base = 101 
+		location = 98 
+		base = 98 
 		division = { 
 			id = { type = 29600 id = 32 } 
 			name = "HMS Manligheten" 
@@ -353,8 +353,8 @@ inventions = { 3000027 }
 	navalunit = { 
 		id = { type = 29600 id = 34 } 
 		name = "2nd Squadron" 
-		location = 101 
-		base = 101 
+		location = 98 
+		base = 98 
 		division = { 
 			id = { type = 29600 id = 35 } 
 			name = "1. Ubåtsflottiljen" 

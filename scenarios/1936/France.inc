@@ -421,7 +421,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 12  } 
      name     = "Ier Corps d'Armée" 
-     location = 56 
+     location = 44 
      Division = 
      {  id    = {  type = 13500 id = 13  } 
        name  = "1ère Division d'Infanterie Motorisée" 
@@ -448,7 +448,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 16  } 
      name     = "IIème Corps d'Armée" 
-     location = 56 
+     location = 42 
      Division = 
      {  id   = {  type = 13500 id = 17  } 
        name = "4ème Division d'Infanterie"
@@ -476,7 +476,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 20  } 
      name     = "IIIème Corps d'Armée" 
-     location = 56 
+     location = 41 
      Division = 
      {  id   = {  type = 13500 id = 21  } 
        name = "6ème Division d'Infanterie"
@@ -504,7 +504,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 24  } 
      name     = "IVème Corps d'Armée" 
-     location = 56 
+     location = 36 
      Division = 
      {  id   = {  type = 13500 id = 25  } 
        name = "19ème Division d'Infanterie" 
@@ -536,7 +536,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 29  } 
      name     = "Vème Corps d'Armée" 
-     location = 56 
+     location = 62 
      Division = 
      {  id       = {  type = 13500 id = 30  } 
        name     = "1ère Division de Cavalerie" 
@@ -570,7 +570,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 34  } 
      name     = "VIème Corps d'Armée" 
-     location = 56 
+     location = 72 
      Division = 
      {  id       = {  type = 13500 id = 35  } 
        name     = "42ème Division d'Infanterie" 
@@ -598,7 +598,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 38  } 
      name     = "VIIème Corps d'Armée" 
-     location = 56 
+     location = 1643 
      Division = 
      {  id       = {  type = 13500 id = 39  } 
        name     = "13ème Division d'Infanterie" 
@@ -629,7 +629,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 43  } 
      name     = "VIIIème Corps d'Armée" 
-     location = 56 
+     location = 3168 
      Division = 
      {  id   = {  type = 13500 id = 44  } 
        name = "16ème Division d'Infanterie"
@@ -657,7 +657,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 47  } 
      name     = "IXème Corps d'Armée" 
-     location = 56 
+     location = 58 
      Division = 
      {  id       = {  type = 13500 id = 48  } 
        name     = "23ème Division d'Infanterie" 
@@ -683,7 +683,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 51  } 
      name     = "Xème Corps d'Armée" 
-     location = 56 
+     location = 73 
      Division = 
      {  id       = {  type = 13500 id = 52  } 
        name     = "43ème Division d'Infanterie" 
@@ -701,7 +701,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 54  } 
      name     = "XIème Corps d'Armée" 
-     location = 56 
+     location = 35 
      Division = 
      {  id       = {  type = 13500 id = 55  } 
        name     = "21ème Division d'Infanterie" 
@@ -726,7 +726,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 58  } 
      name     = "XIIème Corps d'Armée" 
-     location = 56 
+     location = 55 
      Division = 
      {  id    = {  type = 13500 id = 59  } 
        name  = "1ère Division Légère Mécanisée" 
@@ -761,7 +761,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 63  } 
      name     = "XIIIème Corps d'Armée" 
-     location = 56 
+     location = 361 
      Division = 
      {  id   = {  type = 13500 id = 64  } 
        name = "26ème Division d'Infanterie"
@@ -789,7 +789,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 67  } 
      name     = "XIVème Corps d'Armée" 
-     location = 56 
+     location = 529 
      Division = 
      {  id   = {  type = 13500 id = 68  } 
        name = "27ème Division d'Infanterie Alpine" 
@@ -822,7 +822,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 72  } 
      name     = "XVème Corps d'Armée" 
-     location = 56 
+     location = 364 
      Division = 
      {  id   = {  type = 13500 id = 73  } 
        name = "29ème Division d'Infanterie Alpine" 
@@ -855,7 +855,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 77  } 
      name     = "XVIème Corps d'Armée" 
-     location = 56 
+     location = 362 
      Division = 
      {  id   = {  type = 13500 id = 78  } 
        name = "32ème Division d'Infanterie"
@@ -880,7 +880,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 81  } 
      name     = "XVIIème Corps d'Armée" 
-     location = 56 
+     location = 359 
      Division = 
      {  id       = {  type = 13500 id = 82  } 
        name     = "4ème Division d'Infanterie Coloniale" 
@@ -898,7 +898,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 84  } 
      name     = "XVIIIème Corps d'Armée" 
-     location = 56 
+     location = 59 
      Division = 
      {  id       = {  type = 13500 id = 85  } 
        name     = "1ère Division d'Infanterie Coloniale" 
@@ -922,7 +922,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 88  } 
      name     = "XXème Corps d'Armée" 
-     location = 56 
+     location = 1022 
      Division = 
      {  id       = {  type = 13500 id = 89  } 
        name     = "QG Théâtre d'Opérations Nord-Est" 
@@ -963,7 +963,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 94  } 
      name     = "Division d'Alger" 
-     location = 56 
+     location = 949 
      Division = 
      {  id   = {  type = 13500 id = 95  } 
        name = "Division d'Alger" 
@@ -976,7 +976,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 96  } 
      name     = "Division d'Oran" 
-     location = 56 
+     location = 950 
      Division = 
      {  id   = {  type = 13500 id = 97  } 
        name = "Division d'Oran" 
@@ -989,7 +989,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 98  } 
      name     = "Division de Constantine" 
-     location = 56 
+     location = 942 
      Division = 
      {  id   = {  type = 13500 id = 99  } 
        name = "Division de Constantine" 
@@ -1002,7 +1002,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 100  } 
      name     = "Division de Tunis" 
-     location = 56 
+     location = 939 
      Division = 
      {  id   = {  type = 13500 id = 101  } 
        name = "Division de Tunis" 
@@ -1015,7 +1015,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 102  } 
      name     = "Division de Sousse" 
-     location = 56 
+     location = 938 
      Division = 
      {  id   = {  type = 13500 id = 103  } 
        name = "Division de Sousse" 
@@ -1026,7 +1026,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 104  } 
      name     = "XIXème Région Militaire" 
-     location = 56 
+     location = 949 
      Division = 
      {  id       = {  type = 13500 id = 105  } 
        name     = "81ème Division d'Infanterie d'Afrique" 
@@ -1080,7 +1080,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 112  } 
      name     = "Commandement des troupes du Maroc" 
-     location = 56 
+     location = 958 
      Division = 
      {  id       = {  type = 13500 id = 113  } 
        name     = "1ère Division Marocaine" 
@@ -1106,7 +1106,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 116  } 
      name     = "Division de Fès" 
-     location = 56 
+     location = 959 
      Division = 
      {  id   = {  type = 13500 id = 117  } 
        name = "Division de Fès" 
@@ -1117,7 +1117,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 318  } 
      name     = "Division de Marrakech" 
-     location = 56 
+     location = 966 
      Division = 
      {  id   = {  type = 13500 id = 319  } 
        name = "Division de Marrakech" 
@@ -1128,7 +1128,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 320  } 
      name     = "Division de Meknès" 
-     location = 56 
+     location = 958 
      Division = 
      {  id   = {  type = 13500 id = 321  } 
        name = "Division de Meknès" 
@@ -1139,7 +1139,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 322  } 
      name     = "Subdivision de Casablanca" 
-     location = 56 
+     location = 2901 
      Division = 
      {  id   = {  type = 13500 id = 323  } 
        name = "Subdivision de Casablanca" 
@@ -1156,7 +1156,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 325  } 
      name     = "Troupes d'Afrique occidentale" 
-     location = 56 
+     location = 981 
      Division = 
      {  id   = {  type = 13500 id = 326  } 
        name = "Point d'appui de la flotte de Dakar" 
@@ -1168,7 +1168,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 327  } 
      name     = "1ère Brigade de Tirailleurs Sénégalais" 
-     location = 56 
+     location = 4456 
      Division = 
      {  id       = {  type = 13500 id = 328  } 
        name     = "1ère Brigade de Tirailleurs Sénégalais" 
@@ -1179,7 +1179,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 329  } 
      name     = "2ème Brigade de Tirailleurs Sénégalais" 
-     location = 56 
+     location = 994 
      Division = 
      {  id       = {  type = 13500 id = 330  } 
        name     = "2ème Brigade de Tirailleurs Sénégalais" 
@@ -1190,7 +1190,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 331  } 
      name     = "3ème Brigade de Tirailleurs Sénégalais" 
-     location = 56 
+     location = 993 
      Division = 
      {  id       = {  type = 13500 id = 332  } 
        name     = "3ème Brigade de Tirailleurs Sénégalais" 
@@ -1201,7 +1201,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 333  } 
      name     = "Troupes d'Afrique équatoriale" 
-     location = 56 
+     location = 1080 
      Division = 
      {  id       = {  type = 13500 id = 334  } 
        name     = "Tirailleurs du Tchad" 
@@ -1212,7 +1212,7 @@ landunit =
    landunit = 
    {  id       = {  type = 13500 id = 335  } 
      name     = "Troupes d'Afrique orientale" 
-     location = 56 
+     location = 1134 
      Division = 
      {  id       = {  type = 13500 id = 336  } 
        name     = "Tirailleurs Malgaches" 
@@ -1674,8 +1674,8 @@ landunit =
       } 
     } 
    airunit = 
-   {  location = 56 
-     base     = 56 
+   {  location = 950 
+     base     = 950 
      id       = {  type = 13500 id = 192  } 
      name     = "4ème Groupe de Bombardement" 
      Division = 
@@ -1687,8 +1687,8 @@ landunit =
       } 
     } 
    airunit = 
-   {  location = 56 
-     base     = 56 
+   {  location = 364 
+     base     = 364 
      id       = {  type = 13500 id = 294  } 
      name     = "5ème Groupe de Bombardement" 
      Division = 
@@ -1720,8 +1720,8 @@ landunit =
       } 
     } 
    airunit = 
-   {  location = 56 
-     base     = 56 
+   {  location = 364 
+     base     = 364 
      id       = {  type = 13500 id = 199  } 
      name     = "3ème Groupe de Chasse" 
      Division = 

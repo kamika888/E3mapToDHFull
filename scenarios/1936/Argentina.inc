@@ -166,7 +166,7 @@ country =
 	landunit = {
 		id       = {  type = 12000 id = 1  } 
 		name     = "I Cuerpo de Ejército" 
-		location = 851 # Buenos Aires 
+		location = 667 # Buenos Aires 
 		division = {
 			id       = {  type = 12000 id = 2  } 
 			name     = "Supreme HQ" 
@@ -211,7 +211,7 @@ country =
 	landunit = {
 		id       = {  type = 12000 id = 7  } 
 		name     = "II Cuerpo de Ejército" 
-		location = 851 
+		location = 667 
 		division = {
 			id       = {  type = 12000 id = 8  } 
 			name     = "VI Brigada de Montaña 'Villegas'" 
@@ -240,7 +240,7 @@ country =
 	landunit = {
 		id       = {  type = 12000 id = 11  } 
 		name     = "III Cuerpo de Ejército" 
-		location = 851 
+		location = 667 
 		division = {
 			id       = {  type = 12000 id = 12  } 
 			name     = "VI Brigada" 
@@ -268,8 +268,8 @@ country =
 	navalunit = { 
 		id = { type = 12000 id = 15 } 
 		name = "Argentinian Navy" 
-		location = 851 
-		base = 851 
+		location = 667 
+		base = 667 
 		division = { 
 			id = { type = 12000 id = 16 } 
 			name = "ARA Veinticinco De Mayo" 
@@ -342,8 +342,8 @@ country =
 	airunit = {
 		id       = {  type = 12000 id = 36  } 
 		name     = "Aviación del Ejército" 
-		location = 851 
-		base     = 851 
+		location = 667 
+		base     = 667 
 		division = {
 			id       = {  type = 12000 id = 37  } 
 			name     = "Grupo Aérea Nro. 1" 
@@ -355,8 +355,8 @@ country =
 	airunit = {
 		id       = {  type = 12000 id = 38  } 
 		name     = "Aviación Naval" 
-		location = 851 
-		base     = 851 
+		location = 667 
+		base     = 667 
 		division = {
 			id       = {  type = 12000 id = 39  } 
 			name     = "Fuerza Aeronaval Nro. 1" 

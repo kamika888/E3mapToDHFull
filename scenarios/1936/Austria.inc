@@ -237,7 +237,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 14000 id = 9004  } 
-     location = 463 
+     location = 2328 
      name     = "3. 'Niederösterreich' Division" 
      Division = 
      {  id       = {  type = 14000 id = 9005  } 
@@ -249,7 +249,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 14000 id = 9006  } 
-     location = 463 
+     location = 2327 
      name     = "4. 'Oberösterreich' Division" 
      Division = 
      {  id       = {  type = 14000 id = 9007  } 
@@ -261,7 +261,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 14000 id = 9008  } 
-     location = 463 
+     location = 3217 
      name     = "5. 'Steiermark' Division" 
      Division = 
      {  id       = {  type = 14000 id = 9009  } 
@@ -275,7 +275,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 14000 id = 9010  } 
-     location = 463 
+     location = 377 
      name     = "6. 'Salzburg, Nordtirol und Vorarlberg' Division" 
      Division = 
      {  id       = {  type = 14000 id = 9011  } 
@@ -287,7 +287,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 14000 id = 9012  } 
-     location = 463 
+     location = 461 
      name     = "7. 'Kärnten und Osttirol' Division" 
      Division = 
      {  id       = {  type = 14000 id = 9013  } 

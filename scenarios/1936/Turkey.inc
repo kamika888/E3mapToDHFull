@@ -212,7 +212,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 409 
      name     = "II. Topluluk" 
      id       = {  type = 11700 id = 11  } 
      Division = 
@@ -227,7 +227,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 408 
      name     = "III. Topluluk" 
      id       = {  type = 11700 id = 13  } 
      Division = 
@@ -240,7 +240,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 2879 
      name     = "IV. Topluluk" 
      id       = {  type = 11700 id = 15  } 
      Division = 
@@ -253,7 +253,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 450 
      name     = "V. Topluluk" 
      id       = {  type = 11700 id = 17  } 
      Division = 
@@ -266,7 +266,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 1851 
      name     = "VI. Topluluk" 
      id       = {  type = 11700 id = 19  } 
      Division = 
@@ -281,7 +281,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 2882 
      name     = "VII. Topluluk" 
      id       = {  type = 11700 id = 21  } 
      Division = 
@@ -294,7 +294,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 1854 
      name     = "VIII. Topluluk" 
      id       = {  type = 11700 id = 23  } 
      Division = 
@@ -307,7 +307,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 1852 
      name     = "IX. Topluluk" 
      id       = {  type = 11700 id = 25  } 
      Division = 
@@ -320,7 +320,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 1853 
      name     = "X. Topluluk" 
      id       = {  type = 11700 id = 27  } 
      Division = 
@@ -335,7 +335,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 448 
+   {  location = 442 
      name     = "Türkce Süvari Topluluk" 
      id       = {  type = 11700 id = 29  } 
      Division = 

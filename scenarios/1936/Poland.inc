@@ -231,7 +231,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 8  } 
-     location = 485 
+     location = 487 
      name     = "2 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 9  } 
@@ -274,7 +274,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 14  } 
-     location = 485 
+     location = 209 
      name     = "3 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 15  } 
@@ -339,7 +339,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 23  } 
-     location = 485 
+     location = 481 
      name     = "4 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 24  } 
@@ -384,7 +384,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 29  } 
-     location = 485 
+     location = 479 
      name     = "5 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 30  } 
@@ -429,7 +429,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 35  } 
-     location = 485 
+     location = 501 
      name     = "6 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 36  } 
@@ -472,7 +472,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 41  } 
-     location = 485 
+     location = 483 
      name     = "7 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 42  } 
@@ -510,7 +510,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 46  } 
-     location = 485 
+     location = 307 
      name     = "8 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 47  } 
@@ -547,7 +547,7 @@ landunit =
    landunit = 
    {  id       = {  type = 18600 id = 51  } 
      name     = "9 Okreg Wojskowy" 
-     location = 485 
+     location = 503 
      Division = 
      {  id   = {  type = 18600 id = 52  } 
        name = "18 Dywizja Piechoty" 
@@ -596,7 +596,7 @@ landunit =
     } 
    landunit = 
    {  id       = {  type = 18600 id = 58  } 
-     location = 485 
+     location = 1884 
      name     = "10 Okreg Wojskowy" 
      Division = 
      {  id   = {  type = 18600 id = 59  } 

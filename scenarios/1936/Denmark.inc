@@ -195,7 +195,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 294 
+   {  location = 120 
      name     = "Jydske Division" 
      id       = {  type = 27000 id = 42  } 
      Division = 

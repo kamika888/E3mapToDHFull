@@ -111,7 +111,7 @@ country =
    landunit = 
    {  id       = {  type = 16800 id = 1  } 
      name     = "Royal Yemenite Army" 
-     location = 1812 
+     location = 4235 
      Division = 
      {  id           = {  type = 16800 id = 2  } 
        name         = "Royal Division" 

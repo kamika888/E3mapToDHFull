@@ -313,8 +313,8 @@ inventions = { 3000027 }
     } 
    navalunit = 
    {  id       = {  type = 19600 id = 1005  } 
-     location = 336 
-     base     = 336 
+     location = 983 
+     base     = 983 
      name     = "Transporte de Navio de Colonias" 
      Division = 
      {  id   = {  type = 19600 id = 1006  } 

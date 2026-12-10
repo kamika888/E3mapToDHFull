@@ -182,7 +182,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 10 }
-		location = 1493 # Chakhansur
+		location = 1492 # Chakhansur
 		name = "Farah Military District"
 
 		division = {
@@ -213,7 +213,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 14 }
-		location = 1493 # Kandahar
+		location = 1492 # Kandahar
 		name = "Kandahar Military District"
 
 		division = {
@@ -229,7 +229,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 16 }
-		location = 1493 # Herat
+		location = 1486 # Herat
 		name = "Herat Military District"
 
 		division = {
@@ -245,7 +245,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 18 }
-		location = 1493 # Mazar-e Sharif
+		location = 5389 # Mazar-e Sharif
 		name = "Turkestan Military District"
 
 		division = {
@@ -261,7 +261,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 20 }
-		location = 1493 # Faizabad
+		location = 5395 # Faizabad
 		name = "Kadaghan & Badakhchan Military District"
 
 		division = {
@@ -277,7 +277,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 22 }
-		location = 1493 # Maymana
+		location = 1486 # Maymana
 		name = "Maymeneh Military District"
 
 		division = {
@@ -293,7 +293,7 @@ country =
 
 	landunit = {
 		id = { type = 10000 id = 24 }
-		location = 1493 # Jalalabad
+		location = 5395 # Jalalabad
 		name = "The East Military District"
 
 		division = {

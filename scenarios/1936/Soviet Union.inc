@@ -338,7 +338,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id =  8 } 
      name     = "Leningradskyi Voennyi Okrug" 
-     location = 175 #Leningrad 
+     location = 187 #Leningrad 
      Division = 
      {  id       = {  type = 10848 id = 9  } 
        name     = "Leningradskyi Voennyi Okrug" 
@@ -370,7 +370,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id =  12 } 
      name     = "1-i Strelkovyi Korpus" 
-     location = 175 #Leningrad 
+     location = 187 #Leningrad 
      Division = 
      {  id       = {  type = 10848 id = 13  } 
        name     = "16-ya Ulianovskaya Strelkovaya Diviziya" 
@@ -402,7 +402,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id =  16 } 
      name     = "19-i Strelkovyi Korpus" 
-     location = 175 #Kingisepp 
+     location = 188 #Kingisepp 
      Division = 
      {  id       = {  type = 10848 id = 17  } 
        name     = "4-ya Turkestanskaya Strelkovaya Diviziya" 
@@ -423,7 +423,7 @@ landunit = {
 	landunit = 
    {  id       = {  type = 10848 id = 19  } 
      name     = "5-i Kavaleriiski Korpus" 
-     location = 175 # Pskov
+     location = 201 # Pskov
       Division = 
      {  id       = {  type = 10848 id = 20  } 
        name     = "3-ya Bessarabskaya Kavaleriiskaya Diviziya" 
@@ -455,7 +455,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id =  23 } 
      name     = "33-i Strelkovyi Korpus" 
-     location = 175 # Kingisepp
+     location = 188 # Kingisepp
      Division = 
      {  id       = {  type = 10848 id = 24  } 
        name     = "11-ya Strelkovaya Diviziya" 
@@ -474,7 +474,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id =  26 } 
      name     = "29-i Strelkovyi Korpus" 
-     location = 175 #Leningrad 
+     location = 187 #Leningrad 
      Division = 
      {  id       = {  type = 10848 id = 27  } 
        name     = "54-ya Strelkovaya Diviziya" 
@@ -494,7 +494,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id = 29  } 
      name     = "Severnyi Voennyi Kommissariat" 
-     location = 175 # Arkhangelsk
+     location = 154 # Arkhangelsk
      Division = 
      {  id       = {  type = 10848 id =  30 } 
        name     = "10-ya Strelkovaya Diviziya" 
@@ -514,7 +514,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id = 32  } 
      name     = "Uralskyi Voennyi Okrug" 
-     location = 175 # Sverdlovsk
+     location = 1575 # Sverdlovsk
      Division = 
      {  id       = {  type = 10848 id =  34 } 
        name     = "65-ya Strelkovaya Diviziya" 
@@ -582,7 +582,7 @@ landunit = {
    landunit = 
    {  id       = {  type = 10848 id = 42  } 
      name     = "Belorusskyi Voennyi Okrug" 
-     location = 175 # Minsk
+     location = 212 # Minsk
      Division = 
      {  id       = {  type = 10848 id = 43  } 
        name     = "Belorusskyi Voennyi Okrug" 
@@ -614,7 +614,7 @@ landunit = {
     landunit = 
    {  id       = {  type = 10848 id = 46  } 
      name     = "4-i Strelkovyi Korpus" 
-     location = 175 # Minsk
+     location = 212 # Minsk
      Division = 
      {  id       = {  type = 10848 id = 47  } 
        name     = "27-ya Omskaya Strelkovaya Diviziya" 
@@ -642,7 +642,7 @@ landunit = {
     landunit = 
    {  id       = {  type = 10848 id = 50  } 
      name     = "5-i Strelkovyi Korpus" 
-     location = 175 # Rechytsa
+     location = 1566 # Rechytsa
       Division = 
      {  id       = {  type = 10848 id = 51  } 
        name     = "4-ya Smolenskaya Strelkovaya Diviziya" 
@@ -672,7 +672,7 @@ landunit = {
     landunit = 
    {  id       = {  type = 10848 id = 54  } 
      name     = "11-i Strelkovyi Korpus" 
-     location = 175 # Vitebsk
+     location = 217 # Vitebsk
       Division = 
      {  id       = {  type = 10848 id = 55  } 
        name     = "5-ya Vitebskaya Strelkovaya Diviziya" 
@@ -700,7 +700,7 @@ landunit = {
     landunit = 
    {  id       = {  type = 10848 id = 58  } 
      name     = "16-i Strelkovyi Korpus" 
-     location = 175 # Mogilev
+     location = 220 # Mogilev
      Division = 
      {  id       = {  type = 10848 id = 59  } 
        name     = "33-ya Belorusskaya Strelkovaya Diviziya" 
@@ -728,7 +728,7 @@ landunit = {
 		landunit = 
    {  id       = {  type = 10848 id = 62  } 
      name     = "3-i Kavaleriiski Korpus" 
-     location = 175 # Minsk
+     location = 212 # Minsk
       Division = 
      {  id       = {  type = 10848 id = 63  } 
        name     = "7-ya Samarskaya Kavaleriiskaya Diviziya" 
@@ -751,7 +751,7 @@ landunit = {
 landunit = 
    {  id       = {  type = 10848 id = 65  } 
      name     = "6-i Kavaleriiski Korpus" 
-     location = 175 # Korosten
+     location = 240 # Korosten
       Division = 
      {  id       = {  type = 10848 id = 66  } 
        name     = "6-ya Changarskaya Kavaleriiskaya Diviziya" 
@@ -765,7 +765,7 @@ landunit =
 landunit = 
    {  id       = {  type = 10848 id = 67  } 
      name     = "7-i Kavaleriiski Korpus" 
-     location = 175 # Slutsk
+     location = 272 # Slutsk
       Division = 
      {  id       = {  type = 10848 id = 68  } 
        name     = "4-ya Leningradskaya Kavaleriiskaya Diviziya" 
@@ -779,7 +779,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  69 } 
      name     = "22-i Strelkovyi Korpus" 
-     location = 175 # Minsk
+     location = 212 # Minsk
      Division = 
      {  id       = {  type = 10848 id = 70  } 
        name     = "63-ya Strelkovaya Diviziya" 
@@ -798,7 +798,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  72 } 
      name     = "23-i Strelkovyi Korpus" 
-     location = 175 # Rechytsa
+     location = 1566 # Rechytsa
      Division = 
      {  id       = {  type = 10848 id = 73  } 
        name     = "76-ya Strelkovaya Diviziya" 
@@ -817,7 +817,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  75 } 
      name     = "24-i Strelkovyi Korpus" 
-     location = 175 # Vitebsk
+     location = 217 # Vitebsk
      Division = 
      {  id       = {  type = 10848 id = 76  } 
        name     = "150-ya Strelkovaya Diviziya" 
@@ -836,7 +836,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  78 } 
      name     = "28-i Strelkovyi Korpus" 
-     location = 175 # Mogilev
+     location = 220 # Mogilev
      Division = 
      {  id       = {  type = 10848 id = 79  } 
        name     = "62-ya Strelkovaya Diviziya" 
@@ -918,7 +918,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  89 } 
      name     = "2-i Territorialnyi Korpus" 
-     location = 175 # Vladimir
+     location = 178 # Vladimir
       Division = 
      {  id       = {  type = 10848 id =  90 } 
        name     = "14-ya Strelkovaya Diviziya" 
@@ -946,7 +946,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  93 } 
      name     = "3-i Territorialnyi Korpus" 
-     location = 175 # Tula
+     location = 1598 # Tula
       Division = 
      {  id       = {  type = 10848 id =  94 } 
        name     = "6-ya Orlovskaya Strelkovaya Diviziya" 
@@ -974,7 +974,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id =  97 } 
      name     = "10-i Territorialnyi Korpus" 
-     location = 175 # Orekhovo
+     location = 180 # Orekhovo
      Division = 
      {  id       = {  type = 10848 id =  98 } 
        name     = "17-ya Gorkovskaya Strelkovaya Diviziya" 
@@ -995,7 +995,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 100  } 
      name     = "20-i Strelkovyi Korpus" 
-     location = 175 # Vladimir
+     location = 178 # Vladimir
       Division = 
      {  id       = {  type = 10848 id = 101  } 
        name     = "68-ya Strelkovaya Diviziya" 
@@ -1021,7 +1021,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 104  } 
      name     = "21-i Strelkovyi Korpus" 
-     location = 175 # Tula
+     location = 1598 # Tula
       Division = 
      {  id       = {  type = 10848 id = 105  } 
        name     = "77-ya Strelkovaya Diviziya" 
@@ -1040,7 +1040,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 107  } 
      name     = "30-i Strelkovyi Korpus" 
-     location = 175 # Orekhovo
+     location = 180 # Orekhovo
       Division = 
      {  id       = {  type = 10848 id = 108  } 
        name     = "59-ya Strelkovaya Diviziya" 
@@ -1059,7 +1059,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 110  } 
      name     = "40-i Strelkovyi Korpus" 
-     location = 175 # Orekhovo
+     location = 180 # Orekhovo
      Division = 
      {  id       = {  type = 10848 id = 111  } 
        name     = "60-ya Strelkovaya Diviziya" 
@@ -1078,7 +1078,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 113  } 
      name     = "41-i Strelkovyi Korpus" 
-     location = 175 # Vladimir
+     location = 178 # Vladimir
      Division = 
      {  id       = {  type = 10848 id = 114  } 
        name     = "127-ya Strelkovaya Diviziya" 
@@ -1091,7 +1091,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 115 } 
      name     = "Privoljsyi Voennyi Okrug" 
-     location = 175 # Kazan
+     location = 1780 # Kazan
       Division = 
      {  id       = {  type = 10848 id = 117  } 
        name     = "125-ya Strelkovaya Diviziya" 
@@ -1124,7 +1124,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 121  } 
      name     = "12-i Territorialnyi Korpus" 
-     location = 175 # Kazan
+     location = 1780 # Kazan
      Division = 
      {  id       = {  type = 10848 id = 122  } 
        name     = "1-ya Strelkovaya Diviziya" 
@@ -1168,7 +1168,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 127  } 
      name     = "34-i Strelkovyi Korpus" 
-     location = 175 # Kazan
+     location = 1780 # Kazan
      Division = 
      {  id       = {  type = 10848 id = 128  } 
        name     = "111-ya Strelkovaya Diviziya" 
@@ -1187,7 +1187,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 130  } 
      name     = "26-i Strelkovyi Korpus" 
-     location = 175 # Kazan
+     location = 1780 # Kazan
      Division = 
      {  id       = {  type = 10848 id = 131  } 
        name     = "129-ya Strelkovaya Diviziya" 
@@ -1206,7 +1206,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 133  } 
      name     = "42-i Strelkovyi Korpus" 
-     location = 175 # Kazan
+     location = 1780 # Kazan
      Division = 
      {  id       = {  type = 10848 id = 134  } 
        name     = "108-ya Strelkovaya Diviziya" 
@@ -1219,7 +1219,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 135 } 
      name     = "Kievskyi Voennyi Okrug" 
-     location = 175 # Kiev 
+     location = 238 # Kiev 
      Division = 
      {  id       = {  type = 10848 id =  136 } 
        name     = "Kievskyi Voennyi Okrug" 
@@ -1269,7 +1269,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 141  } 
      name     = "6-i Strelkovyi Korpus" 
-     location = 175 # Kiev
+     location = 238 # Kiev
      Division = 
      {  id       = {  type = 10848 id = 142  } 
        name     = "2-ya Kavkazskaya Strelkovaya Diviziya" 
@@ -1297,7 +1297,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 145  } 
      name     = "8-i Strelkovyi Korpus" 
-     location = 175 # Vinnitsa
+     location = 227 # Vinnitsa
      Division = 
      {  id       = {  type = 10848 id = 146  } 
        name     = "44-ya Kievskaya Strelkovaya Diviziya" 
@@ -1325,7 +1325,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 149  } 
      name     = "15-i Strelkovyi Korpus" 
-     location = 175 # Proskurov
+     location = 267 # Proskurov
      Division = 
      {  id       = {  type = 10848 id = 150  } 
        name     = "2-ya Turkestanskaya Strelkovaya Diviziya" 
@@ -1355,7 +1355,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 153  } 
      name     = "17-i Strelkovyi Korpus" 
-     location = 175 # Tiraspol
+     location = 1571 # Tiraspol
      Division = 
      {  id       = {  type = 10848 id = 154  } 
        name     = "7-ya Chernigovskaya Strelkovaya Diviziya" 
@@ -1390,7 +1390,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 158  } 
      name     = "1-i Kavaleriiski Korpus" 
-     location = 175 # Vinnitsa
+     location = 227 # Vinnitsa
      Division = 
      {  id       = {  type = 10848 id = 159  } 
        name     = "1-ya Lenina Kavaleriiskaya Diviziya" 
@@ -1413,7 +1413,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 161  } 
      name     = "2-i Kavaleriiski Korpus" 
-     location = 175 # Zhitomir
+     location = 228 # Zhitomir
      Division = 
      {  id       = {  type = 10848 id = 162  } 
        name     = "5-ya Kavaleriiskaya Diviziya" 
@@ -1436,7 +1436,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 164  } 
      name     = "35-i Strelkovyi Korpus" 
-     location = 175 # Kiev
+     location = 238 # Kiev
      Division = 
      {  id       = {  type = 10848 id = 165  } 
        name     = "159-ya Strelkovaya Diviziya" 
@@ -1448,7 +1448,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 166  } 
      name     = "36-i Strelkovyi Korpus" 
-     location = 175 # Vinnitsa
+     location = 227 # Vinnitsa
       Division = 
      {  id       = {  type = 10848 id = 167  } 
        name     = "160-ya Strelkovaya Diviziya" 
@@ -1467,7 +1467,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 169  } 
      name     = "27-i Strelkovyi Korpus" 
-     location = 175 # Proskurov
+     location = 267 # Proskurov
       Division = 
      {  id       = {  type = 10848 id = 170  } 
        name     = "89-ya Strelkovaya Diviziya" 
@@ -1493,7 +1493,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 173  } 
      name     = "37-i Strelkovyi Korpus" 
-     location = 175 # Tiraspol
+     location = 1571 # Tiraspol
      Division = 
      {  id       = {  type = 10848 id = 174  } 
        name     = "131-ya Strelkovaya Diviziya" 
@@ -1527,7 +1527,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 178 } 
      name     = "Kharkovskyi Voennyi Okrug" 
-     location = 175 #Kharkov 
+     location = 248 #Kharkov 
       Division = 
      {  id       = {  type = 10848 id = 180  } 
        name     = "75-ya Strelkovaya Diviziya" 
@@ -1548,7 +1548,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 182  } 
      name     = "7-i Territorialnyi Korpus" 
-     location = 175 # Zaporozhie
+     location = 3414 # Zaporozhie
      Division = 
      {  id       = {  type = 10848 id = 183  } 
        name     = "3-ya Krimskaya Strelkovaya Diviziya" 
@@ -1578,7 +1578,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 186  } 
      name     = "14-i Territorialnyi Korpus" 
-     location = 175 # Kharkov
+     location = 248 # Kharkov
       Division = 
      {  id       = {  type = 10848 id = 187  } 
        name     = "30-ya Irkutskaya Strelkovaya Diviziya" 
@@ -1606,7 +1606,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 190  } 
      name     = "25-i Strelkovyi Korpus" 
-     location = 175 # Kharkov
+     location = 248 # Kharkov
      Division = 
      {  id       = {  type = 10848 id = 191  } 
        name     = "72-ya Strelkovaya Diviziya" 
@@ -1667,7 +1667,7 @@ landunit =
  landunit = 
    {  id       = {  type = 10848 id = 204  } 
      name     = "9-i Territorialnyi Korpus" 
-     location =  175 # Krasnodar
+     location =  256 # Krasnodar
      Division = 
      {  id       = {  type = 10848 id = 205  } 
        name     = "9-ya Krasnodarskaya Strelkovaya Diviziya" 
@@ -1704,7 +1704,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 209  } 
      name     = "38-i Strelkovyi Korpus" 
-     location = 175
+     location = 256
      Division = 
      {  id       = {  type = 10848 id = 210  } 
        name     = "103-ya Strelkovaya Diviziya" 
@@ -1738,7 +1738,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 214 } 
      name     = "Zakavkazskyi Voennyi Okrug" 
-     location =  175 # Tbilisi
+     location =  1850 # Tbilisi
         Division = 
      {  id       = {  type = 10848 id = 217  } 
        name     = "1-ya Gorskaya Kavkazskaya Strelkovaya Diviziya" 
@@ -1790,7 +1790,7 @@ landunit =
    landunit = 
    {  id       = {  type = 10848 id = 223 } 
      name     = "Sredneaziatskyi Voennyi Okrug" 
-     location =  175 
+     location =  1427 
      Division = 
      {  id       = {  type = 10848 id = 225  } 
        name     = "1-ya Gorskaya Turkestanskaya Strelkovaya Diviziya" 
@@ -1840,7 +1840,7 @@ landunit =
  landunit = 
    {  id       = {  type = 10848 id = 231  } 
      name     = "Sibirskyi Voennyi Okrug" 
-     location =  175 #  Novosibirsk
+     location =  1543 #  Novosibirsk
      Division = 
      {  id       = {  type = 10848 id = 233  } 
        name     = "71-ya Strelkovaya Diviziya" 
@@ -1904,7 +1904,7 @@ landunit =
  landunit = 
    {  id       = {  type = 10848 id = 241  } 
      name     = "Zabaikalskyi Voennyi Okrug" 
-     location =  175 #  Chita
+     location =  1520 #  Chita
      Division = 
      {  id       = {  type = 10848 id = 243 } 
        name     = "36-ya Strelkovaya Divizija" 
@@ -1966,7 +1966,7 @@ landunit =
     landunit = 
    {  id       = {  type = 10848 id = 250 } 
      name     = "Osobaya Krasnozamennaya Dalnevostochnaya Armyia" 
-     location =  175 #Khabarovsk
+     location =  1366 #Khabarovsk
      Division = 
      {  id       = {  type = 10848 id = 251  } 
        name     = "Dalnevostochnyi Voennyi Okrug" 
@@ -2028,7 +2028,7 @@ landunit =
     landunit = 
 	{  id       = {  type = 10848 id = 258  } 
      name     = "18-i Strelkovyi Korpus" 
-     location = 175 # Blagoveschensk
+     location = 1525 # Blagoveschensk
       Division = 
      {  id       = {  type = 10848 id = 259  } 
        name     = "1-ya Tikhookeanskaya Strelkovaya Diviziya" 
@@ -2056,7 +2056,7 @@ landunit =
     landunit = 
     {  id       = {  type = 10848 id = 262  } 
      name     = "Osobyi Kolkhoznyi Korpus" 
-     location = 175 # Vladivostok
+     location = 1372 # Vladivostok
       Division = 
      {  id       = {  type = 10848 id = 263  } 
        name     = "1-ya Kolkhoznaya Strelkovaya Diviziya" 
@@ -2117,8 +2117,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7003 } 
 	name = "11 TBABR MVO" 
-	location = 175 # Voronezh 
-	base = 175 # Voronezh 
+	location = 281 # Voronezh 
+	base = 281 # Voronezh 
  
 	division = { 
 	id = { type = 10848 id = 7004 } 
@@ -2133,8 +2133,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7005 } 
 	name = "4 AviaKorpus" 
-	location = 175 # Leningrad 
-	base = 175 # Leningrad 
+	location = 187 # Leningrad 
+	base = 187 # Leningrad 
 	division = { 
 	id = { type = 10848 id = 7006 } 
 		name = "1.TBABR" 
@@ -2153,8 +2153,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7008 } 
 	name = "LVO" 
-	location = 175 # Leningrad 
-	base = 175 # Leningrad 
+	location = 187 # Leningrad 
+	base = 187 # Leningrad 
 
 	division = { 
 	id = { type = 10848 id = 7009 } 
@@ -2174,8 +2174,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7011 } 
 	name = "3 ABRON LVO" 
-	location = 175 # Leningrad 
-	base = 175 # Leningrad 
+	location = 187 # Leningrad 
+	base = 187 # Leningrad 
 
 	division = { 
 	id = { type = 10848 id = 7012 } 
@@ -2188,8 +2188,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7013 } 
 	name = "200 IABR LVO" 
-	location = 175 # Pskov 
-	base = 175 # Pskov 
+	location = 201 # Pskov 
+	base = 201 # Pskov 
 
 	division = { 
 	id = { type = 10848 id = 7014 } 
@@ -2204,8 +2204,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7015 } 
 	name = "6 AviaKorpus" 
-	location = 175 # Bryansk 
-	base = 175 # Bryansk 
+	location = 1597 # Bryansk 
+	base = 1597 # Bryansk 
 	division = { 
 	id = { type = 10848 id = 7016 } 
 		name = "5.TBABR" 
@@ -2231,8 +2231,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7019 } 
 	name = "40 LBABR BVO" 
-	location = 175 #  Vitebsk
-	base = 175 # Vitebsk	
+	location = 217 #  Vitebsk
+	base = 217 # Vitebsk	
 	division = { 
 	id = { type = 10848 id = 7020 } 
 		name = "40.LBABR" 
@@ -2244,8 +2244,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7021 } 
 	name = "49 TBABR BVO" 
-	location = 175 #  Vitebsk
-	base = 175 # Vitebsk	
+	location = 217 #  Vitebsk
+	base = 217 # Vitebsk	
 	division = { 
 	id = { type = 10848 id = 7022 } 
 		name = "49.TBABR" 
@@ -2259,8 +2259,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7023 } 
 	name = "132 IABR BVO" 
-	location = 175 # Mogilyev 
-	base = 175 #  Mogilyev
+	location = 220 # Mogilyev 
+	base = 220 #  Mogilyev
 	division = { 
 	id = { type = 10848 id = 7024 } 
 		name = "132. IABR" 
@@ -2272,8 +2272,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7025 } 
 	name = "252 LSHABR BVO" 
-	location = 175 # Mogilyev 
-	base = 175 #  Mogilyev
+	location = 220 # Mogilyev 
+	base = 220 #  Mogilyev
 	division = { 
 	id = { type = 10848 id = 7026 } 
 		name = "252.LSHABR" 
@@ -2285,8 +2285,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7027 } 
 	name = "116 TBABR BVO" 
-	location = 175 # Smolensk 
-	base = 175 # Smolensk	
+	location = 219 # Smolensk 
+	base = 219 # Smolensk	
 	division = { 
 	id = { type = 10848 id = 7028 } 
 		name = "116.TBABR" 
@@ -2300,8 +2300,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7029 } 
 	name = "47 ABRON BVO" 
-	location = 175 # Smolensk 
-	base = 175 # Smolensk	 
+	location = 219 # Smolensk 
+	base = 219 # Smolensk	 
 	division = { 
 	id = { type = 10848 id = 7030 } 
 		name = "47.ABRON" 
@@ -2313,8 +2313,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7031 } 
 	name = "93 TBABR BVO" 
-	location = 175 # Torzhok 
-	base = 175 # Torzhok	
+	location = 289 # Torzhok 
+	base = 289 # Torzhok	
 	division = { 
 	id = { type = 10848 id = 7032 } 
 		name = "93.TBABR" 
@@ -2329,8 +2329,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7033 } 
 	name = "13 ABRON KVO" 
-	location = 175 # Kiev
-	base = 175 # Kiev
+	location = 238 # Kiev
+	base = 238 # Kiev
 	division = { 
 	id = { type = 10848 id = 7034 } 
 		name = "13.ABRON" 
@@ -2342,8 +2342,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7035 } 
 	name = "5 IABR KVO" 
-	location = 175 # Kiev
-	base = 175 # Kiev
+	location = 238 # Kiev
+	base = 238 # Kiev
 	division = { 
 	id = { type = 10848 id = 7036 } 
 		name = "5.IABR" 
@@ -2355,8 +2355,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7037 } 
 	name = "404 IABR KVO" 
-	location = 175 # Zhitomir
-	base = 175 # Zhitomir
+	location = 227 # Zhitomir
+	base = 227 # Zhitomir
 	division = { 
 	id = { type = 10848 id = 7038 } 
 		name = "404.IABR" 
@@ -2368,8 +2368,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7039 } 
 	name = "256 LSHABR KVO" 
-	location = 175 # Kiev
-	base = 175 # Kiev 
+	location = 238 # Kiev
+	base = 238 # Kiev 
 	division = { 
 	id = { type = 10848 id = 7040 } 
 		name = "256.LSHABR" 
@@ -2381,8 +2381,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7041 } 
 	name = "10 AviaKorpus" 
-	location = 175 #  Kirovograd
-	base = 175 # Kirovograd	
+	location = 236 #  Kirovograd
+	base = 236 # Kirovograd	
 	division = { 
 	id = { type = 10848 id = 7042 } 
 		name = "15.TBABR" 
@@ -2394,8 +2394,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7043 } 
 	name = "18 TBABR KVO" 
-	location = 175 # Zaporozhye 
-	base = 175 # Zaporozhye 
+	location = 281 # Zaporozhye 
+	base = 281 # Zaporozhye 
  
 	division = { 
 	id = { type = 10848 id = 7044 } 
@@ -2410,8 +2410,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7045 } 
 	name = "43 TBABR KhVO" 
-	location = 175 # Kharkov 
-	base = 175 # Kharkov	
+	location = 248 # Kharkov 
+	base = 248 # Kharkov	
 	division = { 
 	id = { type = 10848 id = 7046 } 
 		name = "43.TBABR" 
@@ -2425,8 +2425,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7047 } 
 	name = "16 TBABR KhVO" 
-	location = 175 # Kharkov 
-	base = 175 # Kharkov	
+	location = 248 # Kharkov 
+	base = 248 # Kharkov	
 	division = { 
 	id = { type = 10848 id = 7048 } 
 		name = "16.TBABR" 
@@ -2440,8 +2440,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7049 } 
 	name = "5 AviaKorpus" 
-	location = 175 #  Chita
-	base = 175 # Chita	
+	location = 1520 #  Chita
+	base = 1520 # Chita	
 	division = { 
 	id = { type = 10848 id = 7050 } 
 		name = "29.TBABR" 
@@ -2462,8 +2462,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7054 } 
 	name = "50 LSHABR DVO" 
-	location = 175 #  Khabarovsk
-	base = 175 # Khabarovsk
+	location = 1366 #  Khabarovsk
+	base = 1366 # Khabarovsk
 	division = { 
 	id = { type = 10848 id = 7055 } 
 		name = "50.LSHABR" 
@@ -2477,8 +2477,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7056 } 
 	name = "134 LSHABR  SibVO" 
-	location = 175 #  Biysk
-	base = 175 # Biysk
+	location = 1544 #  Biysk
+	base = 1544 # Biysk
 	division = { 
 	id = { type = 10848 id = 7057 } 
 		name = "134.LSHABR" 
@@ -2492,8 +2492,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7058 } 
 	name = "21 TBABR SKVO" 
-	location = 175 # Rostov-na-Donu
-	base = 175 # Rostov-na-Donu	
+	location = 269 # Rostov-na-Donu
+	base = 269 # Rostov-na-Donu	
 	division = { 
 	id = { type = 10848 id = 7059 } 
 		name = "21.TBABR" 
@@ -2505,8 +2505,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7080 } 
 	name = "55 LBABR SKVO" 
-	location = 175 # Rostov-na-Donu
-	base = 175 # Rostov-na-Donu	
+	location = 269 # Rostov-na-Donu
+	base = 269 # Rostov-na-Donu	
 	division = { 
 	id = { type = 10848 id = 7081 } 
 		name = "55.LBABR" 
@@ -2520,8 +2520,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7082 } 
 	name = "20 TBABR TOF" 
-	location = 175 #  Khabarovsk
-	base = 175 # Khabarovsk
+	location = 1366 #  Khabarovsk
+	base = 1366 # Khabarovsk
 	division = { 
 	id = { type = 10848 id = 7083 } 
 		name = "20.TBABR" 
@@ -2535,8 +2535,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7084 } 
 	name = "106 TBABR CHF" 
-	location = 175 #  Sevastopol
-	base = 175 # Sevastopol
+	location = 253 #  Sevastopol
+	base = 253 # Sevastopol
 	division = { 
 	id = { type = 10848 id = 7085 } 
 		name = "106.TBABR" 

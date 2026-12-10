@@ -206,7 +206,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 426 
      name     = "Corp I Armata" 
      id       = {  type = 20600 id = 6  } 
      Division = 
@@ -280,7 +280,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424
+   {  location = 2604
      name     = "Corp III Armata" 
      id       = {  type = 20600 id = 16  } 
      Division = 
@@ -319,7 +319,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 433 
      name     = "Corp IV Armata" 
      id       = {  type = 20600 id = 21  } 
      Division = 
@@ -356,7 +356,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424
+   {  location = 432
      name     = "Corp V Armata" 
      id       = {  type = 20600 id = 26  } 
      Division = 
@@ -393,7 +393,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 496 
      name     = "Corp VI Armata" 
      id       = {  type = 20600 id = 31  } 
      Division = 
@@ -423,7 +423,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 430 
      name     = "Corp VII Armata" 
      id       = {  type = 20600 id = 35  } 
      Division = 
@@ -453,7 +453,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 428 
      name     = "Corp Munte" 
      id       = {  type = 20600 id = 39  } 
      Division = 
@@ -472,7 +472,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 431 
      name     = "Corp Cavalerie" 
      id       = {  type = 20600 id = 42  } 
      Division = 
@@ -533,7 +533,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 425 
      name     = "Brigada 1 Graniceri" 
      id       = {  type = 20600 id = 51  } 
      Division = 
@@ -545,7 +545,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 230 
      name     = "Brigada 4 Graniceri" 
      id       = {  type = 20600 id = 53  } 
      Division = 
@@ -557,7 +557,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 498 
      name     = "Brigada 2 Graniceri" 
      id       = {  type = 20600 id = 55  } 
      Division = 
@@ -569,7 +569,7 @@ inventions = { 3000027 }
       } 
     } 
    landunit = 
-   {  location = 424 
+   {  location = 434 
      name     = "Brigada 3 Graniceri" 
      id       = {  type = 20600 id = 57  } 
      Division = 

@@ -188,7 +188,7 @@ country =
    chiefofnavy            = {  type = 9 id = 65140  } #Edgar Otto
    chiefofair             = {  type = 9 id = 65141  } #Edgar Otto  
    landunit = 
-   {  location = 107 
+   {  location = 104 
      name     = "1. Divisjon" 
      id       = {  type = 12600 id = 1  } 
      Division = 
@@ -216,7 +216,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 107 
+   {  location = 108 
      name     = "3. Divisjon" 
      id       = {  type = 12600 id = 5  } 
      Division = 
@@ -228,7 +228,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 107 
+   {  location = 129 
      name     = "4. Divisjon" 
      id       = {  type = 12600 id = 7  } 
      Division = 
@@ -240,7 +240,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 107 
+   {  location = 118 
      name     = "5. Divisjon" 
      id       = {  type = 12600 id = 9  } 
      Division = 
@@ -252,7 +252,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 107 
+   {  location = 125 
      name     = "6. Divisjon" 
      id       = {  type = 12600 id = 11  } 
      Division = 

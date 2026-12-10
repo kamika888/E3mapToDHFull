@@ -228,7 +228,7 @@
   
    landunit = 
    {  name     = "Bombay District" 
-     location = 1469 
+     location = 1505 
      id       = {  type = 12700 id = 1001  } 
      Division = 
      {  id       = {  type = 12700 id = 1002  } 
@@ -240,7 +240,7 @@
      } 
    landunit = 
    {  name     = "Deccan District" 
-     location = 1469 
+     location = 1513 
      id       = {  type = 12700 id = 1003  } 
      Division = 
      {  id            = {  type = 12700 id = 1004  } 
@@ -266,7 +266,7 @@
     } 
    landunit = 
    {  name     = "Kohat District" 
-     location = 1469 
+     location = 1483 
      id       = {  type = 12700 id = 1007  } 
      Division = 
      {  id       = {  type = 12700 id = 1008  } 
@@ -285,7 +285,7 @@
     } 
    landunit = 
    {  name     = "Lahore District" 
-     location = 1469 
+     location = 1475 
      id       = {  type = 12700 id = 1010  } 
      Division = 
      {  id       = {  type = 12700 id = 1011  } 
@@ -346,7 +346,7 @@
     } 
    landunit = 
    {  name     = "Madras District" 
-     location = 1469 
+     location = 1694 
      id       = {  type = 12700 id = 1019  } 
      Division = 
      {  id       = {  type = 12700 id = 1020  } 
@@ -358,7 +358,7 @@
     } 
    landunit = 
    {  name     = "Meerut District" 
-     location = 1469 
+     location = 1470 
      id       = {  type = 12700 id = 1021  } 
      Division = 
      {  id       = {  type = 12700 id = 1022  } 
@@ -381,7 +381,7 @@
     } 
    landunit = 
    {  name     = "Peshawar District" 
-     location = 1469 
+     location = 1483 
      id       = {  type = 12700 id = 1024  } 
      Division = 
      {  id       = {  type = 12700 id = 1025  } 
@@ -416,7 +416,7 @@
     } 
    landunit = 
    {  name     = "Presidency & Assam District" 
-     location = 1469 
+     location = 1457 
      id       = {  type = 12700 id = 1029  } 
      Division = 
      {  id       = {  type = 12700 id = 1030  } 
@@ -428,7 +428,7 @@
     } 
    landunit = 
    {  name     = "Rawalpindi District" 
-     location = 1469 
+     location = 2831 
      id       = {  type = 12700 id = 1031  } 
      Division = 
      {  id       = {  type = 12700 id = 1032  } 
@@ -442,7 +442,7 @@
     } 
    landunit = 
    {  name     = "Waziristan District" 
-     location = 1469 
+     location = 2831 
      id       = {  type = 12700 id = 1033  } 
      Division = 
      {  id       = {  type = 12700 id = 1034  } 
@@ -468,7 +468,7 @@
     } 
    landunit = 
    {  name     = "Western District" 
-     location = 1469 
+     location = 1494 
      id       = {  type = 12700 id = 1037  } 
      Division = 
      {  id       = {  type = 12700 id = 1038  } 
@@ -508,7 +508,7 @@
     }      
    landunit = 
    {  name     = "Burma Command" 
-     location = 1469 
+     location = 1299 
      id       = {  type = 12700 id = 1057  } 
      Division = 
      {  id       = {  type = 12700 id = 1058  } 
@@ -584,8 +584,8 @@
 			} 
 		} 
    airunit = 
-   {  location = 1469 
-     base     = 1469 
+   {  location = 1505 
+     base     = 1505 
      id       = {  type = 12700 id = 80  } 
      name     = "Royal Indian Air Force" 
      Division = 

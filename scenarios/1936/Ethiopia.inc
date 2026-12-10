@@ -129,7 +129,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 3  }
-         location = 1046
+         location = 1043
          name     = "Army of the Left"
       # Ras Imru Haile Selassie
          Division =
@@ -177,7 +177,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 10  }
-         location = 1046
+         location = 1049
          name     = "Army of the Center" 
       #Ras  Mulugeta Yeggazu of Illubabor
          Division =
@@ -246,7 +246,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 20  }
-         location = 1046
+         location = 1049
          name     = "Army of the Right" # about 50,000 men
       #Ras Kassa Haile Darge (Qegnazmach = "General/Commander of the right")
          Division =
@@ -392,7 +392,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 41  }
-         location = 1046
+         location = 4678
          name     = "Danakil region" 
          Division =
          {  id       = {  type = 31000 id = 42  }
@@ -404,7 +404,7 @@ landunit =
        }
        landunit =
        {  id       = {  type = 31000 id = 43  }
-         location = 1046
+         location = 1044
          name     = "Northern front reserves"
          Division =
          {  id       = {  type = 31000 id = 44  }
@@ -453,7 +453,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 50  }
-         location = 1046
+         location = 4665
          name     = "Southern front"
       #Grazmach Afawarq Walda Samayat
          Division =
@@ -466,7 +466,7 @@ landunit =
        }   
        landunit =
        {  id       = {  type = 31000 id = 52  }
-         location = 1046
+         location = 1051
          name     = "Hararghe  Sefari"
       #Grazmach Afawarq Walda Samayat
          Division =
@@ -514,7 +514,7 @@ landunit =
        }   
        landunit =
        {  id       = {  type = 31000 id = 59  }
-         location = 1046
+         location = 1054
          name     = "Webi Shebelle front"
       #Dejazmach Beine Merid
          Division =
@@ -527,7 +527,7 @@ landunit =
        } 
        landunit =
        {  id       = {  type = 31000 id = 61  }
-         location = 1046
+         location = 4664
          name     = "Juba front"
       #Dejazmach Beine Merid
          Division =

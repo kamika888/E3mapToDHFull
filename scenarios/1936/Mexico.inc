@@ -221,7 +221,7 @@ inventions = { 3000027 }
    landunit = 
    {  id       = {  type = 29500 id = 6  } 
      name     = "Caballería de Mexico" 
-     location = 752 
+     location = 742 
      Division = 
      {  id       = {  type = 29500 id = 7  } 
        name     = "I División de Caballería" 

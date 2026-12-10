@@ -174,7 +174,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 19000 id = 5  } 
-     location = 417 
+     location = 422 
      name     = "2-ra Armija" 
      Division = 
      {  id       = {  type = 19000 id = 6  } 
@@ -194,7 +194,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 19000 id = 9  } 
-     location = 417 
+     location = 421 
      name     = "3-ta Armija" 
      Division = 
      {  id       = {  type = 19000 id = 10  } 
@@ -207,7 +207,7 @@ country =
     } 
    landunit = 
    {  id       = {  type = 19000 id = 12  } 
-     location = 417 
+     location = 420 
      name     = "4-ta Armija" 
      Division = 
      {  id       = {  type = 19000 id = 13  } 

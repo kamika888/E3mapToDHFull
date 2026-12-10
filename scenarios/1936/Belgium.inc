@@ -218,7 +218,7 @@ inventions = { 3000027 }
  
    landunit = 
    {  id       = {  type = 11500 id = 1  } 
-     location = 51 
+     location = 65 
      name     = "Corps de Cavalerie" 
      Division = 
      {  id    = {  type = 11500 id = 2  } 
@@ -239,7 +239,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 11500 id = 4  } 
-     location = 51 
+     location = 70 
      name     = "Corps des chasseurs ardennais" 
      Division = 
      {  id    = {  type = 11500 id = 5  } 
@@ -288,7 +288,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 11500 id = 11  } 
-     location = 51 
+     location = 50 
      name     = "IIème Corps d'armée" 
      Division = 
      {  id    = {  type = 11500 id = 12  } 
@@ -358,7 +358,7 @@ inventions = { 3000027 }
 #    } 
    landunit = 
    {  id       = {  type = 11500 id = 21  } 
-     location = 51 
+     location = 1098 
      name     = "1ère Brigade de la Force Publique" 
      Division = 
      {  id    = {  type = 11500 id = 22  } 
@@ -370,7 +370,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 11500 id = 23  } 
-     location = 51 
+     location = 1144 
      name     = "2ème Brigade de la Force Publique" 
      Division = 
      {  id    = {  type = 11500 id = 24  } 

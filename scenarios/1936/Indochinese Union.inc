@@ -130,7 +130,7 @@
     landunit = 
    {  id       = {  type = 13500 id = 2003  } 
      name     = "Division de Cochinchine-Cambodge" 
-     location = 1333 
+     location = 1337 
     Division = 
      {  id       = {  type = 13500 id = 2004  } 
        name     = "Division de Cochinchine-Cambodge" 
@@ -142,7 +142,7 @@
     landunit = 
    {  id       = {  type = 13500 id = 2005  } 
      name     = "Brigade d'Annam" 
-     location = 1333 
+     location = 1335 
      Division = 
      {  id       = {  type = 13500 id = 2006  } 
        name     = "Tirailleurs annamites" 

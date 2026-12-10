@@ -133,7 +133,7 @@ inventions = { 3000027 }
   
   landunit = 
    {  id       = {  type = 23000 id = 1  } 
-     location = 469 
+     location = 474 
      name     = "Generální Rezervy" 
      Division = 
      {  id       = {  type = 26000 id = 2  } 
@@ -254,7 +254,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 22  } 
-     location = 469 
+     location = 475 
      name     = "II. Armáda" 
      Division = 
      {  id       = {  type = 26000 id = 23  } 
@@ -292,7 +292,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 29  } 
-     location = 469 
+     location = 476 
      name     = "III. Armáda" 
      Division = 
      {  id       = {  type = 26000 id = 30  } 
@@ -323,7 +323,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 37  } 
-     location = 469 
+     location = 490 
      name     = "IV. Armáda" 
      Division = 
      {  id       = {  type = 26000 id = 38  } 
@@ -368,7 +368,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 45  } 
-     location = 469 
+     location = 466 
      name     = "32. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 18  } 
@@ -381,7 +381,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 46  } 
-     location = 469
+     location = 471
      name     = "33. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 19  } 
@@ -394,7 +394,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 47  } 
-     location = 469 
+     location = 471 
      name     = "34. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 20  } 
@@ -407,7 +407,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 48  } 
-     location = 469
+     location = 468
      name     = "35. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 21  } 
@@ -420,7 +420,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 49  } 
-     location = 469
+     location = 472
      name     = "36. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 27  } 
@@ -433,7 +433,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 50  } 
-     location = 469 
+     location = 472 
      name     = "37. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 28  } 
@@ -446,7 +446,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 51  } 
-     location = 469 
+     location = 476 
      name     = "39. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 33  } 
@@ -459,7 +459,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 52  } 
-     location = 469 
+     location = 1889 
      name     = "40. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 34  } 
@@ -472,7 +472,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 53  } 
-     location = 469 
+     location = 490 
      name     = "41. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 35  } 
@@ -485,7 +485,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 54  } 
-     location = 469 
+     location = 2302 
      name     = "42. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 36  } 
@@ -498,7 +498,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 55  } 
-     location = 469 
+     location = 467 
      name     = "31. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 43  } 
@@ -511,7 +511,7 @@ inventions = { 3000027 }
 
    landunit = 
    {  id       = {  type = 26000 id = 56  } 
-     location = 469 
+     location = 53 
      name     = "38. Hranicní Oblast" 
      Division = 
      {  id       = {  type = 26000 id = 44  } 

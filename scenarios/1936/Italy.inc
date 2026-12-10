@@ -330,7 +330,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 3  }
-         location = 515
+         location = 531
          name     = "Comando Superiore Truppe Alpini"
          Division =
          {  id      = {  type = 23500 id = 4  }
@@ -363,7 +363,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 8  }
-         location = 515
+         location = 370
          name     = "Corpo Celere"
          Division =
          {  id      = {  type = 23500 id = 9  }
@@ -395,7 +395,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 12  }
-         location = 515 # Torino
+         location = 531 # Torino
          name     = "I Corpo d'Armata"
          # Gen. C. Vecchiarelli#
          Division =
@@ -417,7 +417,7 @@ landunit =
         }
 	landunit =
        	{  id       = {  type = 23500 id = 15  }
-         location = 515 
+         location = 368 
          name     = "II Corpo d'Armata"
          Division =
          {  id       = {  type = 23500 id = 16  }
@@ -438,7 +438,7 @@ landunit =
 		}
 		landunit =
        {  id       = {  type = 23500 id = 18  }
-        location = 515 # Milano
+        location = 370 # Milano
          name     = "III Corpo d'Armata"
          Division =
          {  id       = {  type = 23500 id = 19  }
@@ -459,7 +459,7 @@ landunit =
         } 
        landunit =
        {  id       = {  type = 23500 id = 21  }
-         location = 515
+         location = 378
          name     = "IV Corpo d'Armata"
          Division =
          {  id       = {  type = 23500 id = 22  }
@@ -487,7 +487,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 25  }
-         location = 515 
+         location = 666 
          name     = "V Corpo d'Armata"
          # Gen. R. Balocco#
          Division =
@@ -509,7 +509,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 28  }
-         location = 515 # Bologna
+         location = 512 # Bologna
         name     = "VI Corpo d'Armata"
         Division =
          {  id		= {  type = 23500 id = 29  }
@@ -537,7 +537,7 @@ landunit =
        }
        landunit =
 	   {  id       = {  type = 23500 id = 32  }
-         location = 515 # Firenze
+         location = 513 # Firenze
          name     = "VII Corpo d'Armata"
          Division =
          {  id           = {  type = 23500 id = 33  }
@@ -570,7 +570,7 @@ landunit =
         }
        landunit =
 	   {  id       = {  type = 23500 id = 37  }
-         location = 515 # Bari
+         location = 2621 # Bari
          name     = "IX Corpo d'Armata"
        Division =
         {  id      = {  type = 23500 id = 38  }
@@ -584,7 +584,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 39  }
-         location = 515
+         location = 521
          name     = "X Corpo d'Armata"
 	     Division =
          {  id       = {  type = 23500 id = 40  }
@@ -598,7 +598,7 @@ landunit =
         }
 		landunit =
        {  id       = {  type = 23500 id = 41  }
-         location = 515 # Udine
+         location = 668 # Udine
          name     = "XI Corpo d'Armata"
          Division =
          {  id           = {  type = 23500 id = 42  }
@@ -626,7 +626,7 @@ landunit =
        }
        landunit =
        { id       = {  type = 23500 id = 45  }
-         location = 515 # Palermo
+         location = 525 # Palermo
          name     = "XII Corpo d'Armata"
          # Gen. A.Rossi#
          Division =
@@ -641,7 +641,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 47  }
-        location = 515
+        location = 534
          name     = "XIII Corpo d'Armata"
          # Gen. F Gambelli#
          Division =
@@ -655,7 +655,7 @@ landunit =
 
        landunit =
        {  id       = {  type = 23500 id = 49  }
-         location = 515
+         location = 920
          name     = "Comando Superiore della Libia" 
          Division =
          {  id       = {  type = 23500 id = 50  }
@@ -1490,8 +1490,8 @@ landunit =
 		} 
       ### Italian Air OOB ###
        airunit =
-       {  location = 515
-         base     = 515
+       {  location = 370
+         base     = 370
          id       = {  type = 23500 id = 201  }
          name     = "1a Zona Aerea Territoriale"
          Division =
@@ -1510,8 +1510,8 @@ landunit =
           }
         }
        airunit =
-       {  location = 515
-         base     = 515
+       {  location = 525
+         base     = 525
          id       = {  type = 23500 id = 204  }
          name     = "2a Zona Aerea Territoriale"
          Division =
@@ -1556,8 +1556,8 @@ landunit =
           }
         }
        airunit =
-       {  location = 515
-         base     = 515
+       {  location = 534
+         base     = 534
          id       = {  type = 23500 id = 211  }
          name     = "Comando Aviazione di Sardegna"
          Division =
@@ -1570,8 +1570,8 @@ landunit =
        }
 
        airunit =
-       {  location = 515 #Tripoli
-         base     = 515
+       {  location = 932 #Tripoli
+         base     = 932
          id       = {  type = 23500 id = 213  }
          name     = "Comando Aerea della Libia"
          Division =
@@ -1584,8 +1584,8 @@ landunit =
         }
 
        airunit =
-       {  location = 515
-         base     = 515
+       {  location = 1033
+         base     = 1033
          id       = {  type = 23500 id = 215  }
          name     = "Comando Aeronautica dell'AOI"
          Division =
@@ -1605,8 +1605,8 @@ landunit =
         }
 
        airunit =
-       {  location = 515 #Mogadiscio/Muqdisho
-         base     = 515
+       {  location = 1056 #Mogadiscio/Muqdisho
+         base     = 1056
          id       = {  type = 23500 id = 218  }
          name     = "7a Brigata Bombardieri"
       #Bgd. Gen. Ferruccio Ranza

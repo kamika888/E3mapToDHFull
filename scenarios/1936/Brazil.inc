@@ -219,7 +219,7 @@ country =
 landunit = 
    {  id       = {  type = 18000 id = 1  } 
      name     = "1o Exército do Brasil" 
-     location = 885 
+     location = 886 
      Division = 
      {  id       = {  type = 18000 id = 2  } 
        name     = "I Divisão de Infantaria" 
@@ -330,8 +330,8 @@ landunit =
 	navalunit = { 
 		id = { type = 18000 id = 18 } 
 		name = "Marinha do Brazil" 
-		location = 885 
-		base = 885 
+		location = 848 
+		base = 848 
 		division = { 
 			id = { type = 18000 id = 19 } 
 			name = "NRB São Paulo" 

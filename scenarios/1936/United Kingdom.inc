@@ -436,7 +436,7 @@ inventions = { 3000027 }
  
 landunit = 
    {  name     = "Aldershot Command" 
-     location = 19 
+     location = 21 
      id       = {  type = 12700 id = 1  } 
      Division = 
      {  id       = {  type = 12700 id = 63  } 
@@ -466,7 +466,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Northern Command" 
-     location = 19 
+     location = 13 
      id       = {  type = 12700 id = 4  } 
      Division = 
      {  id       = {  type = 12700 id = 5  } 
@@ -506,7 +506,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Southern Command" 
-     location = 19 
+     location = 22 
      id       = {  type = 12700 id = 6  } 
      Division = 
      {  id       = {  type = 12700 id = 7  } 
@@ -548,7 +548,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Scottish Command" 
-     location = 19 
+     location = 1166 
      id       = {  type = 12700 id = 509  } 
      Division = 
      {  id       = {  type = 12700 id = 510  } 
@@ -581,7 +581,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Western Command" 
-     location = 19 
+     location = 12 
      id       = {  type = 12700 id = 514  } 
      Division = 
      {  id       = {  type = 12700 id = 515  } 
@@ -628,7 +628,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Eastern Command" 
-     location = 19 
+     location = 17 
      id       = {  type = 12700 id = 521  } 
      Division = 
      {  id       = {  type = 12700 id = 522  } 
@@ -715,7 +715,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Royal West African Frontier Force" 
-     location = 19 
+     location = 1008 
      id       = {  type = 12700 id = 282  } 
      Division = 
      {  id       = {  type = 12700 id = 283  } 
@@ -811,7 +811,7 @@ landunit =
     }
    landunit = 
    {  name     = "British Forces in Palestine and Transjordan" 
-     location = 19 
+     location = 1797 
      id       = {  type = 12700 id = 530  } 
      Division = 
      {  id       = {  type = 12700 id = 531  } 
@@ -823,7 +823,7 @@ landunit =
     }
  landunit = 
    {  name     = "Gold Coast Defence Force" 
-     location = 19 
+     location = 1002 
      id       = {  type = 12700 id = 43  } 
      Division = 
      {  id       = {  type = 12700 id = 44  } 
@@ -835,7 +835,7 @@ landunit =
     } 
    landunit = 
    {  name     = "British troops in the Sudan" 
-     location = 19 
+     location = 1066 
      id       = {  type = 12700 id = 45  } 
      Division = 
      {  id       = {  type = 12700 id = 46  } 
@@ -847,7 +847,7 @@ landunit =
     } 
    landunit = 
    {  name     = "Southern Rhodesia Defence Force" 
-     location = 19 
+     location = 1125 
      id       = {  type = 12700 id = 47  } 
      Division = 
      {  id       = {  type = 12700 id = 48  } 
@@ -859,7 +859,7 @@ landunit =
     } 
    landunit = 
    {  name     = "East Africa Force" 
-     location = 19 
+     location = 1060 
      id       = {  type = 12700 id = 55  } 
      Division = 
      {  id       = {  type = 12700 id = 56  } 
