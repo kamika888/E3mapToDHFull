@@ -935,7 +935,7 @@ $PATCH40_CHUNKS = @(
     @{ Offset = 0x000002A8; Data = 'AAACAA==' }
 )
 
-# Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800)
+# Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800 / 0x00DD9C00)
 # Friendly paratroopers standing in the target province reduce the river-crossing penalty of every allied
 # division attacking that province across a river. The reduction scales with the paratroopers' total current
 # strength versus the attackers' total crossing strength, configured in db\mod_settings.ini under [Combat]
@@ -947,12 +947,12 @@ $ORIG41_SIG    = [byte[]]@(0xD9, 0x44, 0x24, 0x2C, 0xD8)
 $PATCH41_SIG   = [byte[]]@(0xE9, 0x75, 0x68, 0x91, 0x00)
 
 $PATCH41_CHUNKS = @(
-    # Data_P41_ConfigAndStrings (VA 0x00DD9600 / fo 0x00494600, 192 bytes)
-    @{ Offset = 0x00494600; Data = 'AQAAAAAAgD8AACA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAP0VuYWJsZVBhcmF0cm9vcGVyUml2ZXJBc3Npc3QAAAAAUGFyYXRyb29wZXJSaXZlclBlbmFsdHlSZWR1Y3Rpb24AAAAAAAAAAFBhcmF0cm9vcGVyUml2ZXJTdHJlbmd0aFJhdGlvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' },
-    # Cave_P41_Init (VA 0x00DD9700 / fo 0x00494700, 56 bytes; hooks the P40 init chain tail)
-    @{ Offset = 0x00494700; Data = 'UFFSuECW3QC6AJbdAOgu+///uGCW3QC6BJbdAOjf+v//uIiW3QC6CJbdAOjQ+v//WllY6YgZ//8=' },
-    # Cave_P41_RiverAssist (VA 0x00DD9800 / fo 0x00494800, 1009 bytes)
-    @{ Offset = 0x00494800; Data = 'YIM9AJbdAAAPhNMDAACLRCQIhcAPhMcDAABqYFD/FUwwfgCFwA+FtgMAAItEJAijGJbdAItEJFCFwA+EoQMAAGigAgAAUP8VTDB+AIXAD4WNAwAAi0QkUKMglt0Ai0gSiQ0clt0Ai4Qk5AAAAIXAD4RsAwAAaEwCAABQ/xVMMH4AhcAPhVgDAACLhCTkAAAAi4BIAgAAhcAPhEMDAACjFJbdAMcFDJbdAAAAAAChIJbdAIuAwgEAAIXAD4RPAQAAi0AEoySW3QChJJbdAIXAD4Q6AQAAagxQ/xVMMH4AhcAPhSkBAAChJJbdAIsIi1AIiQ00lt0AiRUolt0AhckPhPwAAABoTAIAAFH/FUwwfgCFwA+F6AAAAKE0lt0Ai4BIAgAAhcAPhNUAAABqCFD/FUwwfgCFwA+FxAAAAKE0lt0Ai4BIAgAAD7dIBoH5AAIAAA+DqQAAAI0UjdjKiQA5Ag+FmgAAAFGLDRSW3QDoHg1n/4XAD4SGAAAAoTSW3QCLQCajLJbdAKEslt0AhcB0cGoMUP8VTDB+AIXAdWOhLJbdAIsIi1AIiQ04lt0AiRUslt0Ahcl00Gj0AAAAUf8VTDB+AIXAdcChOJbdAP+wMAEAAOgJTnL/g8QEPZAAAAB1pqE4lt0A8w8QBQyW3QDzD1iA8AAAAPMPEQUMlt0A64ehKJbdAKMklt0A6bn+///HBRCW3QAAAAAAoRiW3QCLQFSjJJbdAMcFLJbdAAACAAChJJbdAIXAD4RLAQAAgz0slt0AAA+EPgEAAP8NLJbdAGoMUP8VTDB+AIXAD4UnAQAAoSSW3QCLCItQCIkNNJbdAIkVKJbdAIXJD4T6AAAAaEwCAABR/xVMMH4AhcAPheYAAAChNJbdAItADIXAD4TWAAAAozCW3QCLFSCW3QCLipACAACFyQ+OvQAAAIP5QH4FuUAAAACLspgCAACF9g+EpQAAAIkNOJbdAI0EScHgAlBW/xVMMH4AhcAPhYkAAACLDTiW3QChMJbdADkGdQaDfgQBdAiDxgxJdfDrbKE0lt0Ai0AmoziW3QChOJbdAIXAdFZqDFD/FUwwfgCFwHVJoTiW3QCLCItQCIkNMJbdAIkVOJbdAIXJdNBo9AAAAFH/FUwwfgCFwHXAoTCW3QDzDxAFEJbdAPMPWIDwAAAA8w8RBRCW3QDroaEolt0AoySW3QDpqP7//6EQlt0AhcB0UPMPEAUIlt0A8w9ZBRCW3QBmD37AhcB0OPMPEA0Mlt0A8w9eyPMPXQ08lt0A8w9ZDQSW3QDzDxAVPJbdAPMPXNHzDxBEJEzzD1nC8w8RRCRMYdlEJCzYBXQzfgDpn5Nu/w==' },
+    # Data_P41_ConfigAndStrings (VA 0x00DD9600 / fo 0x00494600, 256 bytes)
+    @{ Offset = 0x00494600; Data = 'AQAAAAAAgD8AACA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAP0VuYWJsZVBhcmF0cm9vcGVyUml2ZXJBc3Npc3QAAAAAUGFyYXRyb29wZXJSaXZlclBlbmFsdHlSZWR1Y3Rpb24AAAAAAAAAAFBhcmF0cm9vcGVyUml2ZXJTdHJlbmd0aFJhdGlvAAAAAAAAAAAAgEBQYXJhdHJvb3BlclJpdmVyQXNzaXN0TGluZWFyAAAAAFBhcmF0cm9vcGVyUml2ZXJBc3Npc3RTcGFuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Cave_P41_Init (VA 0x00DD9700 / fo 0x00494700, 86 bytes; hooks the P40 init chain tail)
+    @{ Offset = 0x00494700; Data = 'UFFSuECW3QC6AJbdAOgu+///uGCW3QC6BJbdAOjf+v//uIiW3QC6CJbdAOjQ+v//uLCW3QC6qJbdAOgB+///uNCW3QC6rJbdAOiy+v//WllY6WoZ//8=' },
+    # Cave_P41_RiverAssist (VA 0x00DD9800 / fo 0x00494800, 1271 bytes; formula switch block @ 0x00DD9C00)
+    @{ Offset = 0x00494800; Data = 'YIM9AJbdAAAPhNMDAACLRCQIhcAPhMcDAABqYFD/FUwwfgCFwA+FtgMAAItEJAijGJbdAItEJFCFwA+EoQMAAGigAgAAUP8VTDB+AIXAD4WNAwAAi0QkUKMglt0Ai0gSiQ0clt0Ai4Qk5AAAAIXAD4RsAwAAaEwCAABQ/xVMMH4AhcAPhVgDAACLhCTkAAAAi4BIAgAAhcAPhEMDAACjFJbdAMcFDJbdAAAAAAChIJbdAIuAwgEAAIXAD4RPAQAAi0AEoySW3QChJJbdAIXAD4Q6AQAAagxQ/xVMMH4AhcAPhSkBAAChJJbdAIsIi1AIiQ00lt0AiRUolt0AhckPhPwAAABoTAIAAFH/FUwwfgCFwA+F6AAAAKE0lt0Ai4BIAgAAhcAPhNUAAABqCFD/FUwwfgCFwA+FxAAAAKE0lt0Ai4BIAgAAD7dIBoH5AAIAAA+DqQAAAI0UjdjKiQA5Ag+FmgAAAFGLDRSW3QDoHg1n/4XAD4SGAAAAoTSW3QCLQCajLJbdAKEslt0AhcB0cGoMUP8VTDB+AIXAdWOhLJbdAIsIi1AIiQ04lt0AiRUslt0Ahcl00Gj0AAAAUf8VTDB+AIXAdcChOJbdAP+wMAEAAOgJTnL/g8QEPZAAAAB1pqE4lt0A8w8QBQyW3QDzD1iA8AAAAPMPEQUMlt0A64ehKJbdAKMklt0A6bn+///HBRCW3QAAAAAAoRiW3QCLQFSjJJbdAMcFLJbdAAACAAChJJbdAIXAD4RLAQAAgz0slt0AAA+EPgEAAP8NLJbdAGoMUP8VTDB+AIXAD4UnAQAAoSSW3QCLCItQCIkNNJbdAIkVKJbdAIXJD4T6AAAAaEwCAABR/xVMMH4AhcAPheYAAAChNJbdAItADIXAD4TWAAAAozCW3QCLFSCW3QCLipACAACFyQ+OvQAAAIP5QH4FuUAAAACLspgCAACF9g+EpQAAAIkNOJbdAI0EScHgAlBW/xVMMH4AhcAPhYkAAACLDTiW3QChMJbdADkGdQaDfgQBdAiDxgxJdfDrbKE0lt0Ai0AmoziW3QChOJbdAIXAdFZqDFD/FUwwfgCFwHVJoTiW3QCLCItQCIkNMJbdAIkVOJbdAIXJdNBo9AAAAFH/FUwwfgCFwHXAoTCW3QDzDxAFEJbdAPMPWIDwAAAA8w8RBRCW3QDroaEolt0AoySW3QDpqP7//+lzAAAAkJB0UPMPEAUIlt0A8w9ZBRCW3QBmD37AhcB0OPMPEA0Mlt0A8w9eyPMPXQ08lt0A8w9ZDQSW3QDzDxAVPJbdAPMPXNHzDxBEJEzzD1nC8w8RRCRMYdlEJCzYBXQzfgDpn5Nu/wAAAAAAAAAAAAAAAAAAAKEQlt0AhcAPhOUAAACDPaiW3QAAD4SIAAAAoQyW3QCFwA+EywAAAKEIlt0AhcB+cqGslt0AhcB+afMPEAUMlt0A8w8QDQiW3QDzD17B8w8QFayW3QDzD1nQ8w8Q2PMPWNrzD1wdEJbdAPMPXtrzD10dPJbdAA9XwPMPX9jzD1kdBJbdAPMPEBU8lt0A8w9c0/MPEEQkTPMPWcLzDxFEJEzrUPMPEAUIlt0A8w9ZBRCW3QBmD37AhcB0OPMPEA0Mlt0A8w9eyPMPXQ08lt0A8w9ZDQSW3QDzDxAVPJbdAPMPXNHzDxBEJEzzD1nC8w8RRCRM6er+//8=' },
     # Hook_P41_InitChain (@ 0x00DD9175 / fo 0x00494175, 5 bytes; replaces the P40 init cave tail JMP)
     @{ Offset = 0x00494175; Data = '6YYFAAA=' },
     # Hook_P41_RiverAssist (@ 0x004C2F86 / fo 0x000C2F86, 5 bytes)
@@ -961,7 +961,7 @@ $PATCH41_CHUNKS = @(
 
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "72F0028F9F43931C4039412C2940D97D5947230BD06C7A3AD845C134310819EE"
+$PATCH_SHA256     = "9075979B34528D12191FCD142F151824AD32FDC4D030572FEBB40C7A9A10CDC2"
 $PREV_V111_SHA256 = "2EB4BB4198A2D8C64C8630E7F97CCD4BBA83D39FC1F047BF22CCB76DBCCCC086"
 $PREV_V110_SHA256 = "9FBB8849F78035923CC4CB80D234EE0EDF26019AB8CA2EF88C54E95DA2873429"
 $PREV_V109_SHA256 = "BE8AD1FB8B07A43E40971106CDE65D1016AA41C020F6FCE62F84CBD87620104D"
@@ -1215,6 +1215,8 @@ function Show-Header {
     Write-Host "      every allied division attacking that province across a river, scaled by their total current"
     Write-Host "      strength versus the attackers' crossing strength (EnableParatrooperRiverAssist=0/1,"
     Write-Host "      ParatrooperRiverPenaltyReduction, ParatrooperRiverStrengthRatio)."
+    Write-Host "      Curve formula by default; ParatrooperRiverAssistLinear=1 switches to a linear fade"
+    Write-Host "      whose reach is set by ParatrooperRiverAssistSpan (in multiples of covered strength)."
     Write-Host "      (FUN_004C2B30 @ 0x004C2F86 / .mod @ 0x00DD9600)"
     Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
@@ -2048,7 +2050,7 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
-        # Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800)
+        # Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800 / 0x00DD9C00)
         foreach ($chunk in $PATCH41_CHUNKS) {
             $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
             $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
@@ -2136,7 +2138,7 @@ GameVersion = 1
         }
 
         if ($curIniText -notmatch "\[Combat\]") {
-            $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n`r`n; Paratrooper river-crossing assist: friendly paratroopers standing in the`r`n; target province reduce the river-crossing penalty of every allied division`r`n; attacking that province across a river.`r`n; 0 = disabled (vanilla river penalty), 1 = enabled`r`nEnableParatrooperRiverAssist = 1`r`n`r`n; Maximum fraction of the river penalty that paratroopers can remove.`r`n; 1.00 = the penalty can be fully negated, 0.50 = at most halved.`r`nParatrooperRiverPenaltyReduction = 1.00`r`n`r`n; Strength ratio used by the coverage formula:`r`n;   coverage = min(1, para_strength / (crossing_strength * ratio))`r`n; 0.625 makes 100 paratrooper strength fully negate 160 crossing strength,`r`n; and removes 80% of the penalty against 200 crossing strength.`r`nParatrooperRiverStrengthRatio = 0.625`r`n"
+            $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n`r`n; Paratrooper river-crossing assist: friendly paratroopers standing in the`r`n; target province reduce the river-crossing penalty of every allied division`r`n; attacking that province across a river.`r`n; 0 = disabled (vanilla river penalty), 1 = enabled`r`nEnableParatrooperRiverAssist = 1`r`n`r`n; Maximum fraction of the river penalty that paratroopers can remove.`r`n; 1.00 = the penalty can be fully negated, 0.50 = at most halved.`r`nParatrooperRiverPenaltyReduction = 1.00`r`n`r`n; Strength ratio used by the coverage formula:`r`n;   coverage = min(1, para_strength / (crossing_strength * ratio))`r`n; 0.625 makes 100 paratrooper strength fully negate 160 crossing strength,`r`n; and removes 80% of the penalty against 200 crossing strength.`r`nParatrooperRiverStrengthRatio = 0.625`r`n`r`n; Formula that turns those strengths into a penalty reduction:`r`n; 0 = curve (default): coverage = min(1, para_strength / (crossing_strength * ratio))`r`n;     The penalty approaches its full value quickly, so extra attacking`r`n;     divisions add very little penalty once the stack is large.`r`n; 1 = linear: the penalty grows at a constant rate per attacking division`r`n;     until the assist is exhausted (see ParatrooperRiverAssistSpan).`r`nParatrooperRiverAssistLinear = 0`r`n`r`n; Linear formula only: how far the assist stretches before it is used up, as a`r`n; multiple of the crossing strength the paratroopers already cover.`r`n; 4.0 means one full paratrooper division (100 strength; at ratio 0.625 it`r`n; covers 160 crossing strength) keeps helping until the attackers reach`r`n; 5 x 160 = 800 strength, i.e. about eight full-strength divisions. Beyond`r`n; that the river penalty is back to normal.`r`n; Must be greater than 0; 0 or a negative value falls back to the curve formula.`r`nParatrooperRiverAssistSpan = 4.0`r`n"
             [System.IO.File]::AppendAllText($dstIni, $combatAppend, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
     }

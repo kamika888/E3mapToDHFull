@@ -27,13 +27,38 @@ Explicit rules:
 
 ### 1.1 Formula
 
-For one river-crossing battle:
+For one river-crossing battle the penalty is scaled by a `coverage` fraction:
 
 ```
-coverage        = min(1, para_strength / (crossing_strength * ParatrooperRiverStrengthRatio))
 reduction       = coverage * ParatrooperRiverPenaltyReduction
 effective_mod   = original_river_mod * (1 - reduction)
 ```
+
+`coverage` is produced by one of two selectable formulas (`ParatrooperRiverAssistLinear`).
+With `C` = crossing strength, `P` = friendly paratrooper strength in the province,
+`R` = `ParatrooperRiverStrengthRatio` and `S` = `ParatrooperRiverAssistSpan`:
+
+```
+curve  (default, mode 0): coverage = min(1, P / (C * R))
+linear (mode 1):          coverage = clamp(1 - (C - P/R) / (S * P/R), 0, 1)
+```
+
+Both formulas share the same anchor: paratroopers cover `P/R` of crossing strength, and
+up to that point the penalty is fully negated (one full-strength division at `R = 0.625`
+covers 160 crossing strength, i.e. 1.6 full divisions). They differ only in how the
+assist fades out beyond that anchor:
+
+* **curve** is a hyperbola in `C`, so it saturates quickly. Each extra attacking division
+  adds less penalty than the one before: with one full paratrooper division a -30 penalty
+  is -6.00 at two crossing divisions, -18.00 at four and -25.20 at ten.
+* **linear** rises at a constant rate from the anchor up to `P/R * (1 + S)`, where the
+  assist is exhausted and the full penalty applies. With `S = 4` and one full
+  paratrooper division the assist ends at `5 * 160 = 800` crossing strength (about eight
+  full divisions) and every division in between adds `30 / 640 = 4.69` points of penalty.
+
+`S` must be greater than zero; zero or a negative value falls back to the curve formula.
+The linear path also falls back to the curve when `R <= 0` or `P == 0`, so a bad config
+value can never produce a division by zero or a NaN modifier.
 
 All strengths are current `CDivision + 0xF0` values (0..100 for a full-strength division).
 
@@ -61,8 +86,10 @@ With those values:
 
 This reproduces the example in the request: one full-strength paratrooper division versus one
 full-strength crossing division completely negates the penalty, while two crossing divisions leave
-about 20% of it. If a designer wants the linear 1:1 semantics instead, setting
-`ParatrooperRiverStrengthRatio = 1.0` makes the reduction equal to `para_strength /
+about 20% of it. (These numbers are the default curve formula. The linear formula with the default
+`ParatrooperRiverAssistSpan = 4.0` leaves -1.88 at two divisions, -11.25 at four and -20.63 at six.)
+If a designer wants the linear 1:1 semantics instead, setting
+`ParatrooperRiverStrengthRatio = 1.0` makes the curve reduction equal to `para_strength /
 crossing_strength` directly.
 
 `ParatrooperRiverPenaltyReduction` is the absolute ceiling on how much of the penalty can ever be
@@ -233,8 +260,29 @@ ParatrooperRiverPenaltyReduction = 1.00
 ParatrooperRiverStrengthRatio = 0.625
 ```
 
+```ini
+; Formula that turns those strengths into a penalty reduction:
+; 0 = curve (default): coverage = min(1, para_strength / (crossing_strength * ratio))
+;     The penalty approaches its full value quickly, so extra attacking
+;     divisions add very little penalty once the stack is large.
+; 1 = linear: the penalty grows at a constant rate per attacking division
+;     until the assist is exhausted (see ParatrooperRiverAssistSpan).
+ParatrooperRiverAssistLinear = 0
+
+; Linear formula only: how far the assist stretches before it is used up, as a
+; multiple of the crossing strength the paratroopers already cover.
+; 4.0 means one full paratrooper division (100 strength; at ratio 0.625 it
+; covers 160 crossing strength) keeps helping until the attackers reach
+; 5 x 160 = 800 strength, i.e. about eight full-strength divisions. Beyond
+; that the river penalty is back to normal.
+; Must be greater than 0; 0 or a negative value falls back to the curve formula.
+ParatrooperRiverAssistSpan = 4.0
+```
+
 `ratio` must be greater than zero. A value of `1.0` gives the plain linear
 `para_strength / crossing_strength` behaviour; a smaller value makes paratroopers more effective.
+`ParatrooperRiverAssistSpan` is only read in linear mode. Changing any of these keys requires a
+game restart, like every other `[Combat]` key.
 
 Because `db/mod_settings.ini` is folded into the multiplayer checksum by Patch 5, all players in a
 session must use the same values, as with every other key in that file.
@@ -268,15 +316,23 @@ or section-size changes**; it only appends new data/caves in the free tail.
 | `0x00DD9640` | 29 | | `"EnableParatrooperRiverAssist\0"` |
 | `0x00DD9660` | 33 | | `"ParatrooperRiverPenaltyReduction\0"` |
 | `0x00DD9688` | 30 | | `"ParatrooperRiverStrengthRatio\0"` |
+| `0x00DD96A8` | 4 | `0` | `g_P41_LinearFormula` (0 = curve, 1 = linear) |
+| `0x00DD96AC` | 4 | `4.0f` | `g_P41_AssistSpan` |
+| `0x00DD96B0` | 29 | | `"ParatrooperRiverAssistLinear\0"` |
+| `0x00DD96D0` | 27 | | `"ParatrooperRiverAssistSpan\0"` |
+
+The block is 256 bytes (`0x00DD9600..0x00DD96FF`); the new scalars and key strings occupy the
+padding that used to follow the three original strings, so the following `Cave_P41_Init` base at
+`0x00DD9700` is unchanged.
 
 The scratch globals are safe because the engine is single-threaded and `FUN_004C2B30` is not
 re-entered; they are written and consumed within one invocation of the cave. No game state is
 persisted.
 
-### 5.2 INI loader cave - `Cave_P41_Init` @ `0x00DD9700` (file offset `0x00494700`, 56 bytes)
+### 5.2 INI loader cave - `Cave_P41_Init` @ `0x00DD9700` (file offset `0x00494700`, 86 bytes)
 
 Hook the tail of `Cave_P40_Init`: at `0x00DD9175` the Patch 40 init cave currently ends with
-`JMP 0x00DCB0C0`. Replace those 5 bytes with `JMP 0x00DD9700`. The new cave reads the three keys
+`JMP 0x00DCB0C0`. Replace those 5 bytes with `JMP 0x00DD9700`. The new cave reads the five keys
 using the existing Patch 40 readers (section string is already `"Combat"`), restores the registers
 and jumps to `0x00DCB0C0`:
 
@@ -292,7 +348,13 @@ and jumps to `0x00DCB0C0`:
     call 0x00DD9200                 ; fn_P40_ReadFloatINI
     mov  eax, <"ParatrooperRiverStrengthRatio">
     mov  edx, 0x00DD9608
-    call 0x00DD9200
+    call 0x00DD9200                 ; fn_P40_ReadFloatINI
+    mov  eax, <"ParatrooperRiverAssistLinear">
+    mov  edx, 0x00DD96A8
+    call 0x00DD9240                 ; fn_P40_ReadIntINI
+    mov  eax, <"ParatrooperRiverAssistSpan">
+    mov  edx, 0x00DD96AC
+    call 0x00DD9200                 ; fn_P40_ReadFloatINI
     pop  edx
     pop  ecx
     pop  eax
@@ -307,7 +369,7 @@ The init chain then becomes:
 
 Any later patch that wants an INI key must hook `Cave_P41_Init`'s exit instead of `0x00DD9175`.
 
-### 5.3 River-assist cave - `Cave_P41_RiverAssist` @ `0x00DD9800` (file offset `0x00494800`, 1009 bytes)
+### 5.3 River-assist cave - `Cave_P41_RiverAssist` @ `0x00DD9800` (file offset `0x00494800`, 1271 bytes)
 
 At entry (after `PUSHAD` adds 32 bytes to `ESP`):
 
@@ -375,7 +437,18 @@ while node and guard > 0 and not bad(node, 12):
 
 if cross_sum == 0: goto apply
 
-coverage = min(1.0, para_sum / (cross_sum * ratio))
+if mode == 0:                                  ; curve
+    denom = cross_sum * ratio
+    if denom == 0: goto apply
+    coverage = min(1.0, para_sum / denom)
+else:                                          ; linear
+    if para_sum == 0 or ratio <= 0 or span <= 0:
+        coverage = min(1.0, para_sum / (cross_sum * ratio))   ; curve fallback
+    else:
+        covered  = para_sum / ratio
+        denom    = span * covered
+        coverage = clamp((covered + denom - cross_sum) / denom, 0, 1)
+
 reduction = coverage * max_reduction
 mod = mod * (1.0 - reduction)
 
@@ -387,10 +460,23 @@ fadd dword ptr [0x007E3374]        ; 1.0f
 jmp  0x004C2F90
 ```
 
+The arithmetic lives in two places. The original coverage computation starts at `0xDD9B88`; those
+seven bytes (`MOV EAX,[0xDD9610]` + `TEST EAX,EAX`) are replaced by `JMP 0x00DD9C00` plus two
+`NOP`s, and the replacement block at `0x00DD9C00` performs the `cross_sum == 0` check, dispatches
+on `[0x00DD96A8]`, then either runs the unchanged curve arithmetic, the linear arithmetic, or the
+curve fallback, and finally jumps back to the shared epilogue at `0xDD9BE1`. Splitting the block out
+means no existing byte in the cave moves, so every relative branch inside the cave stays valid.
+
 Assembly notes:
 
 * Use only `EAX/ECX/EDX/ESI/EDI/EBP` inside the `PUSHAD` frame; no register needs to be preserved
   individually.
+* The mode dispatch tests `[0x00DD96A8]` first, so a config of `0` (the default) runs exactly the
+  same arithmetic as the previous build.
+* The linear path clamps with `MINSS`/`MAXSS`; the zero for `MAXSS` comes from `XORPS XMM0,XMM0`
+  (no extra data constant is needed). `R <= 0` and `S <= 0` are detected by reading the float bits
+  as a signed integer (`TEST` + `JLE`), which falls back to the curve path instead of dividing by
+  zero.
 * Read loop state from the scratch globals, not from `ESP`-relative temporaries. This keeps the
   nested loops simple and avoids stack imbalance around the two calls.
 * The `IsAllied` call is `FUN_0044A690` (`ECX = attacker_country`, tag pushed; callee pops it).
@@ -491,10 +577,11 @@ Additional plumbing required in the script:
   home-territory keys.
 * Sync the game-root copy of `patch_darkest_hour.bat` (the two copies must remain byte-identical).
 
-The exact `Data` strings will be produced by assembling the caves with Keystone at their base
+The exact `Data` strings are produced by assembling the caves with Keystone at their base
 addresses and base64-encoding the resulting bytes, exactly as Patch 40 was built. The river-assist
-cave assembles to **456 bytes** (`0x00DD9800..0x00DD99C8`) with Keystone; the init cave is exactly
-56 bytes (`0x00DD9700..0x00DD9738`). The payloads above are the corresponding 5-byte hook jumps.
+cave is **1271 bytes** (`0x00DD9800..0x00DD9CF6`, including the formula block at `0x00DD9C00`); the
+init cave is 86 bytes (`0x00DD9700..0x00DD9755`); the data block is 256 bytes
+(`0x00DD9600..0x00DD96FF`). The payloads above are the corresponding 5-byte hook jumps.
 
 ## 8. Verification Plan
 
@@ -537,7 +624,12 @@ cave assembles to **456 bytes** (`0x00DD9800..0x00DD99C8`) with Keystone; the in
 7. **Non-river attack.** Confirm an attack into the same province from a non-river direction is
    unaffected, even with paratroopers present.
 8. **Strait.** Confirm a strait/shore attack is unaffected.
-9. **Save/reload.** Save during the battle setup, reload, repeat the attack, and confirm the same
+9. **Linear formula.** Set `ParatrooperRiverAssistLinear = 1` (keep `ParatrooperRiverAssistSpan
+   = 4.0`), restart, and repeat tests 3 and 4. With one full-strength paratrooper division the
+   penalty should now rise by a constant ~4.7 points per added full attacking division (about
+   `-1.88` at two divisions, `-11.25` at four, `-20.63` at six) and stop helping entirely at eight
+   divisions. Set the key back to `0` and confirm the curve values return.
+10. **Save/reload.** Save during the battle setup, reload, repeat the attack, and confirm the same
    result (the feature is stateless).
 
 ### 8.3 Regression checks
@@ -583,14 +675,14 @@ Rebuilt from `Darkest Hour_original.exe` (SHA256 `7A1AE8BB802377B6...`).
 
 | Item | Value |
 |---|---|
-| `Darkest Hour_modified.exe` SHA256 | `72F0028F9F43931C4039412C2940D97D5947230BD06C7A3AD845C134310819EE` |
+| `Darkest Hour_modified.exe` SHA256 | `9075979B34528D12191FCD142F151824AD32FDC4D030572FEBB40C7A9A10CDC2` |
 | File size | `0x004A4000` (128 KB `.mod` section retained) |
 | Hook `0x004C2F86` | `E9 75 68 91 00` -> `0x00DD9800` |
 | Hook `0x00DD9175` | `E9 86 05 00 00` -> `0x00DD9700` |
-| Data / INI strings | `0x00DD9600` (192 bytes: 1 / 1.0f / 0.625f plus the three key strings) |
-| `Cave_P41_Init` | `0x00DD9700..0x00DD9738` (56 bytes) |
-| `Cave_P41_RiverAssist` | `0x00DD9800..0x00DD9BF1` (1009 bytes) |
-| Patcher SHA256 | `3EC0B0460667BD9F51D7029A6A1575C30F78245C1D7907906FF6B7FC0F4910C5` |
+| Data / INI strings | `0x00DD9600` (256 bytes: enable / 1.0f / ratio / mode / 4.0f plus the five key strings) |
+| `Cave_P41_Init` | `0x00DD9700..0x00DD9755` (86 bytes) |
+| `Cave_P41_RiverAssist` | `0x00DD9800..0x00DD9CF6` (1271 bytes; formula block `0x00DD9C00..0x00DD9CF6`) |
+| Patcher SHA256 | `42CCDD535CB4E38A215EF1A9AB763ED444CAE2331D767EB46D893E96C0425928` |
 
 `-Verify` reports the modified build as `Patched (... + Home Territory Terrain Bonus + Paratrooper
 River Assist)` with the hash above, and both hook sites, the init cave and the river cave were
@@ -652,6 +744,28 @@ Verified context at the hook, which the cave relies on:
 | `[ESP+0xC4]` | attacking `CLandArmy*` (param_2), country at `+0x248` |
 | `ESI` at the hook | the division currently being resolved (`+0x1A4` = its river modifier) |
 | `side+0x54` | first attacking army node (`{army, prev, next}`) for this battle |
+
+### 11.3 Formula switch
+
+`ParatrooperRiverAssistLinear` (0 = curve, 1 = linear) and `ParatrooperRiverAssistSpan` (linear
+fade length, as a multiple of the covered strength) were added after in-game testing. The binary
+changes are:
+
+| Item | Change |
+|---|---|
+| Data block | 192 -> 256 bytes; new scalars at `0x00DD96A8` / `0x00DD96AC` and strings at `0x00DD96B0` / `0x00DD96D0`, all in previous padding |
+| `Cave_P41_Init` | 56 -> 86 bytes; reads the two new keys with the existing P40 readers |
+| `Cave_P41_RiverAssist` | 1009 -> 1271 bytes; `0xDD9B88` becomes `JMP 0x00DD9C00` + 2 `NOP`s, and the dispatcher/curve/linear code lives at `0x00DD9C00` |
+| `0x000C2F86` hook | unchanged (`E9 75 68 91 00`) |
+| `0x00DD9175` init hook | unchanged (`E9 86 05 00 00`) |
+
+Byte offsets used while verifying must use `file_offset = va - 0x945000` for the `.mod` section
+(`.mod` RVA `0x9C9000`, raw `0x484000`, image base `0x400000`), not the `0x943000` value quoted in
+earlier notes, which is off by `0x2000`.
+
+`-Verify` reports the rebuilt binary as `Patched (... + Paratrooper River Assist)` with
+`9075979B34528D12...`, and the rebuilt cave, data block and init cave were byte-compared against
+the assembled payloads.
 
 ### 11.1 Observed in-game values
 
