@@ -475,7 +475,7 @@ country =
    {  location = 2349
      name     = "Manchukuo Imperial Navy" 
      id       = {  type = 28500 id = 45  } 
-     base     = 1369 
+     base     = 2349 
      Division = 
      {  id    = {  type = 28500 id = 46  } 
        name  = "1. Destroyer" 

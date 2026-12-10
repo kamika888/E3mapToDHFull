@@ -177,7 +177,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 10  }
-         location = 1049
+         location = 1048
          name     = "Army of the Center" 
       #Ras  Mulugeta Yeggazu of Illubabor
          Division =
@@ -246,7 +246,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 20  }
-         location = 1049
+         location = 4674
          name     = "Army of the Right" # about 50,000 men
       #Ras Kassa Haile Darge (Qegnazmach = "General/Commander of the right")
          Division =
@@ -392,7 +392,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 41  }
-         location = 4678
+         location = 4677
          name     = "Danakil region" 
          Division =
          {  id       = {  type = 31000 id = 42  }

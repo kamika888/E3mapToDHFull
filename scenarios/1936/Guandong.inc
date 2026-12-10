@@ -338,7 +338,7 @@ country =
    {  location = 1313 # Guangzhou 
      name     = "4. Fleet" 
      id       = {  type = 22400 id = 45  } 
-     base     = 1369 
+     base     = 1313 
      Division = 
      {  id    = {  type = 22400 id = 46  } 
        name  = "Haizhou, Haihu" 
@@ -417,7 +417,7 @@ country =
    airunit = 
    {  location = 1313 # Guangzhou
      name     = "Guangdong Fighter Force" 
-     base     = 1369 # Guangzhou 
+     base     = 1313 # Guangzhou 
      id       = {  type = 22400 id = 56  } 
      Division = 
      {  id           = {  type = 22400 id = 57  } 
@@ -430,7 +430,7 @@ country =
 	airunit = 
    {  location = 1313 # Guangzhou
      name     = "Guangdong Bomber Force" 
-     base     = 1369 # Guangzhou 
+     base     = 1313 # Guangzhou 
      id       = {  type = 22400 id = 61  } 
 	  Division = 
      {  id           = {  type = 22400 id = 62  } 

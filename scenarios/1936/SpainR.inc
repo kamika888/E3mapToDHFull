@@ -387,7 +387,7 @@ inventions = { 3000027 }
     } 
    landunit = 
    {  id       = {  type = 27600 id = 30  } 
-     location = 2331 
+     location = 957 
      name     = "Circunscripción Occidental" 
      Division = 
      {  id       = {  type = 27600 id = 31  } 
