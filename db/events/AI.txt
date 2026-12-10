@@ -13642,14 +13642,15 @@ event = {
 	name = "AI_EVENT"
 	
 	action = {
-		command = { trigger = { ai = GER ai = ITA } type = non_aggression which = ENG where = ITA when = 1 } 
-		command = { trigger = { ai = GER ai = VIC } type = non_aggression which = ENG where = VIC when = 1 } 
+		command = { trigger = { ai = GER ai = ITA NOT = { flag = GAME_VERSION } } type = non_aggression which = ENG where = ITA when = 1 } 
+		command = { trigger = { ai = GER ai = VIC NOT = { flag = GAME_VERSION } } type = non_aggression which = ENG where = VIC when = 1 } 
+		command = { type = local_setflag which = strict_front_release }
 		#command = { type = ai which = "nations\ENG_U04.ai" }
 		#command = { type = event which = 2401738 where = ENG when = 30 }
 		
 		#alt, panic ratio and max_front_ratio change
 		command = { trigger = { ai = ENG } type = ai which = "nations\ENG_U04_alt.ai" }
-		command = { trigger = { ai = ENG } type = event which = 2401738 where = ENG when = 10 }
+		command = { trigger = { ai = ENG } type = event which = 2401738 where = ENG when = 12 }
 	}
 }
 
@@ -13662,6 +13663,7 @@ event = {
 	
 	action = {
 		command = { type = ai which = "nations\ENG_ITA.ai" }
+		command = { type = local_clrflag which = strict_front_release }
 	}
 }
 
@@ -13802,6 +13804,7 @@ event = {
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
+		NOT = { flag = GAME_VERSION }
 		OR = {
 			war = { country = JAP }
 			event = 560 #oil embargo
