@@ -71,6 +71,8 @@ This reference library is divided into specialized modular guides:
 * The "Proxy Trigger" pattern: using string-accepting native triggers (`flag`, `local_flag`) to evaluate custom conditions in modified binaries while remaining 100% error-free in retail.
 * Carrier Commands: why `which` is optional in `FUN_0070c2b0`, catalog of benign carrier commands (`protect`, `songs`), and runtime command shielding with `trigger = { year = 9999 }`.
 * Scenario & Savegame (`.eug`) parser (`FUN_00534a40`): the 17 allowed top-level tokens, native integer storage in `save_date = { }`, and string flag payloads in `globaldata = { flags = { } }`.
+* Unit block (`landunit = { }` / `division = { }`) persistence: the two-level parser split (`FUN_0053F730` silently skips unknown keys, `FUN_00552C70` aborts on them), why `aiowner = 1` kills a save, the unbounded array readers and their overflow targets, and close-of-block validation rules.
+* Complete field maps for the three persisted division arrays - `mod` (9 ints @ `+0x130`), `all` (17 floats @ `+0xEC`) and `land` (13 floats @ `+0x2CC`) - with the key id that writes each slot, plus the audit of which slots are actually free.
 
 ### 11. [Nuclear Strike AI Architecture & Targeting Engine](nuclear_ai.md)
 * AI nuclear strike target selection and 2-step rebase-then-strike pipeline (`sub_66D190`, `sub_66DA10`, `sub_673090`, `sub_4A52E0`, `sub_4EE170`).

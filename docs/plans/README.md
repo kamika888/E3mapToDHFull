@@ -35,6 +35,7 @@ This directory contains comprehensive architectural documentation, reverse engin
 | **Patch 32** | Province City Icons Without Capital Requirement | `0x004E4FE0`, `0x004E50C9`, `0x004E511E`, `0x004E51A7` | `0x00DD8A00-0x00DD8A8C`, `0x00DD8D30-0x00DD8D94` (.mod caves) | Automatic | [`plan_province_city_icons.md`](plan_province_city_icons.md) |
 | **Patch 33** | Front-Level `province_priorities` Ratio Scaling, Multi-Enemy `max_front_ratios` & Option C Cushion | `0x00696702`, `0x00696871`, `0x00696AB6`, `0x00DD6580`, `0x00DD87D7`, `0x00DD64B2`, `0x00DD254E`, `0x00DD8B87` | `0x00DD4B80-0x00DD4FF7`, `0x00DD8CB0-0x00DD8FDD` (.mod caves) | `[AI] ScaleFrontRatioByProvincePrio`, `FrontPrioScaleMin`, `FrontPrioScaleMax`, `EnableMultiEnemyFrontRatios` | [`plan_front_ratio_and_multi_enemy_weighting.md`](plan_front_ratio_and_multi_enemy_weighting.md) |
 | **Patch 34** | Airfield Icon Offset & City Icon Z-Order | `0x004E56AD`, `0x004E56B5`, `0x004E56C7` | `0x00DD8970-0x00DD89EA` (.mod cave) | Automatic | [`plan_airfield_icon_offset_zorder.md`](plan_airfield_icon_offset_zorder.md) |
+| **Patch 40** | Home Territory Terrain Combat Bonus & Combat-Tooltip Line | `0x00500832`, `0x00DD8ED2`, `0x005E6426` | `0x00DD9000-0x00DD9510` (.mod data/caves; `.mod` 64 KB -> 128 KB) | `[Combat] EnableHomeTerrainBonus`, `HomeBonus< Terrain >` | [`plan_home_territory_combat_bonus.md`](plan_home_territory_combat_bonus.md) |
 
 ---
 
@@ -129,6 +130,9 @@ Scales each `CFrontAI` front's effective `max_front_ratio` by the clamped averag
 
 ### 34. [Airfield Icon Offset & City Icon Z-Order](plan_airfield_icon_offset_zorder.md)
 Increases the `CProvince::Draw` airfield offset from `City XPos/YPos` in the city-icon case from `+16` (`0x10`) to `+20` (`0x14`) px (`0x004E56AD`, `0x004E56B5`) and hooks the airfield draw call (`0x004E56C7` -> `0x00DD8970`) to re-blit the city icon (`+0x432`) and, when active, the supply icon (`+0x45E`) on top of the airfield.
+
+### 40. [Home Territory Terrain Combat Bonus & Combat-Tooltip Line](plan_home_territory_combat_bonus.md)
+Hooks `CDivision::GetCombatValue` (`0x00500832` -> `0x00DD9180`) to multiply a division's combat value by `1 + HomeBonus[terrain]` when it fights inside a NATIONAL (core) province of its own country (`CCountry + 0xE8B2` membership, tested through the container vtable), resolving expeditionary forces to their ORIGIN country via `0x00522770`. `EnableHomeTerrainBonus = 1` additionally requires the country to still control the province (`CProvince + 0x3D8`), which limits the bonus to defenders; `= 2` skips that controller test so attacks into an occupied national province also benefit. The per-terrain values live in a new `[Combat]` section of `db\mod_settings.ini` (`EnableHomeTerrainBonus`, `HomeBonusPlains` ... `HomeBonusUrban`; disabled / all zero by default) and feed the same multiplier chain as the weather and terrain modifiers, so Front AI `en_str` also sees the bonus. The identical condition is appended to the combat tooltip (`0x005E6426` -> `0x00DD9400`) as a `Home Territory: +X.XX` line using `BM_HOME_TERRITORY`, so the bonus is visible in the UI. This patch also expands the `.mod` section from 64 KB to 128 KB (`0x00DD9000` tail).
 
 
 ---

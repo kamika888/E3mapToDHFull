@@ -202,6 +202,16 @@ Offset          Type                Description
 +0x157          uint8               m_bLocked (1 = locked in place / cannot move, 0 = unlocked)
 ```
 
+> [!NOTE]
+> **This layout does not match the savegame division record.** The `.eug` `division = { }` block is
+> parsed into the object built by `FUN_004FB840`, whose persisted arrays sit at `+0xEC` (`all`,
+> 17 floats), `+0x130` (`mod`, 9 ints) and `+0x2CC` (`land`, 13 floats). In that record `+0xEC` is
+> current strength and `+0xF0` is the strength ceiling, so a full-strength division reads the same
+> `100.0f` at both offsets - which is why the difference is easy to miss. The flag bytes also start
+> at `+0x154` there, so `+0x157` is flag bit 3 rather than a standalone lock byte. See the field
+> tables in [Scripting Parser & Backwards Compatibility](scripting_and_parser_compatibility.md#45-persisted-division-arrays---complete-field-map).
+> Use this section for runtime movement/combat inspection and the savegame map for persistence work.
+
 ---
 
 ### 3.6 `CCombat` & `CLandCombatSide` Structures

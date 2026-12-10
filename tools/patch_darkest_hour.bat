@@ -894,9 +894,50 @@ $PATCH39_CHUNKS = @(
     @{ Offset = 0x0014F96E; Data = '6R1tiACQkJA=' }
 )
 
+# Patch 40: Home Territory Terrain Combat Bonus & Combat-Tooltip Line (@ 0x00500832 / 0x00DD8ED2 / 0x005E6426 / 0x00DD9000 / 0x00DD90E8 / 0x00DD9180 / 0x00DD9200 / 0x00DD9240 / 0x00DD9400)
+# A division fighting inside a NATIONAL (core) province of its own country that the country still controls gains a
+# per-terrain combat-value multiplier, configured in db\mod_settings.ini under [Combat]. Expeditionary forces are
+# evaluated against their ORIGIN country. EnableHomeTerrainBonus = 1 requires the province to still be controlled by
+# that country (defensive use only); = 2 ignores the controller, so a division attacking into an occupied national
+# province of its own country also benefits. The same condition is appended to the combat tooltip as one extra
+# 'Home Territory: +X.XX' line. The .mod section is expanded from 64 KB to 128 KB (SetLength 0x004A4000) so the new
+# data, caves and scratch buffers have room.
+$SIG40_OFFSET  = 0x00100832
+$ORIG40_SIG    = [byte[]]@(0x8B, 0xCF, 0xE8, 0x27, 0xC7, 0xFE, 0xFF)
+$PATCH40_SIG   = [byte[]]@(0xE9, 0x49, 0x89, 0x8D, 0x00, 0x90, 0x90)
+
+$PATCH40_CHUNKS = @(
+    # Data_P40_ConfigAndStrings (VA 0x00DD9000 / fo 0x00494000, 232 bytes)
+    @{ Offset = 0x00494000; Data = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ29tYmF0AABFbmFibGVIb21lVGVycmFpbkJvbnVzAABIb21lQm9udXNQbGFpbnMASG9tZUJvbnVzRm9yZXN0AEhvbWVCb251c01vdW50YWluAEhvbWVCb251c0Rlc2VydABIb21lQm9udXNNYXJzaABIb21lQm9udXNIaWxscwBIb21lQm9udXNKdW5nbGUASG9tZUJvbnVzVXJiYW4AAEJNX0hPTUVfVEVSUklUT1JZAAAAAAAAAA==' },
+    # Cave_P40_Init (VA 0x00DD90E8 / fo 0x004940E8, 146 bytes)
+    @{ Offset = 0x004940E8; Data = 'UFFSuDiQ3QC6AJDdAOhGAQAAuFCQ3QC6BJDdAOj3AAAAuGCQ3QC6CJDdAOjoAAAAuHCQ3QC6DJDdAOjZAAAAuIKQ3QC6EJDdAOjKAAAAuJKQ3QC6FJDdAOi7AAAAuKGQ3QC6GJDdAOisAAAAuLCQ3QC6HJDdAOidAAAAuMCQ3QC6IJDdAOiOAAAAWllY6UYf//8=' },
+    # Cave_P40_HomeTerrainBonus (VA 0x00DD9180 / fo 0x00494180, 119 bytes)
+    @{ Offset = 0x00494180; Data = 'ifno2T1x/9kdJJDdAIM9AJDdAAB0VotGbIXAdE+JwejMlXT/hcB0RIM9AJDdAAF1CDmH2AMAAHUzi1cSUo2IsugAAIsB/1AkhMB0IIuHVAIAAIP4CHMV2QSFBJDdANgFdDN+ANhMJBTZXCQU2QUkkN0A6UJ2cv8=' },
+    # fn_P40_ReadFloatINI (VA 0x00DD9200 / fo 0x00494200, 59 bytes; Patch 24 reader with section 'Combat')
+    @{ Offset = 0x00494200; Data = 'UlZoMAiIAGoQaPCq3ABoYGPdAFBoMJDdAP8V7KrcAL7wqtwAigaEwHQOPC10CugWHf//XlrZGsNeWsM=' },
+    # fn_P40_ReadIntINI (VA 0x00DD9240 / fo 0x00494240, 77 bytes; Patch 24 reader with section 'Combat')
+    @{ Offset = 0x00494240; Data = 'UlZoMAiIAGoQaPCq3ABoYGPdAFBoMJDdAP8V7KrcAL7wqtwAigaEwHQgPC10HDHJD7YGRjwwcg08OXcJLDBryQoBwevrXlqJCsNeWsM=' },
+    # g_TooltipScratch (VA 0x00DD9300 / fo 0x00494300, 256 bytes)
+    @{ Offset = 0x00494300; Data = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Cave_P40_TooltipLine (VA 0x00DD9400 / fo 0x00494400, 272 bytes)
+    @{ Offset = 0x00494400; Data = 'YIM9AJDdAAAPhPUAAACLW2yF2w+E6gAAAInZ6FCTdP+FwA+E2wAAAInFg7soAQAAAHQXi5MgAQAAhdJ0DYsShdJ0B4t6eIX/dQ8Pt1MMUugc/3D/g8QEiceF/w+EogAAAIM9AJDdAAF1DDmv2AMAAA+FjQAAAItXElKNjbLoAACLAf9QJITAdHqLh1QCAACD+Ahzb9kEhQSQ3QDYHYAzfgDf4PbEQXVbi4dUAgAA2QSFBJDdANgNiEB+AIPsCN0cJGhg04MAaNCQ3QC5CDWJAOj0IWX/UGhswYUAaACT3QDoJc6c/4PEGL9Ys80AMcC5//////zyrk++AJPdAKyqhMB1+mGLRCQUi0gy6R3PgP8=' },
+    # Hook_P40_InitChain (@ 0x00DD8ED2 / fo 0x00493ED2, 5 bytes; replaces the Patch 33 chain tail)
+    @{ Offset = 0x00493ED2; Data = '6RECAAA=' },
+    # Hook_P40_HomeTerrainBonus (@ 0x00500832 / fo 0x00100832, 7 bytes)
+    @{ Offset = 0x00100832; Data = '6UmJjQCQkA==' },
+    # Hook_P40_TooltipLine (@ 0x005E6426 / fo 0x001E6426, 5 bytes)
+    @{ Offset = 0x001E6426; Data = '6dUvfwA=' },
+    # Expand SizeOfImage for 128 KB .mod section (0x009E9000 @ 0x00000150)
+    @{ Offset = 0x00000150; Data = 'AJCeAA==' },
+    # Expand .mod VirtualSize (0x10000 -> 0x20000 @ 0x000002A0)
+    @{ Offset = 0x000002A0; Data = 'AAACAA==' },
+    # Expand .mod SizeOfRawData (0x10000 -> 0x20000 @ 0x000002A8)
+    @{ Offset = 0x000002A8; Data = 'AAACAA==' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "64E5010575883FD03BAF9E2DD62F8CE12970D36AB3EFCAB540547296FF5CA47C"
+$PATCH_SHA256     = "B9BAD3508B4CBE802BED3D903451CD282099771BDA30FFB1374A8A8A2581BA72"
 $PREV_V111_SHA256 = "2EB4BB4198A2D8C64C8630E7F97CCD4BBA83D39FC1F047BF22CCB76DBCCCC086"
 $PREV_V110_SHA256 = "9FBB8849F78035923CC4CB80D234EE0EDF26019AB8CA2EF88C54E95DA2873429"
 $PREV_V109_SHA256 = "BE8AD1FB8B07A43E40971106CDE65D1016AA41C020F6FCE62F84CBD87620104D"
@@ -1136,6 +1177,14 @@ function Show-Header {
     Write-Host "      pointer with no NULL check, so a stale (already destructed) leader object still listed"
     Write-Host "      in an info panel faults at 0x0053EE3A (repne scasb, EDI=0). The guard substitutes a"
     Write-Host "      pointer to an empty string when the source pointer is NULL; valid pointers are unaffected."
+    Write-Host "   22. Home Territory Terrain Combat Bonus (db\mod_settings.ini [Combat]):"
+    Write-Host "      Divisions fighting in a national (core) province of their own country gain a per-terrain"
+    Write-Host "      combat-value multiplier (EnableHomeTerrainBonus=0/1/2, HomeBonus< Terrain >)."
+    Write-Host "      1 = only while still controlled by that country (defense); 2 = also while occupied (attack)."
+    Write-Host "      Expeditionary forces are judged by their origin country, not the recipient."
+    Write-Host "      The bonus is shown as an extra 'Home Territory: +X.XX' line in the combat tooltip."
+    Write-Host "      (CDivision::GetCombatValue @ 0x00500832 / Tooltip @ 0x005E6426 / .mod @ 0x00DD9000)"
+    Write-Host ""
     Write-Host "      (FUN_0053EE00 @ 0x0053EE2F / .mod Cave @ 0x00DD6100)"
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
@@ -1485,15 +1534,25 @@ function Check-FileState([string]$path) {
             $sig39Orig = ((Compare-Object $buf39 $ORIG39_SIG) -eq $null)
             $sig39Patch = ((Compare-Object $buf39 $PATCH39_SIG) -eq $null)
         }
+        $sig40Orig = $false; $sig40Patch = $false
+        if ($fs.Length -ge ($SIG40_OFFSET + 7)) {
+            $null = $fs.Seek($SIG40_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf40 = New-Object byte[] 7
+            $null = $fs.Read($buf40, 0, 7)
+            $sig40Orig = ((Compare-Object $buf40 $ORIG40_SIG) -eq $null)
+            $sig40Patch = ((Compare-Object $buf40 $PATCH40_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and -not $sig40Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and -not $sig39Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard)"
@@ -1657,6 +1716,8 @@ function Check-FileState([string]$path) {
         Sig38Patch  = $sig38Patch
         Sig39Orig   = $sig39Orig
         Sig39Patch  = $sig39Patch
+        Sig40Orig   = $sig40Orig
+        Sig40Patch  = $sig40Patch
     }
 }
 
@@ -1666,7 +1727,7 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
     }
 
     $srcState = Check-FileState $srcPath
-    $validSizes = @($EXPECTED_SIZE, 4739072, 4743168, 4751360, 4767744, 4800512)
+    $validSizes = @($EXPECTED_SIZE, 4739072, 4743168, 4751360, 4767744, 4800512, 4849664)
     if ($srcState.Size -notin $validSizes) {
         throw "Source file size ($($srcState.Size) bytes) does not match expected Darkest Hour v1.05.2 ($EXPECTED_SIZE bytes)."
     }
@@ -1939,9 +2000,16 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
-        # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x4000 = 0x00488000)
-        if ($fs.Length -lt 0x00494000) {
-            $fs.SetLength(0x00494000)
+        # Patch 40: Home Territory Terrain Combat Bonus & Combat-Tooltip Line (@ 0x00500832 / 0x00DD8ED2 / 0x005E6426 / 0x00DD9000)
+        foreach ($chunk in $PATCH40_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
+        # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
+        if ($fs.Length -lt 0x004A4000) {
+            $fs.SetLength(0x004A4000)
         }
 
         $fs.Flush()
@@ -2016,6 +2084,11 @@ GameVersion = 1
         if ($curIniText -notmatch "\[NuclearAI\]") {
             $nuclearAppend = "`r`n`r`n[NuclearAI]`r`n; Enable Enhanced Nuclear Strike Targeting System:`r`n; 0 = Vanilla retail behavior (hardcoded weights and random province skipping)`r`n; 1 = Enhanced targeting system (recommended)`r`nEnableEnhancedNuclearTargeting = 1`r`n`r`n; Multiplier applied to core province strategic value: (IC * 0.5 + VP) * THIS`r`n; Vanilla default = 10.0`r`nCoreValueMultiplier = 10.0`r`n`r`n; Weight awarded per enemy division stationed in target province: divisions * THIS`r`n; Vanilla default = 0.5`r`nDivisionWeight = 0.5`r`n`r`n; Multiplier applied to provincial Nuclear Reactor level (pProv + 490)`r`n; Vanilla default = 20.0`r`nNuclearReactorMultiplier = 20.0`r`n`r`n; Multiplier applied when province owner is not at war with attacker (e.g. occupied neutral)`r`n; Vanilla default = 0.5`r`nNonBelligerentOwnerMultiplier = 0.5`r`n`r`n; Multiplier applied when province owner is allied with attacker (e.g. allied soil occupied by enemy)`r`n; Vanilla default = 0.2`r`nAlliedOwnerMultiplier = 0.2`r`n`r`n; Modulo divisor for candidate province iteration stride: stride = (rand() % Max) + 1`r`n; Vanilla default = 10`r`n; Set to 0 or 1 for sequential exhaustive scanning`r`nCandidateRandomSkipMax = 10`r`n`r`n; Multiplier applied if province controller is a puppet of another nation:`r`n; Default = 0.1`r`nPuppetControllerMultiplier = 0.1`r`n`r`n; Controller Total IC Scaling Mode:`r`n; 0 = Vanilla sqrt(TotalIC), 1 = Linear IC scaling (TotalIC / 10.0), 2 = Super-linear scaling`r`n; Vanilla default = 0; Recommended = 1`r`nControllerICScalingMode = 1`r`n`r`n; Minor Power IC Threshold & Penalty Multiplier:`r`n; If province controller Total IC is below this threshold, score is multiplied by MinorPowerMultiplier.`r`nMinorPowerICThreshold = 40`r`nMinorPowerMultiplier = 0.2`r`n`r`n; Falloff / Minimum Target Score Gate ('Save Nukes for Later'):`r`n; If no candidate in range reaches this threshold, hold atomic weapons in reserve.`r`n; Vanilla default = 0.0; Recommended = 100.0`r`nMinTargetScoreThreshold = 100.0`r`n`r`n; Aggregate Military Installation Multiplier:`r`n; (navalBase + airBase + radar + rocketSite) * THIS`r`n; Vanilla default = 0.0; Recommended = 2.0`r`nProvinceInstallationMultiplier = 0.0`r`n`r`n; Aggregate Provincial Resource Production Multiplier:`r`n; (energy + metal + oil + rare_materials) * THIS`r`n; Vanilla default = 0.0; Recommended = 0.5`r`nResourceMultiplier = 0.0`r`n"
             [System.IO.File]::AppendAllText($dstIni, $nuclearAppend, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        }
+
+        if ($curIniText -notmatch "\[Combat\]") {
+            $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n"
+            [System.IO.File]::AppendAllText($dstIni, $combatAppend, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
     }
 
@@ -2094,6 +2167,7 @@ GameVersion = 1
     if (-not $dstState.Sig32Patch)  { $failedSigs += "Patch 32 (Province City Icons Without Capital Requirement)" }
     if (-not $dstState.Sig33Patch)  { $failedSigs += "Patch 33 (Front Ratio Priority Scaling & Multi-Enemy Weighting)" }
     if (-not $dstState.Sig34Patch)  { $failedSigs += "Patch 34 (Airfield Icon Offset & City Icon Z-Order)" }
+    if (-not $dstState.Sig40Patch)  { $failedSigs += "Patch 40 (Home Territory Terrain Combat Bonus)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

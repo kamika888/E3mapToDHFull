@@ -233,6 +233,200 @@ globaldata = {
 * Supports arbitrary string identifiers and integer values (0 to 32,767).
 * Automatically preserved and written out during game saves by `FUN_006b5280`.
 
+### 4.4 The `landunit = { }` / `division = { }` Unit Block
+
+Country blocks (`TAG = { ... }`, parsed by `FUN_004F14E0`) contain `landunit = { }` blocks. A
+`landunit` is the *army* wrapper; the unit's persisted statistics live in a single nested
+`division = { }` block:
+
+```text
+landunit = {
+    id = { type = 12700 id = 1 }
+    name = "Aldershot Command"
+    location = 4702
+    prevprov = 2812
+    home = 4702
+    mission = { type = anti_partisan_duty target = 4702 percentage = 1 ... }
+    morale = 0.0010
+    leader = { id = { type = 6 id = 10055 } name = "Cassels  R.A." ... }
+    division = {
+        id   = { type = 12700 id = 63 }
+        name = "British Army HQ"
+        flag = 34864
+        mod  = { 10 10 2 0 10 3 0 0 0 }
+        all  = { 100 100 40.8000 40 27.5300 18.5000 0 1.8000 0 6 3 2 0 -0.1000 -0.3000 0.6600 0.4500 }
+        land = { 20 35 100 3 1 0 15 0 0 0 0 0 0 }
+    }
+}
+```
+
+| Stage | Function | Notes |
+|---|---|---|
+| Army wrapper | `FUN_0053F730` | Handles `id`, `name`, `location`, `prevprov`, `home`, `mission`, `morale`, `leader`, and the `division` child. |
+| Division record | `FUN_00552C70` (thunk `0x00552C60`, slot `[1]` of the sub-vtable at `0x007E848C`) | Handles `id`, `name`, `flag`, `mod`, `all`, `land`, the five `brig` slots and the miscellaneous scalar keys. |
+| Division object | constructed by `FUN_004FB840` | vtable `+0x00` = `0x007E84A8`, `+0x08` = `0x007E8494`, `+0x12` = `0x007E848C`, `+0x16` = `0x007E6EDC`, `+0x3A` = `0x007E84E4`. The object extends at least to `+0x2FF`. |
+| Writer | `FUN_0054F830` | Same object seen from its `+0x12` sub-vtable, which is why its `all` loop reads `base + 0xDA` (i.e. `+0xEC - 0x12`). |
+
+> [!WARNING]
+> These offsets are relative to the **division record** base. They must not be mapped onto the
+> `CLandArmy` layout documented in `data_structures.md` (vtable `0x007E85C0`), which has unrelated
+> fields at the same numeric offsets (for example `CLandArmy + 0x11C` is a combat-list vtable,
+> while `CDivision-like + 0x11C` is the 13th `all` float). Two different objects, two different
+> maps.
+
+#### Error handling is asymmetrical - this is the single most important rule here
+
+| Level | Unknown keyword | Result |
+|---|---|---|
+| `landunit = { }` (outer) | `FUN_0053F730` `switch` `default` | **Silent**. Token is discarded, no log line, no counter increment. |
+| `division = { }` (inner) | `switchD_00552e0f_caseD_33` -> `FUN_005349b0(s_Unknown_00852ac8)` | **Fatal**. Logs `ERROR : (Unknown ) '<token>' Line = N file = <path>` and increments `DAT_00dc4b60`, which trips the critical-error popup at `0x00794285`. |
+
+Verified failure text (retail, hand-edited save):
+
+```text
+ERROR : (Unknown ) 'aiowner = 1' Line = 199858 file = Mods\E3mapToDHFull\scenarios\save games\AutoSave_Argentina_1939_January_1.eug
+```
+
+So a new key can be smuggled into a save at `landunit` level but **never** inside `division`,
+because retail will reject the whole file.
+
+#### Array readers are unbounded
+
+`all`, `mod` and `land` are read by generic token loops that consume values until the closing
+`}` and perform **no element count and no bounds check**:
+
+| Key | Token ID | Reader | Destination | Element type |
+|---|---|---|---|---|
+| `all` | `0x243` | `FUN_00535790` | `param_1 + 0x3B` (`+0xEC`) | float |
+| `mod` | `0x256` | `FUN_005357F0` | `param_1 + 0x4C` (`+0x130`) | int |
+| `land` | `0x145` | `FUN_00535790` | `param_1 + 0xB3` (`+0x2CC`) | float |
+
+The practical consequence: an over-long array does not error, it **overflows into whatever field
+follows**. `all` is 17 floats ending at `+0x12C`, so an 18th value lands on `+0x130`, which is
+`mod[0]` (the unit type). `mod` is 9 ints ending at `+0x150`, so a 10th value lands on `+0x154`,
+which is `flag` bit 0. Loading order in the file decides who wins.
+
+#### Close-of-block validation in `FUN_00552C70`
+
+When the closing `}` of a `division` block arrives, the parser validates and raises errors:
+
+| Condition | Message |
+|---|---|
+| `mod[0] == 0x8C` but `location != 0` | `ERROR : Invalid or missing unit type for ...` |
+| `mod[0] > DAT_0087769C` | `ERROR : Invalid unit type for ...` |
+| `mod[1] > 0x1E` | `ERROR : Invalid unit sub type for ...` |
+| brigade type `>= DAT_008776B0` or `0` | `ERROR : Failed to add ... brigades` (`DAT_008776B0` is the brigade-type count) |
+| Upgrade target model `>= 0` but target type is non-land | `ERROR : Invalid upgrade path for ...` |
+| Repeated section inside the block | `ERROR : Duplicated section ...` |
+| `id = { }` collides with an existing unit | `ERROR : Land Division ID conflict ...` |
+
+---
+
+### 4.5 Persisted Division Arrays - Complete Field Map
+
+All offsets are relative to the division-record base (`param_1`, i.e. the object built by
+`FUN_004FB840`). Every entry below was read from the parser's own `param_1[...]` stores, and
+cross-checked against `db/units/divisions/*.txt` values inside real saves.
+
+#### `mod` - 9 ints at `+0x130`
+
+| # | Offset | Written by token | Meaning |
+|---|---|---|---|
+| 0 | `+0x130` | `0x141` (unit type) | Unit type id; `0x8C` (`140`) = none. A value `> DAT_0087769C` is an error. |
+| 1 | `+0x134` | *(derived)* | Sub-type id, from `DAT_00DBD1A2[type]`; `0x8C` = none; `> 0x1E` is an error. |
+| 2 | `+0x138` | `0x341` (`model`) | Model index inside the type's model list. |
+| 3 | `+0x13C` | *(computed)* | Number of accepted brigades (the five `brig` slots). |
+| 4 | `+0x140` | *(model record `+0xB4`)* | Upgrade-to unit type; `0x8C` = none. |
+| 5 | `+0x144` | *(model record `+0xB8`)* | Upgrade-to model index; `-1` = none. Always paired with slot 4. |
+| 6 | `+0x148` | `0xF4` (`location`) | Province id used for the "missing unit type" check. |
+| 7 | `+0x14C` | `0x363` (`redep_target`) | Redeployment destination province id. |
+| 8 | `+0x150` | `0x3F3` | Reinforcement state. `0` in 853,816 of 853,816 arrays in this repo's saves. |
+
+#### `all` - 17 floats at `+0xEC`
+
+| # | Offset | Written by token | Meaning | Ctor default |
+|---|---|---|---|---|
+| 0 | `+0xEC` | `0xBC` (`strength`) | Current strength, clamped to slot 1. | `100.0` |
+| 1 | `+0xF0` | `0xBD` (`max_strength`) | Strength ceiling. | `100.0` |
+| 2 | `+0xF4` | `0xBE` (`organisation`) | Current organisation. | `0` |
+| 3 | `+0xF8` | `0xD1` | Organisation ceiling. Usually equals the model's `defaultorganisation`, but tech/policy modifiers can raise it (an HQ model defined as `10` persisted as `40`). | `30.0` |
+| 4 | `+0xFC` | `0x1DD` (`morale`) | Morale. | `30.0` |
+| 5 | `+0x100` | `0x87` (`experience`) | Experience; clamped at `>= 0`. | `0` |
+| 6 | `+0x104` | `0x29C` | Division upgrade progress. | `0` |
+| 7 | `+0x108` | `0xC6` | `supplyconsumption`. | `0` |
+| 8 | `+0x10C` | `0xC7` | `fuelconsumption`. | `0` |
+| 9 | `+0x110` | `0xC1` (`maxspeed`) | Movement speed. | `0` |
+| 10 | `+0x114` | `0xCC` (`airdefence`) | Air defence. | `0` |
+| 11 | `+0x118` | `0xD0` (`airattack`) | Air attack. | `0` |
+| 12 | `+0x11C` | **no token exists** | **Never written by any key and never non-zero in 853,817 saved arrays.** | `0` |
+| 13 | `+0x120` | *(model apply)* | Out-of-supply combat penalty pair, `-0.1` typical. | `0` |
+| 14 | `+0x124` | *(model apply)* | Out-of-fuel combat penalty pair, `-0.3` typical. | `0` |
+| 15 | `+0x128` | *(model record `+0x38`)* | `upgrade_cost_factor`. | `1.0` |
+| 16 | `+0x12C` | *(model record `+0x34`)* | `upgrade_time_factor`. | `1.0` |
+
+Slots 13 and 14 arrive through the model-apply path, not through keys; their values match the
+`no_supplies_combat_mod` / `no_fuel_combat_mod` model fields, but which is which has not been
+proven.
+
+#### `land` - 13 floats at `+0x2CC`
+
+| # | Offset | Written by token | Meaning |
+|---|---|---|---|
+| 0 | `+0x2CC` | `0xC9` | `defensiveness` |
+| 1 | `+0x2D0` | `0x200` | `toughness` (a late-added key, hence the jump to id 512) |
+| 2 | `+0x2D4` | `0xCA` | `softness` |
+| 3 | `+0x2D8` | `0xCB` | `suppression` |
+| 4 | `+0x2DC` | `0xCD` | `softattack` |
+| 5 | `+0x2E0` | `0xCE` | `hardattack` |
+| 6 | `+0x2E4` | `0xCF` | `transportweight` |
+| 7 | `+0x2E8` | `0xC2` | Speed cap, one of art/eng/at/aa |
+| 8 | `+0x2EC` | `0xC3` | Speed cap, one of art/eng/at/aa |
+| 9 | `+0x2F0` | `0xC5` | Speed cap, one of art/eng/at/aa |
+| 10 | `+0x2F4` | `0xC4` | Speed cap, one of art/eng/at/aa |
+| 11 | `+0x2F8` | **no token exists** | Unidentified. Written by gameplay (non-zero in about 21% of saved divisions), so it is **live**. |
+| 12 | `+0x2FC` | *(computed)* | `1.0` when a brigade of type `3` is present, else `0`. |
+
+Slots 7-10 are all `0` in every one of the 658,724 saved `land` arrays, so their individual
+art/eng/at/aa assignment cannot be distinguished from data - only their positions are known.
+
+#### Values that look constant but are not free
+
+| Slot | Constant in saves? | Why it cannot be reused |
+|---|---|---|
+| `mod[8]` `+0x150` | yes, `0` in 853,816 / 853,816 | It is live reinforcement state and the writer re-emits it when non-zero. |
+| `land[7..10]` `+0x2E8..0x2F4` | yes, `0` in 658,724 / 658,724 | They feed the speed formula; a non-zero cap clamps movement speed. |
+| `land[12]` `+0x2FC` | no, `0`/`1` | Combat-relevant "has artillery" marker. |
+| `land[11]` `+0x2F8` | no | Carries real state, writer unknown. |
+| `all[12]` `+0x11C` | yes, `0` in 853,817 / 853,817 | No key writes it and no save contains anything else. **The only apparent spare slot** - but absence of a parser key is not proof that no gameplay code reads it. |
+
+---
+
+### 4.6 Forward-Compatibility Rules For The Unit Block
+
+1. **Never add a keyword inside `division = { }`.** It is a parse error in retail. If a payload
+   must ride in the block, it has to occupy an existing numeric slot (see below), not a new key.
+2. **Carriers, in order of preference:**
+   * A **spare numeric array slot** (`all[12]`, `+0x11C`) - the writer already dumps all 17 floats
+     verbatim and the loader reads 17 back into the same offsets, so a value there round-trips
+     through both binaries with zero engine changes.
+   * An **extra array element** appended to `all` - only survivable if the write order places `all`
+     *before* `mod` (today's retail writer emits `flag, mod, all, land`, so an 18th `all` value is
+     applied after the unit type has been read and therefore clobbers `mod[0]`). Requires a writer
+     reordering in any custom binary plus a bounded reader, and retail re-saves will drop the
+     value.
+   * The `landunit`-level namespace (silent) for genuinely optional hints that may be discarded.
+3. **Never append to `mod`.** The 10th int lands on `+0x154`, the first byte of the 16-byte `flag`
+   bitfield (`flag` is decoded as 16 individual bytes at `+0x154..+0x163`), so the value would be
+   silently reinterpreted as flag bits rather than stored.
+4. **Never append to `land` either.** It reaches `+0x2FC` (the artillery marker) with 13 elements
+   and the object's tail is denser there; there is no verified landing pad after `land[12]`.
+5. **Keep the file emission order `flag, mod, all, land`** unless you are deliberately exploiting
+   the overflow documented above. Anything that changes inter-array ordering changes what an
+   overflowing array clobbers.
+6. **Saves are not checksummed.** The `header` block carries only
+   `which = "Darkest Hour v 1.05.2 (TPEO)"` (a version string), so mixed binary/release save
+   round-trips are possible - but only if the file remains parseable by retail.
+
 ---
 
 ## 5. Implementation Cheat Sheet
