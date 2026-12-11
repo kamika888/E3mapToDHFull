@@ -230,7 +230,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 1921 # Changsha
+   {  location = 1259 # Hengyang
      name     = "4. Route Army" 
      id       = {  type = 22002 id = 41  } 
      Division = 
@@ -275,7 +275,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 1921 # Changsha
+   {  location = 1260 # Changde
      name     = "Hunan Provincial Security Group" 
      id       = {  type = 22002 id = 48  } 
      Division = 

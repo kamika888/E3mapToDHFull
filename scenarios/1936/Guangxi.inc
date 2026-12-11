@@ -260,7 +260,7 @@ blueprints = {
    # Guangxi 1936
    # http://forum.paradoxplaza.com/forum/showthread.php?687389-OOB-and-information-of-China-for-moders&s=314a65228a52202163eda8b7e564664a&p=15495339&viewfull=1#post15495339
    landunit = 
-   {  location = 559 # Guiling
+   {  location = 1319 # Nanning
      name     = "7. Corps" 
      # leader =  
      id       = {  type = 22400 id = 1  } 
@@ -290,7 +290,7 @@ blueprints = {
       }
     }
 	landunit = 
-   {  location = 559 # Guiling
+   {  location = 1258 # Liuzhou
      name     = "8. Corps" 
      # leader =  
      id       = {  type = 22400 id = 5  } 
@@ -320,7 +320,7 @@ blueprints = {
       }
     }
 	landunit = 
-   {  location = 559 # Guiling
+   {  location = 1311 # Wuzhou
      name     = "15. Corps" 
      # leader =  
      id       = {  type = 22400 id = 9  } 

@@ -205,7 +205,7 @@ country =
 	#####################
 	# http://forum.paradoxplaza.com/forum/showthread.php?687389-OOB-and-information-of-China-for-moders&p=15499404&viewfull=1#post15499404
 	landunit = 
-   {  location = 5575 # Xian
+   {  location = 2505 # Ankang
      name     = "7. Corps" 
      id       = {  type = 22003 id = 30  } 
 	 Division = 

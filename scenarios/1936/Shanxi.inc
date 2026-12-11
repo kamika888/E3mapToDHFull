@@ -286,7 +286,7 @@ blueprints = {
       } 
     }
    landunit = 
-   {  location = 1225 # Taiyuan
+   {  location = 1209 # Datong
      name     = "34. Corps" 
      # leader =  
      id       = {  type = 22300 id = 7  } 
@@ -320,7 +320,7 @@ blueprints = {
       }
     }
 	   landunit = 
-   {  location = 1225 # Taiyuan
+   {  location = 1226 # Linfen
      name     = "35. Corps" 
      id       = {  type = 22300 id = 10  } 
       Division = 
@@ -333,7 +333,7 @@ blueprints = {
       } 
     }
 		landunit = 
-   {  location = 1225 # Taiyuan
+   {  location = 2517 # Changzhi
      name     = "Shanxi Independent Divisions" 
      # leader =  
      id       = {  type = 22300 id = 13  } 

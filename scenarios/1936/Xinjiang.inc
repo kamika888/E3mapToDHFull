@@ -272,7 +272,7 @@ blueprints = {
     }
    landunit = 
    {  
-     location = 1433 #Ghulja
+     location = 3745 # Ghulja
      name     = "Yili Garrison Command" 
      id       = {  type = 25600 id = 24  } 
      Division = 
@@ -298,7 +298,7 @@ blueprints = {
     }
 	landunit = 
    {  
-     location = 1433 #Karamay
+     location = 5498 # Qitai
      name     = "Qitai City Defense Command" 
      id       = {  type = 25600 id = 28 } 
      Division = 
@@ -311,7 +311,7 @@ blueprints = {
     }
 	landunit = 
    {
-     location = 1433 #Qumul
+     location = 1435 # Hami
      name     = "Hami Garrison Command" 
      id       = {  type = 25600 id = 30 } 
      Division = 
@@ -345,7 +345,7 @@ blueprints = {
     }
     landunit = 
    { 
-	  location = 1433 #Kashgar
+	  location = 1431 # Kashgar
      name     = "Kashengeer Garrison Command" 
      id       = {  type = 25600 id = 34 } 
      Division = 

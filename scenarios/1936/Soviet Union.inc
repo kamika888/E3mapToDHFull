@@ -2313,8 +2313,8 @@ airunit = {
 airunit = { 
 	id = { type = 10848 id = 7031 } 
 	name = "93 TBABR BVO" 
-	location = 289 # Torzhok 
-	base = 289 # Torzhok	
+	location = 174 # Kalinin 
+	base = 174 # Kalinin	
 	division = { 
 	id = { type = 10848 id = 7032 } 
 		name = "93.TBABR" 

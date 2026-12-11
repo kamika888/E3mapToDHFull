@@ -297,7 +297,7 @@ inventions = { 3000027 }
 	# Guizhou Task Force #
 	######################
 	landunit = 
-   {  location = 1364 # Guiyang
+   {  location = 1275 # Pingliang
      name     = "25. Corps" 
      id       = {  type = 22002 id = 55  } 
      Division = 
@@ -484,7 +484,7 @@ inventions = { 3000027 }
       }
     }
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1276 # Lanzhou
      name     = "New 6. Corps" 
      id       = {  type = 22002 id = 111  } 
 	  Division = 
@@ -536,7 +536,7 @@ inventions = { 3000027 }
       }
     }
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1232 # Wuhan
      name     = "18. Corps" 
      id       = {  type = 22002 id = 119  } 
 	  Division = 
@@ -561,7 +561,7 @@ inventions = { 3000027 }
       }
     }
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1220 # Xuzhou
      name     = "5. Corps" 
      id       = {  type = 22002 id = 123  } 
 	  Division = 
@@ -606,7 +606,7 @@ inventions = { 3000027 }
 	# 1st/2. Corps: See CGX
 	# 5/74 Corps: See 5 Main Forces Above
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1252 # Jiujiang
      name     = "2. Corps"  # Different than the one in CGX. Includes 9. Division from CGX po. 1937.
      id       = {  type = 22002 id = 127  } 
      Division = 
@@ -634,7 +634,7 @@ inventions = { 3000027 }
 
 	#Other Main Forces
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1398 # Jining
      name     = "13. Corps" #Includes 3. Division from CGX po. 1937
      id       = {  type = 22002 id = 130  } 
      Division = 
@@ -662,7 +662,7 @@ inventions = { 3000027 }
 
     }
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5491 # Tomurlik
      name     = "26. Corps" #Includes 44. Division from CGX po. 1937
      id       = {  type = 22002 id = 133  } 
      Division = 
@@ -690,7 +690,7 @@ inventions = { 3000027 }
 
 	#Misc Other Corps/Outdated Corps (Upgraded wi. USA Arms po. 1941)
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1211 # Shimen
      name     = "8. Corps" #Different from the CGX 8th, includes 103. Division from Guizhou po. 1937
      id       = {  type = 22002 id = 136  } 
      Division = 
@@ -713,7 +713,7 @@ inventions = { 3000027 }
     }
 	
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1266 # Xiangyang
      name     = "53. Corps"
      id       = {  type = 22002 id = 139  } 
      Division = 
@@ -727,7 +727,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1269 # Xianyang
      name     = "54. Corps" # Includes 8. Division from CGX po. 1937
      id       = {  type = 22002 id = 143  }
 	 # Division = 
@@ -768,7 +768,7 @@ inventions = { 3000027 }
     }
 	
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5580 # Nyag Rong
      name     = "73. Corps" # Contains 15. Division from Hunan po. 1937
      id       = {  type = 22002 id = 150  }
 	  Division = 
@@ -790,7 +790,7 @@ inventions = { 3000027 }
     }
 	
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 2569 # Nanchang
      name     = "20. Corps" # Contains 15. Division from Hunan po. 1937
      id       = {  type = 22002 id = 153  }
 	  Division = 
@@ -811,7 +811,7 @@ inventions = { 3000027 }
       }
     }
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1244 # Fuzhou
      name     = "28. Corps" # Different from the Hunan task force.
      id       = {  type = 22002 id = 156  }
 	  Division = 
@@ -845,7 +845,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5558 # Guyuan
      name     = "46. Corps"
      id       = {  type = 22002 id = 160  }
 	  Division = 
@@ -867,7 +867,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1207 # Guisui
      name     = "52. Corps" # Contains 2. a. 25. Division from CGX po. 1937
      id       = {  type = 22002 id = 164  }
 	  Division = 
@@ -881,7 +881,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5572 # Dali
      name     = "62. Corps"
      id       = {  type = 22002 id = 166  }
 	  Division = 
@@ -911,7 +911,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5582 # Dege
      name     = "64. Corps" # Contains 131. Division from Sichuan Task Force po. 1937
      id       = {  type = 22002 id = 170  }
 	 Division = 
@@ -933,7 +933,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 2507 # Baoji
      name     = "92. Corps" # Contains 21. Division from CGX po. 1937
      id       = {  type = 22002 id = 173  }
 	 Division = 
@@ -991,7 +991,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 1238 # Hangzhou
      name     = "10. Corps" #Contains 3. Division from CGX after 1937
      id       = {  type = 22002 id = 184  }
 	 Division = 
@@ -1005,7 +1005,7 @@ inventions = { 3000027 }
     }
 
 	landunit = 
-   {  location = 1235 # Nanjing
+   {  location = 5589 # Maisang
      name     = "35. Corps"
      id       = {  type = 22002 id = 187  }
 	 Division = 

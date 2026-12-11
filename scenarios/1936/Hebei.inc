@@ -283,7 +283,7 @@ country =
       }
     }
    landunit = 
-   {  location = 1205 # Taiyuan
+   {  location = 1204 # Tianjin
      name     = "13. Corps" 
      id       = {  type = 22007 id = 35  } 
      Division = 
@@ -302,7 +302,7 @@ country =
       } 
     } 
 	landunit = 
-   {  location = 1205 # Beijing
+   {  location = 1212 # Handan
      name     = "Hebei Provincial Militias" 
      id       = {  type = 22007 id = 27  } 
      Division = 

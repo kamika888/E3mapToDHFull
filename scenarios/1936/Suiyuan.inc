@@ -212,7 +212,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 1207 # Hohhot 
+   {  location = 1208 # Baotou
      name     = "35. Corps" 
      id       = {  type = 22301 id = 16  } 
      Division = 
@@ -233,7 +233,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 1207 # Suiyuan
+   {  location = 1273 # Linhe
      name     = "19. Corps" 
      id       = {  type = 22301 id = 38  } 
      Division = 
@@ -247,7 +247,7 @@ country =
       } 
     } 
    landunit = 
-   {  location = 1207 # Hohhot 
+   {  location = 3752 # Bailingmiao
      name     = "Cavalry Army" 
      id       = {  type = 22000 id = 27  } 
      Division = 

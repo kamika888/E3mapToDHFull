@@ -232,7 +232,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 1360 # Chengdu
+   {  location = 2559 # Leshan
      name     = "23. Corps" 
      id       = {  type = 22008 id = 70  } 
      Division = 
@@ -253,7 +253,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 1360 # Chengdu
+   {  location = 5590 # Yibin
      name     = "44. Corps" 
      id       = {  type = 22008 id = 74  } 
      Division = 
@@ -354,7 +354,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 2551 # Chongqing
+   {  location = 5591 # Nanchong
      name     = "45. Corps" 
      id       = {  type = 22008 id = 90  } 
      Division = 
@@ -391,7 +391,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 2551 # Chongqing
+   {  location = 1265 # Wanxian
      name     = "47. Corps" 
      id       = {  type = 22008 id = 96  } 
      Division = 
@@ -404,7 +404,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 2551 # Chongqing
+   {  location = 1280 # Mianyang
      name     = "14. Route Army" 
      id       = {  type = 22008 id = 99  } 
      Division = 

@@ -272,7 +272,7 @@ blueprints = {
 
    # Qinghai
    landunit = 
-   {  location = 1442 # Germu
+   {  location = 1447 # Xoten
      name     = "New 2nd Corps" 
      id       = {  type = 22200 id = 1 } 
      Division = 
@@ -299,7 +299,7 @@ blueprints = {
       }
     }
 	landunit = 
-   {  location = 1442 # Germu
+   {  location = 5544 # Anxi
      name     = "Qinghai Provincial Security Group" 
      id       = {  type = 22200 id = 3 } 
      Division = 
@@ -353,7 +353,7 @@ blueprints = {
 	}
 
 	landunit = 
-   {  location = 1442 # Germu
+   {  location = 1443 # Xining
      name     = "5. Cavalry Corps" 
      id       = {  type = 22200 id = 8 } 
      Division = 
@@ -380,7 +380,7 @@ blueprints = {
 
 	#Ningxia
 	landunit = 
-   {  location = 2504 # Yinchuan
+   {  location = 1274 # Zhongning
      name     = "11th Corps" 
      id       = {  type = 22200 id = 11 } 
 	  Division = 
@@ -396,7 +396,7 @@ blueprints = {
     }
 
 	landunit = 
-   {  location = 2504 # Yinchuan
+   {  location = 1274 # Zhongning
      name     = "Ningxia Provincial Security Group" 
      id       = {  type = 22200 id = 16 } 
      Division = 

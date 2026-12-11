@@ -237,7 +237,7 @@ country =
       }
     }
 	landunit = 
-   {  location = 2533 # Jinan 
+   {  location = 2529 # Qingdao
      name     = "12. Corps" 
      id       = {  type = 22002 id = 5  } 
      Division = 
@@ -260,7 +260,7 @@ country =
       }
     }
     landunit = 
-   {  location = 2533 # Jinan 
+   {  location = 1214 # Yantai
      name     = "3. Route Army" 
      id       = {  type = 22002 id = 8  } 
      Division = 
@@ -283,7 +283,7 @@ country =
       }
     }
     landunit = 
-   {  location = 2533 # Jinan 
+   {  location = 1216 # Tai'an
      name     = "Shandong Provincial Security Group" 
      id       = {  type = 22002 id = 11  } 
      Division = 

@@ -229,7 +229,7 @@ country =
       } 
    }
    landunit = 
-   {  location = 1228 # Luoyang 
+   {  location = 2515 # Kaifeng
      name     = "32. Army" 
      id       = {  type = 22006 id = 5  } 
 	 Division = 
@@ -266,7 +266,7 @@ country =
       }
     } 
    landunit = 
-   {  location = 1228 # Kaifeng 
+   {  location = 1227 # Luoyang
      name     = "Henan Security" 
      # ## leader = # 
      id       = {  type = 22006 id = 10  } 

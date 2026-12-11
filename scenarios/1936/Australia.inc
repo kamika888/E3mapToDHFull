@@ -399,8 +399,8 @@ claimedprovinces 	= { 5863 1667 5857 5864 1666 5862 1677 5853 5859 5860 3114 585
    # ################## Australian Air Force ####################### 
    # ## An approximation of the 13 squadron airforce in 1936.### 
    airunit = 
-   {  location = 1723 
-     base     = 1723 
+   {  location = 1727 
+     base     = 1727 
      id       = {  type = 10500 id = 15  } 
      name     = "No.1 RAAF Tactical Bomber Group" 
      Division = 
