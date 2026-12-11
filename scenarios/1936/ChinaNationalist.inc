@@ -5,7 +5,7 @@
 country =
 { tag                    = CHI
   capital                = 1235 # Nanjing
-  ai_settings			 = { flags = { RESInit = 1 do_not_demob = 1 ideology = 3 } }
+  ai_settings			 = { flags = { RESInit = 1 do_not_demob = 1 ideology = 3 TerritorialDefense = 1 } }
 	# Resource Reserves 
 	energy                 = 30100
 	metal                  = 12050

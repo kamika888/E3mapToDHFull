@@ -5,7 +5,7 @@
 
 country =
 { tag                    = ETH
-    ai_settings			   = { flags = { RESInit = 1 war_preparedness = 6 ideology = 4 } }
+    ai_settings			   = { flags = { RESInit = 1 war_preparedness = 6 ideology = 4 TerritorialDefense = 1 } }
 	# Resource Reserves 
 	energy                 = 1060
 	metal                  = 1180
@@ -52,10 +52,10 @@ country =
 4658 4659 4660 4661 4662 4663 4664 4665 4666 4667 4668 4669 4670 4671 4672 4673 4674 4675 4676 4677 4679 4680
 6539 6540 6541 6542 7445 7448 7449
   }
-  controlledprovinces    = {1044 1048 1042 1043 1045 1046 1047 1053 1052 1051 1054 2342
-4659 4660 4661 4662 4663 4664 4665 4666 4667 4668 4669 4670 4671 4672 4673 4674 4675 4676 4677 4680
-6539 6540 6541 7445 7448 7449
-#4679 6542 4658
+  controlledprovinces    = {1044 1048 1042 1043 1045 1046 1047 1053 1052 1051 2342
+4659 4660 4661 4663 4664 4665 4666 4667 4668 4669 4670 4671 4672 4673 4674 4675 4676 4677 4680
+6539 6540 6541 7445 7448
+#4679 6542 4658 4662 1054 7449
   }
   # ROTW Minor Tech '36
   # Group E 1936 techs
@@ -129,7 +129,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 3  }
-         location = 1043
+         location = 4680
          name     = "Army of the Left"
       # Ras Imru Haile Selassie
          Division =
@@ -177,7 +177,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 10  }
-         location = 1048
+         location = 1043
          name     = "Army of the Center" 
       #Ras  Mulugeta Yeggazu of Illubabor
          Division =
@@ -246,7 +246,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 20  }
-         location = 4674
+         location = 1048
          name     = "Army of the Right" # about 50,000 men
       #Ras Kassa Haile Darge (Qegnazmach = "General/Commander of the right")
          Division =
@@ -453,7 +453,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 31000 id = 50  }
-         location = 4665
+         location = 4659
          name     = "Southern front"
       #Grazmach Afawarq Walda Samayat
          Division =
@@ -466,7 +466,7 @@ landunit =
        }   
        landunit =
        {  id       = {  type = 31000 id = 52  }
-         location = 1051
+         location = 6541
          name     = "Hararghe  Sefari"
       #Grazmach Afawarq Walda Samayat
          Division =
@@ -514,7 +514,7 @@ landunit =
        }   
        landunit =
        {  id       = {  type = 31000 id = 59  }
-         location = 1054
+         location = 1053
          name     = "Webi Shebelle front"
       #Dejazmach Beine Merid
          Division =
@@ -527,7 +527,7 @@ landunit =
        } 
        landunit =
        {  id       = {  type = 31000 id = 61  }
-         location = 4664
+         location = 6539
          name     = "Juba front"
       #Dejazmach Beine Merid
          Division =

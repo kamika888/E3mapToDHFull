@@ -6,7 +6,7 @@
  { tag                    = U38 
    capital                = 2457 
    puppet				  = ITA
-   ai_settings			  = { flags = { RESInit = 1 puppetLevel9 = 1 demilitarized = 1 ideology = 5 } }
+   ai_settings			  = { flags = { RESInit = 1 puppetLevel9 = 1 demilitarized = 1 ideology = 2 } }
    # Resource Reserves 
    energy                 = 100 
    metal                  = 100 
@@ -87,7 +87,7 @@
    policy = 
    {  date              = {  year = 0 month = january day = 0  } 
      democratic        = 1 
-     political_left    = 5 
+     political_left    = 2
      free_market       = 7
      freedom           = 9 
      professional_army = 1 

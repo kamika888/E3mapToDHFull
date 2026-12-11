@@ -143,7 +143,7 @@ country =
 7123 7124 7125 7126 
 7936
 7343 7344 7345 7346 7446 7447 7935
-4679 6542 4658
+4679 6542 4658 4662 1054 7449
                            }
 	claimedprovinces 	= {
 							2583 3060 367 31 380 384 389 
@@ -395,7 +395,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 12  }
-         location = 531 # Torino
+         location = 531 
          name     = "I Corpo d'Armata"
          # Gen. C. Vecchiarelli#
          Division =
@@ -438,7 +438,7 @@ landunit =
 		}
 		landunit =
        {  id       = {  type = 23500 id = 18  }
-        location = 370 # Milano
+        location = 370 
          name     = "III Corpo d'Armata"
          Division =
          {  id       = {  type = 23500 id = 19  }
@@ -487,7 +487,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 25  }
-         location = 666 
+         location = 4679 
          name     = "V Corpo d'Armata"
          # Gen. R. Balocco#
          Division =
@@ -509,7 +509,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 28  }
-         location = 512 # Bologna
+         location = 512 
         name     = "VI Corpo d'Armata"
         Division =
          {  id		= {  type = 23500 id = 29  }
@@ -537,7 +537,7 @@ landunit =
        }
        landunit =
 	   {  id       = {  type = 23500 id = 32  }
-         location = 513 # Firenze
+         location = 513 
          name     = "VII Corpo d'Armata"
          Division =
          {  id           = {  type = 23500 id = 33  }
@@ -549,7 +549,7 @@ landunit =
         }
        landunit =
 	   {  id       = {  type = 23500 id = 34  }
-         location = 515 # Roma
+         location = 515 
          name     = "VIII Corpo d'Armata"
          Division =
          {  id      = {  type = 23500 id = 35  }
@@ -570,7 +570,7 @@ landunit =
         }
        landunit =
 	   {  id       = {  type = 23500 id = 37  }
-         location = 2621 # Bari
+         location = 2621 
          name     = "IX Corpo d'Armata"
        Division =
         {  id      = {  type = 23500 id = 38  }
@@ -598,7 +598,7 @@ landunit =
         }
 		landunit =
        {  id       = {  type = 23500 id = 41  }
-         location = 668 # Udine
+         location = 668 
          name     = "XI Corpo d'Armata"
          Division =
          {  id           = {  type = 23500 id = 42  }
@@ -626,7 +626,7 @@ landunit =
        }
        landunit =
        { id       = {  type = 23500 id = 45  }
-         location = 525 # Palermo
+         location = 525 
          name     = "XII Corpo d'Armata"
          # Gen. A.Rossi#
          Division =
@@ -655,11 +655,11 @@ landunit =
 
        landunit =
        {  id       = {  type = 23500 id = 49  }
-         location = 920
+         location = 4658
          name     = "Comando Superiore della Libia" 
          Division =
          {  id       = {  type = 23500 id = 50  }
-           name     = "7a Divisione CCNN 'Cirene'"
+           name     = "7a Divisione CC.NN. 'Cirene'"
            type     = infantry
            model    = 7
            strength = 100
@@ -668,7 +668,7 @@ landunit =
 
        landunit =
        {  id       = {  type = 23500 id = 51  }
-         location = 1056
+         location = 1033 
          name     = "Comando Superiore dell'AOI"
       #Maresciallo Badoglio#
          Division =
@@ -681,7 +681,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 53  }
-         location = 1056
+         location = 4679 
          name     = "I Corpo d'Armata dell'AOI"
          # Gen. Santini
          Division =
@@ -713,7 +713,7 @@ landunit =
           }
          Division =
          {  id       = {  type = 23500 id = 57  }
-           name     = "4a Divisione CCNN '3 Gennaio'"
+           name     = "4a Divisione CC.NN. '3 Gennaio'"
            type     = militia
            model = 4 
            strength = 100
@@ -728,12 +728,12 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 59  }
-         location = 1056
+         location = 4679 
          name     = "II Corpo d'Armata dell'AOI"
          # Gen. Maravigna
         Division =
         {  id       = {  type = 23500 id = 60  }
-          name     = "19a Divisione 'Venezia'"
+          name     = "19a Divisione 'Gavinana'"
           type     = infantry
           model    = 8
           extra    = artillery
@@ -751,7 +751,7 @@ landunit =
         }
          Division =
          {  id       = {  type = 23500 id = 62  }
-           name     = "3a Divisione CCNN '21 Aprile'"
+           name     = "3a Divisione CC.NN. '21 Aprile'"
            type     = militia
            model = 4 
            strength = 100
@@ -759,12 +759,12 @@ landunit =
         } 
        landunit =
        {  id       = {  type = 23500 id = 63  }
-         location = 1056
+         location = 4679 
          name     = "III Corpo d'Armata dell'AOI"
          # Gen. Bastico
         Division =
         {  id       = {  type = 23500 id = 64  }
-          name     = "27a Divisione 'Brescia'"
+          name     = "27a Divisione 'Sila'"
           type     = infantry
           model    = 8
           strength = 100
@@ -772,7 +772,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 65  }
-         location = 1056
+         location = 7346 
          name     = "IV Corpo d'Armata dell'AOI"
          # Gen. Babbini#
          Division =
@@ -784,14 +784,14 @@ landunit =
           }
          Division =
          {  id       = {  type = 23500 id = 67  }
-           name     = "2a Divisione CCNN '28 Ottobre'"
+           name     = "2a Divisione CC.NN. '28 Ottobre'"
            type     = militia
            model = 4
            strength = 100
           }
          Division =
          {  id       = {  type = 23500 id = 68  }
-           name     = "5a Divisione CCNN '1 Febbraio'"
+           name     = "5a Divisione CC.NN. '1 Febbraio'"
            type     = militia
            model = 4
            strength = 100
@@ -799,7 +799,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 69  }
-         location = 7447
+         location = 7446 
          name     = "Corpo d'Armata Eritreo"
          # Gen. Pirzio Biroli#
          Division =
@@ -822,14 +822,14 @@ landunit =
           }
          Division =
          {  id       = {  type = 23500 id = 72  }
-           name     = "1a Divisione CCNN '23 Marzo'"
+           name     = "1a Divisione CC.NN. '23 Marzo'"
            type     = militia
            model = 4 
            strength = 100
           }
          Division =
          {  id       = {  type = 23500 id = 73  }
-           name     = "1o Gruppo di Battaglioni CCNN dell'Eritrea"
+           name     = "1o Gruppo di Battaglioni CC.NN. dell'Eritrea"
            type     = militia
            model = 3 
            strength = 100
@@ -837,7 +837,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 74  }
-         location = 7447
+         location = 7447 
          name     = "Zone di pianura occidentale"
          Division =
          {  id       = {  type = 23500 id = 75  }
@@ -846,10 +846,17 @@ landunit =
            model = 3 
            strength = 100
           }
+         Division =
+         {  id       = {  type = 23500 id = 88  }
+           name     = "Cavalleria coloniale Eritrea"
+           type     = cavalry
+           model = 4 
+           strength = 70
+          }
         }
        landunit =
        {  id       = {  type = 23500 id = 76  }
-         location = 7447
+         location = 1038 
          name     = "Zone di pianura orientale"
          Division =
          {  id       = {  type = 23500 id = 77  }
@@ -864,12 +871,12 @@ landunit =
 
        landunit =
        {  id       = {  type = 23500 id = 78  }
-         location = 7447
+         location = 4662 
          name     = "Colonna Graziani"
          # Gen. Graziani#
         Division =
         {  id       = {  type = 23500 id = 79  }
-			name     = "29a Divisione 'Piemonte'"
+			name     = "29a Divisione 'Peloritana'"
 			type     = infantry
 			model    = 8
 			strength = 100
@@ -885,7 +892,7 @@ landunit =
          }
         Division =
         {  id       = {  type = 23500 id = 81  }
-          name     = "6a Divisione CCNN 'Tevere'"
+          name     = "6a Divisione CC.NN. 'Tevere'"
           type     = militia
           model    = 4
          strength = 100
@@ -893,7 +900,7 @@ landunit =
 		} 
        landunit =
        {  id       = {  type = 23500 id = 82  }
-         location = 7447
+         location = 1054 
          name     = "1o Gruppo RCTC"
          Division =
          {  id       = {  type = 23500 id = 83  }
@@ -905,7 +912,7 @@ landunit =
         }
        landunit =
        {  id       = {  type = 23500 id = 84  }
-         location = 7447
+         location = 4684 
          name     = "2o Gruppo RCTC"
          # Guglielmo Nasi#
          Division =
@@ -913,6 +920,58 @@ landunit =
            name     = "2o Gruppo di Battaglioni Regio Corpo Truppe Coloniali"
            type     = militia
            model    = 3
+		   strength = 100
+          }
+        }
+
+       landunit =
+       {  id       = {  type = 23500 id = 86  }
+         location = 7449 
+         name     = "3o Gruppo RCTC"
+         Division =
+         {  id       = {  type = 23500 id = 87  }
+           name     = "3o Gruppo di Battaglioni Regio Corpo Truppe Coloniali"
+           type     = militia
+           model    = 3
+		   strength = 100
+          }
+        }
+
+      landunit =
+       {  id       = {  type = 23500 id = 89  }
+         location = 1039 
+         name     = "Bande di Askari eritreo"
+         Division =
+         {  id       = {  type = 23500 id = 90  }
+           name     = "1o Gruppo di Askari eritreo"
+           type     = militia
+           model    = 2
+		   strength = 100
+          }
+        }
+
+      landunit =
+       {  id       = {  type = 23500 id = 91  }
+         location = 1056 
+         name     = "Bande di Askari somalo"
+         Division =
+         {  id       = {  type = 23500 id = 92  }
+           name     = "5o Gruppo di Askari somalo"
+           type     = militia
+           model    = 2
+		   strength = 100
+          }
+        }
+
+      landunit =
+       {  id       = {  type = 23500 id = 93  }
+         location = 1058 
+         name     = "Bande di Askari eritreo"
+         Division =
+         {  id       = {  type = 23500 id = 94  }
+           name     = "4o Gruppo Bandes eritreo"
+           type     = militia
+           model    = 2
 		   strength = 100
           }
         }
@@ -996,7 +1055,7 @@ landunit =
 	landunit =
 	{ 
 		id       = { type = 23500 id = 700 }
-		location = 3357 # Pola
+		location = 3357 
 		name     = "Comando Reggimento San Marco"
 			division = { 
 				id = { type = 23500 id = 701 }
@@ -1530,7 +1589,7 @@ landunit =
           }
         }
        airunit =
-       {  location = 515 #Roma
+       {  location = 515 
          base     = 515
          id       = {  type = 23500 id = 207  }
          name     = "3a Zona Aerea Territoriale"
@@ -1543,7 +1602,7 @@ landunit =
           }
         }
        airunit =
-       {  location = 515 #Roma
+       {  location = 515 
          base     = 515
          id       = {  type = 23500 id = 209  }
          name     = "Regia Aeronautica"
@@ -1570,7 +1629,7 @@ landunit =
        }
 
        airunit =
-       {  location = 932 #Tripoli
+       {  location = 932 
          base     = 932
          id       = {  type = 23500 id = 213  }
          name     = "Comando Aerea della Libia"
@@ -1605,7 +1664,7 @@ landunit =
         }
 
        airunit =
-       {  location = 1056 #Mogadiscio/Muqdisho
+       {  location = 1056 
          base     = 1056
          id       = {  type = 23500 id = 218  }
          name     = "7a Brigata Bombardieri"
