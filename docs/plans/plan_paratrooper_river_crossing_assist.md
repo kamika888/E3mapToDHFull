@@ -675,14 +675,14 @@ Rebuilt from `Darkest Hour_original.exe` (SHA256 `7A1AE8BB802377B6...`).
 
 | Item | Value |
 |---|---|
-| `Darkest Hour_modified.exe` SHA256 | `9075979B34528D12191FCD142F151824AD32FDC4D030572FEBB40C7A9A10CDC2` |
+| `Darkest Hour_modified.exe` SHA256 | `C3B4C22E3E7C90A56A25C1BF1B4F6A79C445B61B4DBC189F8E7A78BB24CCAEF5` |
 | File size | `0x004A4000` (128 KB `.mod` section retained) |
 | Hook `0x004C2F86` | `E9 75 68 91 00` -> `0x00DD9800` |
 | Hook `0x00DD9175` | `E9 86 05 00 00` -> `0x00DD9700` |
 | Data / INI strings | `0x00DD9600` (256 bytes: enable / 1.0f / ratio / mode / 4.0f plus the five key strings) |
 | `Cave_P41_Init` | `0x00DD9700..0x00DD9755` (86 bytes) |
 | `Cave_P41_RiverAssist` | `0x00DD9800..0x00DD9CF6` (1271 bytes; formula block `0x00DD9C00..0x00DD9CF6`) |
-| Patcher SHA256 | `42CCDD535CB4E38A215EF1A9AB763ED444CAE2331D767EB46D893E96C0425928` |
+| Patcher SHA256 | `7564D68685A4B4760AD1AC0406542D653209383AAF5DA7D8083E8B4E215BDBEF` |
 
 `-Verify` reports the modified build as `Patched (... + Home Territory Terrain Bonus + Paratrooper
 River Assist)` with the hash above, and both hook sites, the init cave and the river cave were

@@ -541,16 +541,28 @@ $PATCH23_CHUNKS = @(
     @{ Offset = 0x00491100; Data = 'hfZ1Bb4TYd0Ag8n/i/7pIY12/wAAAAAAAAAAAAAAAAA=' }
 )
 
-# Patch 24: Configurable FrontAI Rebalancing, Opt-In Strict Front Release & Allied Front Re-Capture Guard (@ 0x00696935 / 0x00696A10 / 0x00696DCE / 0x00696B2D / 0x00693D37 / 0x00DD6200)
+# Patch 24: Configurable FrontAI Rebalancing, Fractional Garrison Release Round-Up & Allied Front Re-Capture Guard (@ 0x00696935 / 0x00696A10 / 0x00696DCE / 0x00696B2D / 0x00696B6D / 0x00693D37 / 0x00DD6200)
 $SIG24_OFFSET  = 0x00296935
 $ORIG24_SIG    = [byte[]]@(0xD9, 0x45, 0xBC, 0xD8, 0x4D, 0xCC)
 $PATCH24_SIG   = [byte[]]@(0xE9, 0x7F, 0xFB, 0x73, 0x00, 0x90)
+$SIG24_ROUNDUP_OFFSET = 0x00296B6D
+$ORIG24_ROUNDUP_SIG   = [byte[]]@(0xE8, 0x7A, 0xF3, 0x10, 0x00)
+$PATCH24_ROUNDUP_SIG  = [byte[]]@(0xE9, 0x4E, 0xFB, 0x73, 0x00)
 
 $PATCH24_CHUNKS = @(
     # Patch 24 Data block in .mod (@ 0x00DD6200 / file offset 0x00491200, 384 bytes)
     @{ Offset = 0x00491200; Data = 'mpmZPwAAgD8BAAAAAABAPzMzcz+amZk/AgAAAAEAAAAAJHRJAACgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHN0cmljdF9mcm9udF9yZWxlYXNlAAAAAAAAAAAAAAAARnJvbnRSZWxlYXNlUmF0aW9NdWx0aXBsaWVyAAAAAABGcm9udFJlbGVhc2VSYXRpb0FkZGl0aXZlAAAAAAAAAEZyb250UmVsZWFzZVVzZVNjYWxlAAAAAAAAAAAAAAAARnJvbnRNaW5HYXJyaXNvblJlbGVhc2VGbG9vcgAAAABGcm9udFJlaW5mb3JjZVJhdGlvTXVsdGlwbGllcgAAAFN0cmljdEZyb250UmVsZWFzZU11bHRpcGxpZXIAAAAAU3RyaWN0RnJvbnRSZWxlYXNlTWF4UGVyUGFzcwAAAABHdWFyZEFsbGllZEZyb250UmVjYXB0dXJlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' },
     # Patch 24 Code block in .mod (@ 0x00DD6380 / file offset 0x00491380, 694 bytes)
     @{ Offset = 0x00491380; Data = 'UlZoMAiIAGoQaPCq3ABoYGPdAFBoQKvcAP8V7KrcAL7wqtwAigaEwHQOPC10CuiWS///XlrZGsNeWsNSVmgwCIgAahBo8KrcAGhgY90AUGhAq9wA/xXsqtwAvvCq3ACKBoTAdCA8LXQcMckPtgZGPDByDTw5dwksMGvJCgHB6+teWokKw15aw1BRUla4YGLdALoAYt0A6GX///+4gGLdALoEYt0A6Fb///+4wGLdALoMYt0A6Ef///+44GLdALoQYt0A6Dj///+4AGPdALoUYt0A6Cn///+4oGLdALoIYt0A6FX///+4IGPdALoYYt0A6Eb///+4QGPdALocYt0A6Df///9eWllY6TNM///ZRbyDPSxi3QAAdAfYDRRi3QDDgz0IYt0AAHQD2E3M2A0AYt0A2AUEYt0Aw1BRUscFKGLdAAAAAADHBSxi3QAAAAAAi0MKukBi3QDoY+v//4XAdArHBSxi3QABAAAAWllY6Jr////pTwSM//8FKGLdAIM9LGLdAAB0H1ChGGLdAIXAdBQ5BShi3QByDFjZBSBi3QDp/QSM/1joYv///+nyBIz/gz0cYt0AAA+E7AAAAIuP9AEAAIXJD4TeAAAAiwH/kAABAACEwA+EzgAAAFaLddiF9g+EwQAAAItDCoXAD4S2AAAAi4ggAQAAhckPhKgAAADZgeAAAACAviQBAAAAdA7YDSRi3QDZHTBi3QDrNNkdMGLdAInx6MY4i/+FwHwjiwSF2MqJAIXAdBiLQAaLSwqLiSABAABQ6CXyjf/ZHTBi3QCJ8YsG/1AEg8ACO4b8AAAAfQaLhvwAAACD+AF9BbgBAAAAozRi3QCJ8ejhO4v/UNsEJIPEBNo1NGLdANkFMGLdANgNEGLdAN7Z3+D2xEFeD4WX1ov/6wFei03YiweLURLpCdeL/w==' },
+    # RoundUpSmallGarrisonRelease default (u32 0) and key string at 0x00DD6360
+    @{ Offset = 0x00491238; Data = 'AAAAAA==' },
+    @{ Offset = 0x00491360; Data = 'Um91bmRVcFNtYWxsR2Fycmlzb25SZWxlYXNlAA==' },
+    # Cave_P24_ReadRoundUpINI (@ 0x00DD66A4 / file offset 0x004916A4, 28 bytes)
+    @{ Offset = 0x004916A4; Data = 'UFFSVrhgY90Aujhi3QDoBP3//15aWVjpQAEAAA==' },
+    # Cave_P24_RoundUpSmallGarrisonRelease (@ 0x00DD66C0 / file offset 0x004916C0, 52 bytes)
+    @{ Offset = 0x004916C0; Data = 'gz04Yt0AAHQh2eTf4J52GtgVdDN+AN/gnnMP6Az4nP+4AQAAAOmIBIz/6P33nP/pfgSM/w==' },
+    # Hook_P24_RoundUpSmallGarrisonRelease (@ 0x00696B6D / file offset 0x00296B6D, 5 bytes)
+    @{ Offset = 0x00296B6D; Data = '6U77cwA=' },
     # Hook_P24_INIChain (@ 0xdd5bd8 / file offset 0x00490BD8, 5 bytes)
     @{ Offset = 0x00490BD8; Data = '6SsIAAA=' },
     # Hook_P24_ReleaseEntry (@ 0x696935 / file offset 0x00296935, 18 bytes)
@@ -575,8 +587,8 @@ $PATCH25_CHUNKS = @(
     @{ Offset = 0x00491700; Data = 'AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEVuYWJsZUdyYXBoU2VhUmVhY2hhYmlsaXR5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
     # Patch 25 Code block in .mod (@ 0x00DD6800 / file offset 0x00491800, 886 bytes)
     @{ Offset = 0x00491800; Data = 'UFFSVrhAZ90AugBn3QDoqPv//15aWVjppEj//1NWi3QkEOnfbXH/gz0AZ90AAHTshcl06IN8JAQAdOFVieWD7EBTVleJTfyhtCerAIXAD4QXAwAAiUX4ixWQdocAhdIPjgYDAACJVfSLQRKFwA+O+AIAADnQD43wAgAAiUXwi3UMhfYPjuICAAA51g+N2gIAAGn+sgQAAAN9+Il97DnwdSqAuYABAAAAD4W9AgAAi4FUAgAAg/gID4SqAgAAg/gJD4ShAgAA6aACAACDuVQCAAAID4WTAgAAg79UAgAACA+FhgIAAIC5gAEAAAAPhXkCAACAv4ABAAAAD4VsAgAA/3UI6Llocf+EwA+FXAIAAP91CItN7OimaHH/hMAPhUkCAACLTfSDwQOD4fyJTeiDPQRn3QAAdAqhCGfdADtF9H03i1X0jQSRUOgP+pz/g8QEhcAPhAECAACjBGfdAANF6KMMZ90Ai030iQ0IZ90AxwUQZ90AAAAAAKEwNYkAMckx0oXAdA2LSBSB4f///wAPt1AYiU3kiVXgi3UIOzUQZ90AdTE7BRRn3QB1KYtd+DsdJGfdAHUeOw0YZ90AdRY7FRxn3QB1DoE9IGfdAP8AAABzAutJiz0EZ90Ai03owekCMcD886uhMDWJAIt1CItd+ItN5ItV4Ik1EGfdAKMUZ90AiR0kZ90AiQ0YZ90AiRUcZ90AxwUgZ90AAQAAAIs1BGfdAItF8IoUBotNDIocDoTSdAo42g+UwOkwAQAAhNsPhSYBAACB7FACAACJ54l9xLmUAAAAMcD886uLfcTHBziIfgCLRQiJh0gCAAChIGfdAI1IAYkNIGfdAIlFzItV8IgEFos9DGfdAIkXx0XYAAAAAMdF1AEAAACLRdg7RdQPjaAAAACLFIdAiUXYacqyBAAAA034iU3ci4GQAgAAhcB+14uZmAIAAIXbdM2JRciLkXQEAACJVdDHgXQEAAAAAAAAiwOFwH5EO0X0fT+APAYAdTlp0LIEAAADVfiDulQCAAAIdSdTUotF3FBQ/3XEMcnoerRl/4TAdBKLA4pNzIgMBotV1IkEl0KJVdSDwwz/Tch1rotN3ItF0ImBdAQAAOlU////gcRQAgAAi0UMigwGOk3MD5TA6xSLTfxfXluJ7F3ptfz//7AB6wIwwF9eW4nsXcIIAA==' },
-    # Hook_P25_INIChain (@ 0xdd6488 / file offset 0x00491488, 5 bytes)
-    @{ Offset = 0x00491488; Data = '6XMDAAA=' },
+    # Hook_P25_INIChain (@ 0xdd6488 / file offset 0x00491488, 5 bytes) -> Cave_P24_ReadRoundUpINI
+    @{ Offset = 0x00491488; Data = '6RcCAAA=' },
     # Hook_P25_CanSeaReach (@ 0x4ed600 / file offset 0x000ED600, 6 bytes)
     @{ Offset = 0x000ED600; Data = '6SKSjgCQ' }
 )
@@ -961,7 +973,7 @@ $PATCH41_CHUNKS = @(
 
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "9075979B34528D12191FCD142F151824AD32FDC4D030572FEBB40C7A9A10CDC2"
+$PATCH_SHA256     = "C3B4C22E3E7C90A56A25C1BF1B4F6A79C445B61B4DBC189F8E7A78BB24CCAEF5"
 $PREV_V111_SHA256 = "2EB4BB4198A2D8C64C8630E7F97CCD4BBA83D39FC1F047BF22CCB76DBCCCC086"
 $PREV_V110_SHA256 = "9FBB8849F78035923CC4CB80D234EE0EDF26019AB8CA2EF88C54E95DA2873429"
 $PREV_V109_SHA256 = "BE8AD1FB8B07A43E40971106CDE65D1016AA41C020F6FCE62F84CBD87620104D"
@@ -1219,6 +1231,10 @@ function Show-Header {
     Write-Host "      whose reach is set by ParatrooperRiverAssistSpan (in multiples of covered strength)."
     Write-Host "      (FUN_004C2B30 @ 0x004C2F86 / .mod @ 0x00DD9600)"
     Write-Host ""
+    Write-Host "   24. Optional Small Garrison Release Round-Up (RoundUpSmallGarrisonRelease=0/1):"
+    Write-Host "      Converts a positive fractional release amount below one into a one-unit release."
+    Write-Host "      (CMilitaryAI::BalanceFrontsAndGarrisons @ 0x00696B6D / .mod @ 0x00DD66C0)"
+    Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
 
@@ -1446,6 +1462,14 @@ function Check-FileState([string]$path) {
             $null = $fs.Read($buf24, 0, 6)
             $sig24Orig = ((Compare-Object $buf24 $ORIG24_SIG) -eq $null)
             $sig24Patch = ((Compare-Object $buf24 $PATCH24_SIG) -eq $null)
+        }
+        $sig24RoundUpOrig = $false; $sig24RoundUpPatch = $false
+        if ($fs.Length -ge ($SIG24_ROUNDUP_OFFSET + 5)) {
+            $null = $fs.Seek($SIG24_ROUNDUP_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf24RoundUp = New-Object byte[] 5
+            $null = $fs.Read($buf24RoundUp, 0, 5)
+            $sig24RoundUpOrig = ((Compare-Object $buf24RoundUp $ORIG24_ROUNDUP_SIG) -eq $null)
+            $sig24RoundUpPatch = ((Compare-Object $buf24RoundUp $PATCH24_ROUNDUP_SIG) -eq $null)
         }
         $sig25Orig = $false; $sig25Patch = $false
         if ($fs.Length -ge ($SIG25_OFFSET + 6)) {
@@ -1727,6 +1751,8 @@ function Check-FileState([string]$path) {
         Sig23Patch  = $sig23Patch
         Sig24Orig   = $sig24Orig
         Sig24Patch  = $sig24Patch
+        Sig24RoundUpOrig  = $sig24RoundUpOrig
+        Sig24RoundUpPatch = $sig24RoundUpPatch
         Sig25Orig   = $sig25Orig
         Sig25Patch  = $sig25Patch
         Sig26Orig   = $sig26Orig
@@ -2141,6 +2167,24 @@ GameVersion = 1
             $combatAppend = "`r`n`r`n[Combat]`r`n; Home territory combat bonus: divisions fighting inside a province that is a`r`n; NATIONAL (core) province of their own country.`r`n; Expeditionary forces use their ORIGIN country, not the recipient.`r`n; Legal ownership is not checked.`r`n; 0 = feature disabled (vanilla behaviour)`r`n; 1 = enabled only while that country still controls the province (defense only;`r`n;     a national province lost to occupation gives no bonus)`r`n; 2 = enabled for both attack and defense (controller is ignored, so a division`r`n;     attacking into an occupied national province of its own country benefits)`r`nEnableHomeTerrainBonus = 0`r`n`r`n; Multipliers, as a fraction: 0.15 = +15% combat value in that terrain.`r`n; Applied multiplicatively with terrain/weather.`r`nHomeBonusPlains = 0.00`r`nHomeBonusForest = 0.00`r`nHomeBonusMountain = 0.00`r`nHomeBonusDesert = 0.00`r`nHomeBonusMarsh = 0.00`r`nHomeBonusHills = 0.00`r`nHomeBonusJungle = 0.00`r`nHomeBonusUrban = 0.00`r`n`r`n; Paratrooper river-crossing assist: friendly paratroopers standing in the`r`n; target province reduce the river-crossing penalty of every allied division`r`n; attacking that province across a river.`r`n; 0 = disabled (vanilla river penalty), 1 = enabled`r`nEnableParatrooperRiverAssist = 1`r`n`r`n; Maximum fraction of the river penalty that paratroopers can remove.`r`n; 1.00 = the penalty can be fully negated, 0.50 = at most halved.`r`nParatrooperRiverPenaltyReduction = 1.00`r`n`r`n; Strength ratio used by the coverage formula:`r`n;   coverage = min(1, para_strength / (crossing_strength * ratio))`r`n; 0.625 makes 100 paratrooper strength fully negate 160 crossing strength,`r`n; and removes 80% of the penalty against 200 crossing strength.`r`nParatrooperRiverStrengthRatio = 0.625`r`n`r`n; Formula that turns those strengths into a penalty reduction:`r`n; 0 = curve (default): coverage = min(1, para_strength / (crossing_strength * ratio))`r`n;     The penalty approaches its full value quickly, so extra attacking`r`n;     divisions add very little penalty once the stack is large.`r`n; 1 = linear: the penalty grows at a constant rate per attacking division`r`n;     until the assist is exhausted (see ParatrooperRiverAssistSpan).`r`nParatrooperRiverAssistLinear = 0`r`n`r`n; Linear formula only: how far the assist stretches before it is used up, as a`r`n; multiple of the crossing strength the paratroopers already cover.`r`n; 4.0 means one full paratrooper division (100 strength; at ratio 0.625 it`r`n; covers 160 crossing strength) keeps helping until the attackers reach`r`n; 5 x 160 = 800 strength, i.e. about eight full-strength divisions. Beyond`r`n; that the river penalty is back to normal.`r`n; Must be greater than 0; 0 or a negative value falls back to the curve formula.`r`nParatrooperRiverAssistSpan = 4.0`r`n"
             [System.IO.File]::AppendAllText($dstIni, $combatAppend, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        $aiHeader = [regex]::Match($curIniText, '(?im)^[ \t]*\[AI\][ \t]*\r?$')
+        if ($aiHeader.Success) {
+            $aiBodyStart = $aiHeader.Index + $aiHeader.Length
+            $aiTail = $curIniText.Substring($aiBodyStart)
+            $nextSection = [regex]::Match($aiTail, '(?im)^[ \t]*\[[^\]\r\n]+\][ \t]*\r?$')
+            $aiBodyEnd = if ($nextSection.Success) { $aiBodyStart + $nextSection.Index } else { $curIniText.Length }
+            $aiBody = $curIniText.Substring($aiBodyStart, $aiBodyEnd - $aiBodyStart)
+            if ($aiBody -notmatch '(?im)^[ \t]*RoundUpSmallGarrisonRelease[ \t]*=') {
+                $roundUpSetting = "`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n"
+                $curIniText = $curIniText.Insert($aiBodyEnd, $roundUpSetting)
+                [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+            }
+        } else {
+            $roundUpSetting = "`r`n[AI]`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n"
+            [System.IO.File]::AppendAllText($dstIni, $roundUpSetting, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        }
     }
 
     # Ensure default db\straits.csv exists in destination directory
@@ -2208,6 +2252,7 @@ GameVersion = 1
     if (-not $dstState.Sig22Patch)  { $failedSigs += "Patch 22 (Homeland Emergency, Evac Priority & InvasionAI Floor)" }
     if (-not $dstState.Sig23Patch)  { $failedSigs += "Patch 23 (NULL-Safe String Construction Guard)" }
     if (-not $dstState.Sig24Patch)  { $failedSigs += "Patch 24 (FrontAI Rebalancing & Recapture Guard)" }
+    if (-not $dstState.Sig24RoundUpPatch) { $failedSigs += "Patch 24 (Fractional Garrison Release Round-Up)" }
     if (-not $dstState.Sig25Patch)  { $failedSigs += "Patch 25 (Graph-Based Naval Sea Reachability)" }
     if (-not $dstState.Sig26Patch)  { $failedSigs += "Patch 26 (Immediate Exp Force Recall for no_exp_forces_to)" }
     if (-not $dstState.Sig27Patch)  { $failedSigs += "Patch 27 (Non-Belligerent Flip & Stranded Land Redeployment)" }
@@ -2393,4 +2438,3 @@ if (-not $Auto -and -not $Apply -and -not $Revert -and -not $Verify) {
     Read-Host "Press Enter to exit..."
 }
 exit 0
-

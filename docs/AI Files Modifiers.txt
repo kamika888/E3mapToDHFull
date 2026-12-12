@@ -103,6 +103,7 @@ no_exp_forces_to = {
 max_garrison_prop		= [0.0-1.0] 	# The war-time desired proportion of troops allocated to garrison duty
 min_garrison_prop		= [0.0-1.0] 	# The war-time minimum proportion of troops allocated to garrison duty
 # NOTE: In areas without fronts, _all_ land units are controlled by the Garrison AI (except forces preparing for an invasion.)
+# NOTE2: max/min_garrison_props are evaluated separately per CArea. I.e. Every CArea will strive to have garrison numbers between these two values.
 
 construction = {
 	max_factor			= [0.0-1.0]		# Proportion of Production IC that should be used for province buildings.
@@ -263,6 +264,8 @@ front = {
 
 	reserve_prop			= 	[0.0-1.0]	# Maximum proportion of total divisions in a front allowed to remain behind the front line ( HQs and divisions needing to recover.)
 
+	#Note: regardless of the values set below, panic_ratio will ONLY be invoked if a front has LESS divisions than number of provinces.
+	#So this is only really applicable to situations where a new front suddenly appears such as when a rebellion happens in a middle of nowhere or a declaration of war with an undefended border.
 	panic_ratio_vs_ai		=	X	# Front requests more troops if outnumbered by this factor. NOTE: this results in troops being drawn from garrison duties, etc, so set HIGH.
 	panic_ratio_vs_human	=	X	# Front requests more troops if outnumbered by this factor. NOTE: this results in troops being drawn from garrison duties, etc, so set HIGH.
 
