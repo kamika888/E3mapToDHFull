@@ -99,6 +99,7 @@ province = { id = 4206 points = 1 }
 province = { id = 4212 points = 1 }
 province = { id = 4528 points = 1 }
 province = { id = 4605 points = 1 }
+province = { id = 4668 points = 1 }
 province = { id = 4700 points = 1 }
 province = { id = 4737 points = 1 }
 province = { id = 4892 points = 1 }

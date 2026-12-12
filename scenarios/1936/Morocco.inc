@@ -5,10 +5,10 @@
  country = 
  { tag                    = MOR 
    capital                = 2331 
-   puppet				  = ENG
-   name					  = MOR36
-   flag_ext			      = _TIZ
-   ai_settings			  = { flags = { RESInit = 1 puppetLevel7 = 1 demilitarized = 1 ideology = 5 } }
+   puppet				          = VIC
+   name					          = MOR36
+   flag_ext			          = _TIZ
+   ai_settings			      = { flags = { RESInit = 1 puppetLevel7 = 1 demilitarized = 1 ideology = 5 } }
 
    # Resource Reserves 
    energy                 = 100 
@@ -85,6 +85,16 @@
      interventionism   = 1  
     } 
  
+   headofstate            = {  type = 9 id = 505001  } 
+   headofgovernment       = {  type = 9 id = 505002  } 
+   foreignminister        = {  type = 9 id = 505003  } 
+   armamentminister       = {  type = 9 id = 505004  } 
+   ministerofsecurity     = {  type = 9 id = 505005  } 
+   ministerofintelligence = {  type = 9 id = 505006  } 
+   chiefofstaff           = {  type = 9 id = 505007  } 
+   chiefofarmy            = {  type = 9 id = 505008  } 
+   chiefofnavy            = {  type = 9 id = 505009  } 
+   chiefofair             = {  type = 9 id = 505010  } 
    landunit = 
    {  location = 2331 
      name     = "International Gendarmerie" 
