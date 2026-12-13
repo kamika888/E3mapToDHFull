@@ -992,9 +992,30 @@ $PATCH42_CHUNKS = @(
     @{ Offset = 0x00293E25; Data = '6fZedACQkJCQkJCQkJCQkA==' }
 )
 
+# Patch 43: Exclude Locked Armies from Patch 15 & Patch 16 Unassigned Garrison Accounting (@ 0x00DCB453 / 0x00DCB49E / 0x00DD9D60)
+# Must be applied after Patch 15 and Patch 16 because it hooks their .mod caves.
+# 1. Hooks @ 0x00DCB453 (Patch 15 Loop 2) to skip locked armies ([army+0x17B] != 0 or CArmy::IsLocked 0x00525720 != 0)
+#    so locked garrisons in CMilitaryAI + 0x20C are not counted as active garrison divisions toward province need.
+# 2. Hooks @ 0x00DCB49E (Patch 16) to skip locked armies so they are not counted in [prov + 0x48E] either.
+$SIG43_OFFSET  = 0x00486453
+$ORIG43_SIG    = [byte[]]@(0x3B, 0x70, 0x0C, 0x75, 0x01)
+$PATCH43_SIG   = [byte[]]@(0xE9, 0x08, 0xE9, 0x00, 0x00)
+
+$PATCH43_CHUNKS = @(
+    # Cave_P43_P15SkipLocked (VA 0x00DD9D60 / fo 0x00494D60, 33 bytes)
+    @{ Offset = 0x00494D60; Data = 'O3AMdReAuHsBAAAAdQ5Si8joqrl0/1qEwHUBR+nYFv//' },
+    # Hook_P43_P15SkipLocked (@ 0x00DCB453 / fo 0x00486453, 6 bytes)
+    @{ Offset = 0x00486453; Data = '6QjpAACQ' },
+    # Cave_P43_P16SkipLocked (VA 0x00DD9D90 / fo 0x00494D90, 41 bytes)
+    @{ Offset = 0x00494D90; Data = 'hcB0BTtBPHUbgL57AQAAAHUSUYvO6Ha5dP9ZhMB1Ben4Fv//6e4W//8=' },
+    # Hook_P43_P16SkipLocked (@ 0x00DCB49E / fo 0x0048649E, 9 bytes)
+    @{ Offset = 0x0048649E; Data = '6e3oAACQkJCQ' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "6B284EB7B64CA2806F64D908AAC231429B1A728E3420E6F9EAB0E12DDD15C94D"
+$PATCH_SHA256     = "0F32679C489EC9B258DB90E49443ABC43C9104E983A0509040FBECC2C60A9711"
+$PREV_V113_SHA256 = "6B284EB7B64CA2806F64D908AAC231429B1A728E3420E6F9EAB0E12DDD15C94D"
 $PREV_V112_SHA256 = "C3B4C22E3E7C90A56A25C1BF1B4F6A79C445B61B4DBC189F8E7A78BB24CCAEF5"
 $PREV_V111_SHA256 = "2EB4BB4198A2D8C64C8630E7F97CCD4BBA83D39FC1F047BF22CCB76DBCCCC086"
 $PREV_V110_SHA256 = "9FBB8849F78035923CC4CB80D234EE0EDF26019AB8CA2EF88C54E95DA2873429"
@@ -1261,6 +1282,11 @@ function Show-Header {
     Write-Host "      Exits cleanly after GiveExpeditionaryForce so transferred units do not fall through"
     Write-Host "      into RetailRepat, and gates RetailRepat SR behind CCountry::IsLandConnected."
     Write-Host "      (ManageExpeditionaryForces @ 0x00693CA6 / 0x00693E25 / .mod @ 0x00DD9D00)"
+    Write-Host ""
+    Write-Host "   26. Exclude Locked Armies from Unassigned Garrison Accounting:"
+    Write-Host "      Filters out locked armies ([army+0x17B] / CArmy::IsLocked) in Patch 15 & Patch 16 so"
+    Write-Host "      stationary locked garrisons do not cancel out beach targets for mobile divisions."
+    Write-Host "      (Patch 15 @ 0x00DCB453 / Patch 16 @ 0x00DCB49E / .mod @ 0x00DD9D60)"
     Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
@@ -1642,15 +1668,25 @@ function Check-FileState([string]$path) {
             $sig42Orig = ((Compare-Object $buf42 $ORIG42_SIG) -eq $null)
             $sig42Patch = ((Compare-Object $buf42 $PATCH42_SIG) -eq $null)
         }
+        $sig43Orig = $true; $sig43Patch = $false
+        if ($fs.Length -ge ($SIG43_OFFSET + 5)) {
+            $null = $fs.Seek($SIG43_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf43 = New-Object byte[] 5
+            $null = $fs.Read($buf43, 0, 5)
+            $sig43Orig = ((Compare-Object $buf43 $ORIG43_SIG) -eq $null)
+            $sig43Patch = ((Compare-Object $buf43 $PATCH43_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig) {
         $state = "Original"
-    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch) {
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch) {
+        $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter)"
+    } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and -not $sig43Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check)"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and -not $sig42Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist)"
@@ -1826,6 +1862,8 @@ function Check-FileState([string]$path) {
         Sig41Patch  = $sig41Patch
         Sig42Orig   = $sig42Orig
         Sig42Patch  = $sig42Patch
+        Sig43Orig   = $sig43Orig
+        Sig43Patch  = $sig43Patch
     }
 }
 
@@ -2129,6 +2167,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 43: Exclude Locked Armies from P15 & P16 Unassigned Garrison Accounting (@ 0x00DCB453 / 0x00DCB49E / 0x00DD9D60)
+        foreach ($chunk in $PATCH43_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
         if ($fs.Length -lt 0x004A4000) {
@@ -2312,6 +2357,7 @@ GameVersion = 1
     if (-not $dstState.Sig40Patch)  { $failedSigs += "Patch 40 (Home Territory Terrain Combat Bonus)" }
     if (-not $dstState.Sig41Patch)  { $failedSigs += "Patch 41 (Paratrooper River-Crossing Assist)" }
     if (-not $dstState.Sig42Patch)  { $failedSigs += "Patch 42 (Exp Force Post-Transfer Exit & Overseas Repat SR Land Check)" }
+    if (-not $dstState.Sig43Patch)  { $failedSigs += "Patch 43 (Exclude Locked Armies from P15/P16 Garrison Accounting)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
