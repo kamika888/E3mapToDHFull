@@ -606,20 +606,70 @@ event = {
 }
 
 event = {
-	id = 14000040
+	id = 14000030
+	random = no 
+	country = ETH
+
+	trigger = {
+		OR = {
+			lost_national = { country = ETH value = 60 }
+			AND = {
+				control = { province = 1046 data = -2 }
+				lost_national = { country = ETH value = 50 }
+			}
+		}
+		NOT = {
+			alliance = { country = ENG }
+			alliance = { country = USA }
+		}
+	}
+
+	name = EVT_14000040_NAME
+	desc = EVT_14000040_DESC
+	style = 2
+	picture = "ita_conquest_ethiopia"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		name = "Appeal to the League of Nations for help"
+		command = { type = local_setflag which = inMajorWar	}
+		command = { type = dissent value = 10 }
+		command = { trigger = { NOT = { dissent = 20 } } type = dissent value = 5 }
+		command = { type = event which = 9000081 where = -1 when = 0 } #to partisan mode
+		command = { type = headofstate which = 245013 } #Ras Imru Haile Selassie
+		command = { type = ministerofintelligence which = 245043 } #Ras Imru Haile Selassie
+		#command = { type = non_aggression which = ETH where = ITA when = 1 } 
+		command = { type = secedeprovince 	which = ETH	value = 8004 		when = 2 }
+		command = { type = secederegion 	which = ITA	value = "Ethiopia"	when = 2 }
+		command = { type = secedeprovince 	which = ETH	value = 2342 		when = 2 }
+		command = { type = capital 			which = 2342 } 
+
+		command = { type = demobilize which = infantry	when = 0 where = 0 value = -5  }
+		command = { type = demobilize which = militia	when = 0 where = 0 value = -10 }
+
+		command = { type = event which = 14000040 where = ITA when = 0 }
+	}
+}
+
+event = {
+	id = 14000031
 	random = no 
 	country = ITA
 
 	trigger = {
-		#local_flag = SanctionsEvt
+		NOT = { event = 14000030 }
 		control = { province = 1046 data = -3 }
-		OR = {
-			lost_national = { country = ETH value = 50 }
-			NOT = { exists = ETH }
-		}
-		NOT = {
+		NOT = { 
+			exists = ETH
 			war = { country = ENG }
 			war = { country = USA }
+		}
+		OR = {
+			flag = "ENGINE:SILENT_EVENT"
+			random = 100
 		}
 	}
 
@@ -633,6 +683,24 @@ event = {
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
+		name = "ACTION_NAME_GREAT"
+		command = { type = belligerence value = -20 }
+		command = { type = event which = 14000040 where = ITA when = 0 }
+	}
+}
+
+
+event = {
+	id = 14000040
+	random = no 
+	country = ITA
+
+	name = EVT_14000040_NAME
+	desc = EVT_14000040_DESC
+	style = 2
+	picture = "ita_conquest_ethiopia"
+
+	action = {
 		name = "ACTION_NAME_GREAT" # Great! 
 		command = { type = dissent value = -5 } #Mussolini is at the peak of his popularity
 		command = { type = local_clrflag which = SanctionsEvt }
@@ -640,11 +708,10 @@ event = {
 		command = { trigger = { local_flag = U41_Puppet } type = make_puppet which = U41 } 
 		command = { trigger = { local_flag = U41_Puppet } type = event which = 14000045 where = REB when = 0 }
 		command = { trigger = { local_flag = U41_Puppet } type = local_clrflag which = U41_Puppet }
-		command = { type = inherit which = ETH value = 0 } 
-		command = { type = belligerence value = -20 } #The game gives Italy ~25 belligerence when annexing Ethiopia, in addition to 10 it has previously. Ridiculous!
+		#command = { type = belligerence value = -20 } #The game gives Italy ~25 belligerence when annexing Ethiopia, in addition to 10 it has previously. Ridiculous!
 		command = { type = local_clrflag which = ETH_dissent }
 		
-		command = { trigger = { ai = yes } type = event which = 2400018 where = -1 when = 0 } #gar_80
+		#command = { trigger = { ai = yes } type = event which = 2400018 where = -1 when = 0 } #gar_80
 		
 		#Voted in favor or supported lifting sanctions
 		command = { type = relation which = ENG value = 10 }
@@ -664,6 +731,61 @@ event = {
 		
 		command = { trigger = { ai = yes } type = activate_division which = 23500	value = 1000 when = 0 where = 7935  }
 		#command = { type = secedeprovince which = U41	value = 7935 when = 2 }
+
+		command = { trigger = { garrison = { country = ETH province = 1033 type = land size = 1 } } type = control which = ETH value = 1033 }
+		command = { trigger = { garrison = { country = ETH province = 1038 type = land size = 1 } } type = control which = ETH value = 1038 }
+		command = { trigger = { garrison = { country = ETH province = 1039 type = land size = 1 } } type = control which = ETH value = 1039 }
+		command = { trigger = { garrison = { country = ETH province = 1042 type = land size = 1 } } type = control which = ETH value = 1042 }
+		command = { trigger = { garrison = { country = ETH province = 1043 type = land size = 1 } } type = control which = ETH value = 1043 }
+		command = { trigger = { garrison = { country = ETH province = 1044 type = land size = 1 } } type = control which = ETH value = 1044 }
+		command = { trigger = { garrison = { country = ETH province = 1045 type = land size = 1 } } type = control which = ETH value = 1045 }
+		command = { trigger = { garrison = { country = ETH province = 1046 type = land size = 1 } } type = control which = ETH value = 1046 }
+		command = { trigger = { garrison = { country = ETH province = 1047 type = land size = 1 } } type = control which = ETH value = 1047 }
+		command = { trigger = { garrison = { country = ETH province = 1048 type = land size = 1 } } type = control which = ETH value = 1048 }
+		command = { trigger = { garrison = { country = ETH province = 1049 type = land size = 1 } } type = control which = ETH value = 1049 }
+		command = { trigger = { garrison = { country = ETH province = 1050 type = land size = 1 } } type = control which = ETH value = 1050 }
+		command = { trigger = { garrison = { country = ETH province = 1051 type = land size = 1 } } type = control which = ETH value = 1051 }
+		command = { trigger = { garrison = { country = ETH province = 1052 type = land size = 1 } } type = control which = ETH value = 1052 }
+		command = { trigger = { garrison = { country = ETH province = 1053 type = land size = 1 } } type = control which = ETH value = 1053 }
+		command = { trigger = { garrison = { country = ETH province = 1054 type = land size = 1 } } type = control which = ETH value = 1054 }
+		command = { trigger = { garrison = { country = ETH province = 2342 type = land size = 1 } } type = control which = ETH value = 2342 }
+		command = { trigger = { garrison = { country = ETH province = 4658 type = land size = 1 } } type = control which = ETH value = 4658 }
+		command = { trigger = { garrison = { country = ETH province = 4659 type = land size = 1 } } type = control which = ETH value = 4659 }
+		command = { trigger = { garrison = { country = ETH province = 4660 type = land size = 1 } } type = control which = ETH value = 4660 }
+		command = { trigger = { garrison = { country = ETH province = 4661 type = land size = 1 } } type = control which = ETH value = 4661 }
+		command = { trigger = { garrison = { country = ETH province = 4662 type = land size = 1 } } type = control which = ETH value = 4662 }
+		command = { trigger = { garrison = { country = ETH province = 4663 type = land size = 1 } } type = control which = ETH value = 4663 }
+		command = { trigger = { garrison = { country = ETH province = 4664 type = land size = 1 } } type = control which = ETH value = 4664 }
+		command = { trigger = { garrison = { country = ETH province = 4665 type = land size = 1 } } type = control which = ETH value = 4665 }
+		command = { trigger = { garrison = { country = ETH province = 4666 type = land size = 1 } } type = control which = ETH value = 4666 }
+		command = { trigger = { garrison = { country = ETH province = 4667 type = land size = 1 } } type = control which = ETH value = 4667 }
+		command = { trigger = { garrison = { country = ETH province = 4668 type = land size = 1 } } type = control which = ETH value = 4668 }
+		command = { trigger = { garrison = { country = ETH province = 4669 type = land size = 1 } } type = control which = ETH value = 4669 }
+		command = { trigger = { garrison = { country = ETH province = 4670 type = land size = 1 } } type = control which = ETH value = 4670 }
+		command = { trigger = { garrison = { country = ETH province = 4671 type = land size = 1 } } type = control which = ETH value = 4671 }
+		command = { trigger = { garrison = { country = ETH province = 4672 type = land size = 1 } } type = control which = ETH value = 4672 }
+		command = { trigger = { garrison = { country = ETH province = 4673 type = land size = 1 } } type = control which = ETH value = 4673 }
+		command = { trigger = { garrison = { country = ETH province = 4674 type = land size = 1 } } type = control which = ETH value = 4674 }
+		command = { trigger = { garrison = { country = ETH province = 4675 type = land size = 1 } } type = control which = ETH value = 4675 }
+		command = { trigger = { garrison = { country = ETH province = 4676 type = land size = 1 } } type = control which = ETH value = 4676 }
+		command = { trigger = { garrison = { country = ETH province = 4677 type = land size = 1 } } type = control which = ETH value = 4677 }
+		command = { trigger = { garrison = { country = ETH province = 4678 type = land size = 1 } } type = control which = ETH value = 4678 }
+		command = { trigger = { garrison = { country = ETH province = 4679 type = land size = 1 } } type = control which = ETH value = 4679 }
+		command = { trigger = { garrison = { country = ETH province = 4680 type = land size = 1 } } type = control which = ETH value = 4680 }
+		command = { trigger = { garrison = { country = ETH province = 4682 type = land size = 1 } } type = control which = ETH value = 4682 }
+		command = { trigger = { garrison = { country = ETH province = 6539 type = land size = 1 } } type = control which = ETH value = 6539 }
+		command = { trigger = { garrison = { country = ETH province = 6540 type = land size = 1 } } type = control which = ETH value = 6540 }
+		command = { trigger = { garrison = { country = ETH province = 6541 type = land size = 1 } } type = control which = ETH value = 6541 }
+		command = { trigger = { garrison = { country = ETH province = 6542 type = land size = 1 } } type = control which = ETH value = 6542 }
+		command = { trigger = { garrison = { country = ETH province = 7346 type = land size = 1 } } type = control which = ETH value = 7346 }
+		command = { trigger = { garrison = { country = ETH province = 7445 type = land size = 1 } } type = control which = ETH value = 7445 }
+		command = { trigger = { garrison = { country = ETH province = 7446 type = land size = 1 } } type = control which = ETH value = 7446 }
+		command = { trigger = { garrison = { country = ETH province = 7447 type = land size = 1 } } type = control which = ETH value = 7447 }
+		command = { trigger = { garrison = { country = ETH province = 7448 type = land size = 1 } } type = control which = ETH value = 7448 }
+		command = { trigger = { garrison = { country = ETH province = 7449 type = land size = 1 } } type = control which = ETH value = 7449 }
+		command = { trigger = { garrison = { country = ETH province = 7935 type = land size = 1 } } type = control which = ETH value = 7935 }
+
+		command = { type = secedeprovince 	which = REB	value = 8004 		when = 2 }
 	}
 }
 
@@ -898,7 +1020,7 @@ event = {
 	style = 2
 	picture = "ita_ethiopia_new_war"
 	
-	date = { day = 1 month = january year = 1936 }
+	date = { day = 1 month = january year = 1938 }
 	offset = 10
 	deathdate = { day = 29 month = december year = 1963 }
 
@@ -1168,7 +1290,7 @@ event = {
 	}
 	decision_trigger = {
 		control = { province = 1046 data = -1 }
-		war = { country = ENG }
+		#war = { country = ENG }
 	}
 	trigger = {
 		#atwar = yes
@@ -1178,9 +1300,10 @@ event = {
 			war = { country = ENG }
 			flag = GAME_VERSION
 		}
+		event = 14000040
 		OR = {
+			war = { country = ENG }
 			NOT = { exists = ETH }
-			region = { region = "Ethiopia" 			country = -3 value = 80 }
 		}
 	}
 
@@ -1230,9 +1353,11 @@ event = {
 		name = ACTION_NAME_GREAT
 		#command = { trigger = { local_flag = war_preparedness } 			type = event which = 3061					  when = 0 where = -1 } #No war preparedness debuff
 		#command = { trigger = { NOT = { local_flag = war_preparedness } }	type = local_setflag which = war_preparedness when = 0 value = 6  } #No war preparedness debuff
-		command = { type = local_setflag which = sliderSet }
-		command = { type = local_setflag which = AllDefense	} #already mobilized
-		command = { type = local_setflag which = TerritorialDefense	} #already mobilized
+		command = { type = local_setflag which = sliderSet 			}
+		command = { type = local_setflag which = always_reinf 		}
+		command = { type = local_setflag which = AllDefense			} #militia already mobilized
+		command = { type = local_setflag which = TerritorialDefense	} #militia already mobilized
+		
 		command = { type = set_domestic which = political_left 		value = 2 }
 		command = { type = set_domestic which = interventionism 	value = 6 }
 		command = { type = set_domestic which = freedom 			value = 2 }
@@ -1422,6 +1547,15 @@ event = {
 		command = { trigger = { NOT = { ai = ENG } } type = military_control which = ENG where = ETH value = 1 }
 
 		command = { type = event which = 9000081 where = -1 when = 0 } #switch to partisan mode
+
+		#Ras Imru held prisoner by the Italians
+		command = { type = sleepminister			which = 245013 }
+		command = { type = sleepminister			which = 245017 }
+		command = { type = sleepminister			which = 245043 }
+
+		command = { type = headofstate				which = 245001 } #Haile Selassie I
+		command = { type = headofgovernment			which = 245014 } #Makonnen Endelkatchew
+		command = { type = ministerofintelligence	which = 245006 } 
 	}
 }
 

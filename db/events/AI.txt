@@ -532,6 +532,7 @@ event = {
 			atwar = yes
 			policy = { type = professional_army value = 5 }
 			local_flag = demilitarized
+			local_flag = always_reinf
 			lost_VP	= { value = 5 }
 		}
 		NOT = { local_flag = reinf }
@@ -575,6 +576,7 @@ event = {
 			atwar = yes
 			policy = { type = professional_army value = 5 }
 			local_flag = demilitarized
+			local_flag = always_reinf
 			NOT = { lost_VP	= { value = 5 } }
 		}
 		NOT = { local_flag = noreinf }
@@ -6092,6 +6094,10 @@ event = {
 			control = { province = 1439 data = -2 }
 			NOT = { war = { country = JAP } }
 			event = { id = 2011000 days = 720 }
+			AND = {
+				flag = { which = GAME_VERSION when = 1 value = 1 }
+				garrison = { country = CHI province = 3751  type = land size = 50 area = 1 }
+			}
 		}
 	}
 
@@ -6383,13 +6389,12 @@ event = {
 event = {
 	id = 2401100
 	random = no 
-	#tag = { ENG VIC GER ITA }
 	tag = { ITA }
 	
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
-		NOT = { local_flag = redeployDisabled }
+		NOT = { exists = ETH }
 		NOT = {
 			war = { country = ENG }
 			war = { country = VIC }
@@ -6405,15 +6410,13 @@ event = {
 	deathdate = { day = 29 month = december year = 1939 }
 
 	action = {
-		command = { type = disable_task 	which = strat_redeploy }
-		command = { type = local_setflag 	which = redeployDisabled }	
+		command = { type = ai which = "nations\ITA_ENG_prep.ai" }
 	}
 }
 
 event = {
 	id = 2401101
 	random = no 
-	#tag = { ENG VIC GER ITA }
 	tag = { ITA }
 	
 	trigger = {	
@@ -6438,6 +6441,7 @@ event = {
 		command = { type = enable_task 		which = strat_redeploy }
 		command = { type = local_clrflag 	which = redeployDisabled }	
 		command = { type = ai which = "nations\ITA_war.ai" }
+		command = { trigger = { ai = yes } type = event which = 2400017 where = -1 when = 0 } #gar_70
 	}
 }
 
@@ -6525,8 +6529,8 @@ event = {
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
-		command = { type = local_setflag which = exp value = 15 }
-		command = { type = ai which = "EXP_15.ai" }
+		command = { type = local_setflag which = exp value = 20 }
+		command = { type = ai which = "EXP_20.ai" }
 		command = { type = ai which = "home_50.ai" } #oversea 2.5
 		command = { type = ai which = "nations\ITA_GRE.ai" }
 	}
@@ -12728,7 +12732,7 @@ event = {
 		trigger = { flag = GAME_VERSION }
 		command = { type = local_setflag which = noExpNOR }
 		command = { type = ai which = "noExpNOR.ai" }
-		command = { type = local_setflag which = evac_rally_prov value = 2276 }
+		command = { type = local_setflag which = evac_rally_prov value = 3297 }
 		command = { type = local_setflag which = evac_dest_prov  value = 5    } #Kirkwall
 		
 		
@@ -12804,7 +12808,7 @@ event = {
 		command = {  												type = ai which = "front_leader.ai" } #front_leader_300
 		#command = { 												type = local_setflag which = no_foreign_garrison value = 2 }
 		command = { 												type = local_setflag which = evac_rally_prov value = 1720 }
-		command = { 												type = local_setflag which = evac_dest_prov  value = 23   } #Plymouth (auto-fallback if lost)
+		command = { 												type = local_setflag which = evac_dest_prov  value = 23   } #Plymouth
 		command = { 												type = event which = 2400040 where = VIC when = 0  } #exp_0
 		command = { 												type = event which = 2400043 where = VIC when = 30 } #exp_30
 		
@@ -12821,6 +12825,8 @@ event = {
 		command = { 												type = add_division value = transport when = 1 }
 		command = { 												type = add_division value = transport when = 1 }
 		command = { 												type = add_division value = transport when = 1 }
+
+		command = { trigger = { NOT = { policy = { type = professional_army value = 6 } } } type = event which = 8300106 where = -1 when = 0 } #General mobilization
 	}
 	action = {
 		trigger = { NOT = { country = ENG } }
@@ -12873,7 +12879,6 @@ event = {
 		command = { trigger = { flag = GAME_VERSION }			type = ai which = "redeployDMiddle.ai" }
 		command = { type = ai which = "redeploy30.ai"		}
 		command = { type = ai which = "front_leader30.ai"	}
-		command = { type = ai which = "nations\ENG_postFrance.ai" }
 	}
 	action = {
 		trigger = { NOT = { country = ENG } }
@@ -12960,25 +12965,25 @@ event = {
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
-		war = { country = ITA }
 		OR = {
-			year = 1942
-			event = { id = 2006012 days = 60 } #two months from italy joining the war
+			year = 1943
+			event = { id = 2002008 days = 90 }  #three months from fall of France
 		}
 		OR = {
 			NOT = { exists = U04 }
 			NOT = { non_aggression = { country = U04 } }
 		}
+		region = { region = "France"	country = -2 data = 1 value = 60	}
 	}
 
 	name = "AI_EVENT"
 	
 	date = { day = 1 month = january year = 1936 }
-	offset = 10
+	offset = 15
 	deathdate = { day = 29 month = december year = 1963 }
 	
 	action = {
-		command = { type = ai which = "nations\ENG_ITA.ai" }
+		command = { type = ai which = "nations\ENG_postFrance.ai" }
 	}
 }
 
@@ -13268,6 +13273,30 @@ event = {
 	}
 }
 
+event = {
+	id = 2401717
+	random = no 
+	tag = { ENG }
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		policy = { type = professional_army value = 2 } 
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 10
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		#ends around july 1940
+		command = { type = build_division which = infantry	when = 6 cost = -6 where = 60 }
+		command = { type = build_division which = infantry	when = 6 cost = -6 where = 60 }
+	}
+}
+
 
 event = {
 	id = 2401720
@@ -13282,7 +13311,7 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 60 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		NOT = { army = 200 }
+		NOT = { army = 300 }
 	}
 
 	name = "AI_EVENT"
@@ -13309,8 +13338,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 50 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 200
-		NOT = { army = 250 }
+		army = 300
+		NOT = { army = 350 }
+		OR = { 
+			year = 1942 
+			NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		}
 	}
 
 	name = "AI_EVENT"
@@ -13337,8 +13370,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 40 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 250
-		NOT = { army = 300 }
+		army = 350
+		NOT = { army = 400 }
+		OR = { 
+			year = 1942 
+			NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		}
 	}
 
 	name = "AI_EVENT"
@@ -13365,8 +13402,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 30 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 300
-		NOT = { army = 350 }
+		army = 400
+		NOT = { army = 450 }
+		OR = { 
+			year = 1942 
+			NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		}
 	}
 
 	name = "AI_EVENT"
@@ -13393,8 +13434,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 25 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 350
-		NOT = { army = 400 }
+		army = 450
+		NOT = { army = 500 }
+		OR = { 
+			year = 1942 
+			NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		}
 	}
 
 	name = "AI_EVENT"
@@ -13421,8 +13466,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 20 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 400
-		NOT = { army = 450 }
+		army = 500
+		NOT = { army = 550 }
+		#OR = { 
+		#	year = 1942 
+		#	NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		#}
 	}
 
 	name = "AI_EVENT"
@@ -13449,8 +13498,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 15 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 450
-		NOT = { army = 500 }
+		army = 550
+		NOT = { army = 600 }
+		#OR = { 
+		#	year = 1942 
+		#	NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		#}
 	}
 
 	name = "AI_EVENT"
@@ -13477,8 +13530,12 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 10 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 500
-		NOT = { army = 550 }
+		army = 600
+		NOT = { army = 650 }
+		#OR = { 
+		#	year = 1942 
+		#	NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		#}
 	}
 
 	name = "AI_EVENT"
@@ -13505,7 +13562,11 @@ event = {
 		NOT = { local_flag = { which = gar when = 0 value = 5 } }
 		NOT = { flag = ENG_invaded }
 		local_flag = garSpec
-		army = 550
+		army = 650
+		#OR = { 
+		#	year = 1942 
+		#	NOT = { garrison = { province = 19 type = land country = -1 size = 100 area = 3 } }
+		#}
 	}
 
 	name = "AI_EVENT"
@@ -13645,12 +13706,10 @@ event = {
 		command = { trigger = { ai = GER ai = ITA NOT = { flag = GAME_VERSION } } type = non_aggression which = ENG where = ITA when = 1 } 
 		command = { trigger = { ai = GER ai = VIC NOT = { flag = GAME_VERSION } } type = non_aggression which = ENG where = VIC when = 1 } 
 		command = { type = local_setflag which = strict_front_release }
-		#command = { type = ai which = "nations\ENG_U04.ai" }
-		#command = { type = event which = 2401738 where = ENG when = 30 }
 		
 		#alt, panic ratio and max_front_ratio change
-		command = { trigger = { ai = ENG } type = ai which = "nations\ENG_U04_alt.ai" }
-		command = { trigger = { ai = ENG } type = event which = 2401738 where = ENG when = 12 }
+		command = { trigger = { ai = ENG } type = ai which = "nations\ENG_U04.ai" }
+		command = { trigger = { ai = ENG } type = event which = 2401738 where = ENG when = 16 }
 	}
 }
 
@@ -14975,9 +15034,9 @@ event = {
 	deathdate = { day = 29 month = january year = 1937 }
 
 	action = {
-		#replacing 28 militia/mobile garrisons with beach garrisons
+		#replacing 24 militia/mobile garrisons with beach garrisons
 		#stronger at defence and won't be taken out even temporarily OR used for invasions
-		command = { type = demobilize	which = militia when = 0 where = 1 	value = -18   }
+		command = { type = demobilize	which = militia when = 0 where = 1 	value = -14   }
 		command = { type = remove_division   which = 23500	value = 501 }
 		command = { type = remove_division   which = 23500	value = 502 }
 		command = { type = remove_division   which = 23500	value = 503 }
@@ -15011,12 +15070,12 @@ event = {
 		command = { type = activate_division which = 23500	value = 1110 when = 0 where = 523	}
 		command = { type = add_corps 	value = land 	where = 525 }
 		command = { type = activate_division which = 23500	value = 1111 when = 0 where = 525	}
-		command = { type = add_corps 	value = land 	where = 534 }
-		command = { type = activate_division which = 23500	value = 1112 when = 0 where = 534	}
+		#command = { type = add_corps 	value = land 	where = 534 }
+		#command = { type = activate_division which = 23500	value = 1112 when = 0 where = 534	}
 		command = { type = add_corps 	value = land 	where = 542 }
 		command = { type = activate_division which = 23500	value = 1113 when = 0 where = 542	}
-		command = { type = add_corps 	value = land 	where = 545 }
-		command = { type = activate_division which = 23500	value = 1114 when = 0 where = 545	}
+		#command = { type = add_corps 	value = land 	where = 545 }
+		#command = { type = activate_division which = 23500	value = 1114 when = 0 where = 545	}
 		command = { type = add_corps 	value = land 	where = 668 }
 		command = { type = activate_division which = 23500	value = 1115 when = 0 where = 668	}
 		command = { type = add_corps 	value = land 	where = 2621 }
@@ -15041,10 +15100,10 @@ event = {
 		command = { type = activate_division which = 23500	value = 1125 when = 0 where = 6546	}
 		command = { type = add_corps 	value = land 	where = 6550 }
 		command = { type = activate_division which = 23500	value = 1126 when = 0 where = 6550	}
-		command = { type = add_corps 	value = land 	where = 6554 }
-		command = { type = activate_division which = 23500	value = 1127 when = 0 where = 6554	}
-		command = { type = add_corps 	value = land 	where = 6555 }
-		command = { type = activate_division which = 23500	value = 1128 when = 0 where = 6555	}
+		#command = { type = add_corps 	value = land 	where = 6554 }
+		#command = { type = activate_division which = 23500	value = 1127 when = 0 where = 6554	}
+		#command = { type = add_corps 	value = land 	where = 6555 }
+		#command = { type = activate_division which = 23500	value = 1128 when = 0 where = 6555	}
 	}
 }
 
@@ -16487,6 +16546,473 @@ event = {
 	}
 }
 
+event = {
+	id = 2404201
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		local_flag = AllDefense
+		local_flag = TerritorialDefense
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 2
+	deathdate = { day = 29 month = january year = 1945 }
+
+	action = {
+		command = { type = demobilize	which = militia 	when = 0 where = 1 	value = -15   }
+		command = { type = demobilize	which = infantry 	when = 0 where = 1 	value = -2    }
+		
+		command = { type = add_corps 	value = land 	where = 915 } 
+		command = { type = activate_division which = 12700	value = 10051 when = 0 where = 915	}
+		command = { type = add_corps 	value = land 	where = 914 } 
+		command = { type = activate_division which = 12700	value = 10052 when = 0 where = 914	}
+		command = { type = add_corps 	value = land 	where = 911 } 
+		command = { type = activate_division which = 12700	value = 10053 when = 0 where = 911	}
+		command = { type = add_corps 	value = land 	where = 910 } 
+		command = { type = activate_division which = 12700	value = 10054 when = 0 where = 910	}
+		command = { type = add_corps 	value = land 	where = 907 } 
+		command = { type = activate_division which = 12700	value = 10055 when = 0 where = 907	}
+		command = { type = activate_division which = 12700	value = 10069 when = 0 where = 907	}
+		command = { type = add_corps 	value = land 	where = 902 } 
+		command = { type = activate_division which = 12700	value = 10056 when = 0 where = 902	}
+		command = { type = add_corps 	value = land 	where = 901 } 
+		command = { type = activate_division which = 12700	value = 10057 when = 0 where = 901	}
+		command = { type = activate_division which = 12700	value = 10070 when = 0 where = 901	}
+		command = { type = add_corps 	value = land 	where = 2899 } 
+		command = { type = activate_division which = 12700	value = 10058 when = 0 where = 2899	}
+		command = { type = add_corps 	value = land 	where = 1800 } 
+		command = { type = activate_division which = 12700	value = 10059 when = 0 where = 1800	}
+		command = { type = add_corps 	value = land 	where = 1799 } 
+		command = { type = activate_division which = 12700	value = 10060 when = 0 where = 1799	}
+		command = { type = add_corps 	value = land 	where = 7282 } 
+		command = { type = activate_division which = 12700	value = 10061 when = 0 where = 7282	}
+		command = { type = add_corps 	value = land 	where = 7283 } 
+		command = { type = activate_division which = 12700	value = 10062 when = 0 where = 7283	}
+		command = { type = add_corps 	value = land 	where = 1798 } 
+		command = { type = activate_division which = 12700	value = 10063 when = 0 where = 1798	}
+		command = { type = add_corps 	value = land 	where = 404 } 
+		command = { type = activate_division which = 12700	value = 10064 when = 0 where = 404	}
+		command = { type = add_corps 	value = land 	where = 1881 } 
+		command = { type = activate_division which = 12700	value = 10065 when = 0 where = 1881	}
+	}
+}
+
+event = {
+	id = 2404211
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 7298	data = -2 } 
+			control = { province = 914	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10051 }
+		command = { type = disorg_division   which = 12700 value = 10051 where = -100 }
+	}
+}
+
+#unlock the territorial garrisons once a neighbouring coastal province is lost
+event = {
+	id = 2404212
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 911	data = -2 } 
+			control = { province = 915	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10052 }
+		command = { type = disorg_division   which = 12700 value = 10052 where = -100 }
+	}
+}
+
+event = {
+	id = 2404213
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 910	data = -2 } 
+			control = { province = 914	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10053 }
+		command = { type = disorg_division   which = 12700 value = 10053 where = -100 }
+	}
+}
+
+event = {
+	id = 2404214
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 907	data = -2 } 
+			control = { province = 911	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10054 }
+		command = { type = disorg_division   which = 12700 value = 10054 where = -100 }
+	}
+}
+
+event = {
+	id = 2404215
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 906	data = -2 } 
+			control = { province = 910	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10055 }
+		command = { type = disorg_division   which = 12700 value = 10055 where = -100 }
+		command = { type = unlock_division	 which = 12700 value = 10069 }
+		command = { type = disorg_division   which = 12700 value = 10069 where = -100 }
+	}
+}
+
+event = {
+	id = 2404216
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 901	data = -2 } 
+			control = { province = 906	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10056 }
+		command = { type = disorg_division   which = 12700 value = 10056 where = -100 }
+	}
+}
+
+event = {
+	id = 2404217
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 900	data = -2 } 
+			control = { province = 902	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10057 }
+		command = { type = disorg_division   which = 12700 value = 10057 where = -100 }
+		command = { type = unlock_division	 which = 12700 value = 10070 }
+		command = { type = disorg_division   which = 12700 value = 10070 where = -100 }
+	}
+}
+
+event = {
+	id = 2404218
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1800	data = -2 } 
+			control = { province = 4605	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10058 }
+		command = { type = disorg_division   which = 12700 value = 10058 where = -100 }
+	}
+}
+
+event = {
+	id = 2404219
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1799	data = -2 } 
+			control = { province = 2899	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10059 }
+		command = { type = disorg_division   which = 12700 value = 10059 where = -100 }
+	}
+}
+
+event = {
+	id = 2404220
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1800	data = -2 } 
+			control = { province = 7282	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10060 }
+		command = { type = disorg_division   which = 12700 value = 10060 where = -100 }
+	}
+}
+
+event = {
+	id = 2404221
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1798	data = -2 } 
+			control = { province = 1799	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10061 }
+		command = { type = disorg_division   which = 12700 value = 10061 where = -100 }
+	}
+}
+
+event = {
+	id = 2404222
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1798	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10062 }
+		command = { type = disorg_division   which = 12700 value = 10062 where = -100 }
+	}
+}
+
+event = {
+	id = 2404223
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 404	data = -2 } 
+			control = { province = 7282	data = -2 } 
+			control = { province = 7283	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10063 }
+		command = { type = disorg_division   which = 12700 value = 10063 where = -100 }
+	}
+}
+
+event = {
+	id = 2404224
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 1798	data = -2 } 
+			control = { province = 1881	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10064 }
+		command = { type = disorg_division   which = 12700 value = 10064 where = -100 }
+	}
+}
+
+event = {
+	id = 2404225
+	random = no 
+	country = ENG
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		event = 2404201
+		OR = {
+			control = { province = 404	data = -2 } 
+			control = { province = 7360	data = -2 } 
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = unlock_division	 which = 12700 value = 10065 }
+		command = { type = disorg_division   which = 12700 value = 10065 where = -100 }
+	}
+}
+
 #auto-invasions
 #####################################################################
 #AI historic naval invasions
@@ -16529,7 +17055,8 @@ event = {
 		command = { 										type = remove_division 					which = 12700 value = 2 }		#1st Infantry Division
 		command = { trigger = { event = 2401860 }			type = remove_division 					which = 14800 value = 885 }		#1st Infantry Division
 		
-		command = { type = ai which = "EXP_15.ai" }
+		command = { type = ai which = "EXP_20.ai" }
+		command = { type = local_setflag when = 0	which = exp	value = 20	}
 		
 		#Adrian Carton de Wiart (10053) / Pierse Joseph Mackesy (?) Claude Auchinleck (10012) / Bernard Charles Tolver Paget (10200)
 		command = { type = add_corps which = "Mauriceforce Expeditionary Force" value = land when = 10053 where = 2276 }  # Wiart
@@ -16537,11 +17064,11 @@ event = {
 		command = { type = add_corps which = "Sickleforce Expeditionary Force" value = land when = 10200 where = 2276 }  # Paget
 		command = { type = activate_division which = 12700 value = 811 where = 2276 when = 1 } #49th 'West Riding' Division
 		command = { type = add_corps which = "Rupertforce Expeditionary Force" value = land when = 10012 where = 2276 } # Mackesy
-		command = { type = activate_division which = 12700 value = 10022 where = 2276 when = 1 } #1st Infantry Division
+		command = { type = activate_division which = 12700 value = 812 where = 2276 when = 1 } #1st Infantry Division
 		
 		command = { type = disorg_division   which = 12700 value = 810 where = -100 }
 		command = { type = disorg_division   which = 12700 value = 811 where = -100 }
-		command = { type = disorg_division   which = 12700 value = 10022 where = -100 }
+		command = { type = disorg_division   which = 12700 value = 812 where = -100 }
 		
 		command = { trigger = { ai = VIC } type = event which = 2405001 where = VIC when = 0 }
 		command = { trigger = { ai = NOR } type = event which = 2400184 where = NOR when = 0 } #redeploydisable
@@ -18806,7 +19333,7 @@ event = {
 		alliance 	= { country = ITA }
 		war 		= { country = ENG }
 		OR = {
-			region = { region = "Libya" country = -2 data = 1 value = 16 } #0.16*50=8 provinces
+			region = { region = "Libya" country = -2 data = 1 value = 18 } #0.18*50=9 provinces
 			war = { country = ENG country = IRQ }
 			event = 2002084
 		}

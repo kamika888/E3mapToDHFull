@@ -2233,7 +2233,7 @@ landunit =
 		date  = {  year = 1936 month = january day = 28  } 
 	} 
 	division_development = {
-		name  = "Royal Marine Division" 
+		name  = "1st Royal Marines Division" 
 		type  = marine 
 		model = 2 
 		cost  = 5 
@@ -2415,6 +2415,28 @@ landunit =
 	landdivision = { dormant = yes id = { type = 12700 id = 10036 }  name = "36. Home Guard"  type = garrison model = 4 extra = artillery brigade_model = 7 strength = 50 locked = yes }
 	landdivision = { dormant = yes id = { type = 12700 id = 10037 }  name = "37. Home Guard"  type = garrison model = 4 extra = artillery brigade_model = 7 strength = 50 locked = yes }
 
+	#Egypt
+	landdivision = { dormant = yes id = { type = 12700 id = 10051 }  name = "1. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10052 }  name = "2. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10053 }  name = "3. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10054 }  name = "4. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10055 }  name = "5. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10056 }  name = "6. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10057 }  name = "7. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10058 }  name = "8. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10059 }  name = "9. Egypt Guard"		type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10060 }  name = "10. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10061 }  name = "11. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10062 }  name = "12. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10063 }  name = "13. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10064 }  name = "14. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10065 }  name = "15. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10066 }  name = "16. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10067 }  name = "17. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10068 }  name = "18. Palestine Guard"	type = militia	model = 4 strength = 10 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10069 }  name = "10. Egypt Guard"		type = infantry	model = 4 strength = 100 locked = yes }
+	landdivision = { dormant = yes id = { type = 12700 id = 10070 }  name = "11. Egypt Guard"		type = infantry	model = 4 strength = 100 locked = yes }
+
 	#2405000 Wilfred
 	landdivision = { dormant = yes id = { type = 12700 id = 810 }  name = "5th 'Globe Trotters' Division" 		type = infantry 	model = 10 											}
 	landdivision = { dormant = yes id = { type = 12700 id = 811 }  name = "49th 'West Riding' Division"  		type = infantry 	model = 10 											}
@@ -2452,7 +2474,7 @@ landunit =
 	landdivision = { dormant = yes id = { type = 14800 id = 885 }  name = "1st Infantry Division"				type = infantry		model = 11 										 	} 
 	
 	#2405070 Valentine
-	landdivision = { dormant = yes id = { type = 14800 id = 900 }  name = "Royal Marines Division"				type = marine		model = 4 	strength = 80							} 
+	landdivision = { dormant = yes id = { type = 14800 id = 900 }  name = "1st Royal Marines Division"				type = marine		model = 4 	strength = 80							} 
 	landdivision = { dormant = yes id = { type = 14800 id = 901 }  name = "Faroe Island Garrison"				type = garrison		model = 5 	strength = 50							} 
 	landdivision = { dormant = yes id = { type = 14800 id = 902 }  name = "Greenland Force"						type = militia		model = 5 	strength = 50							} 
 	
