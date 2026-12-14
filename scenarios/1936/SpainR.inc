@@ -5,7 +5,7 @@
 country =
 { tag                    = SPR
   regular_id             = SPA
-  ai_settings			 = { flags = { RESInit = 1 WARDebt = 5 ideology = 5 } }
+  ai_settings			 = { flags = { RESInit = 1 WARDebt = 5 ideology = 5 war_preparedness = 4 } }
   intrinsic_gov_type     = left_wing_radical
 	manpower               = 30 
 	# Resource Reserves 

@@ -119,7 +119,7 @@ When parsing entries within `command = { ... }`, the following offsets are assig
 
 | Field Offset | Parameter Token | Token ID | Decompiled Parsing Logic |
 |---|---|---|---|
-| `+0x00` | `type` | Token `0x0c0` (192) | Resolves command type string to internal command ID (`0x000`â€“`0x13d`). |
+| `+0x00` | `type` | Token `0x0c0` (192) | Resolves command type string to internal command ID (`0x000`–`0x13d`). |
 | `+0x28` | `which` (string) | Token `0x14e` (334) | Reads string or integer into string buffer (`FUN_0070b810`). Defaults to `0` / empty string. |
 | `+0x30` | `which` (integer) | Token `0x14e` (334) | Reads integer target/value. Defaults to `0` or `-1`. |
 | `+0x34` | `value` | Token `0x18c` (396) | Reads numeric value parameter. |
@@ -128,9 +128,9 @@ When parsing entries within `command = { ... }`, the following offsets are assig
 #### Validation Rules on Closing Brace (`}`)
 When the command block terminates, `FUN_0070c2b0` performs validation checks. Crucially, **parameters like `which` and `value` are only mandatory for a small subset of commands**:
 * `0x130` (`trade`): Enforces valid trading partner.
-* `0x77`â€“`0x79` (`build_cost`, `build_time`, `manpower`): Enforces unit type specification.
+* `0x77`–`0x79` (`build_cost`, `build_time`, `manpower`): Enforces unit type specification.
 * `0xd8` (`switch`): Checks that the AI file actually exists on disk.
-* `0x1b`â€“`0x1d` (`province`, `area`, `region`): Checks geographical target IDs.
+* `0x1b`–`0x1d` (`province`, `area`, `region`): Checks geographical target IDs.
 
 For generic commands (such as `songs`, `protect`, etc.), `which` is **completely optional**. Omitting `which` leaves the struct field initialized to empty and produces **zero validation errors**.
 
@@ -358,15 +358,39 @@ cross-checked against `db/units/divisions/*.txt` values inside real saves.
 | 9 | `+0x110` | `0xC1` (`maxspeed`) | Movement speed. | `0` |
 | 10 | `+0x114` | `0xCC` (`airdefence`) | Air defence. | `0` |
 | 11 | `+0x118` | `0xD0` (`airattack`) | Air attack. | `0` |
-| 12 | `+0x11C` | **no token exists** | **Never written by any key and never non-zero in 853,817 saved arrays.** | `0` |
-| 13 | `+0x120` | *(model apply)* | Out-of-supply combat penalty pair, `-0.1` typical. | `0` |
-| 14 | `+0x124` | *(model apply)* | Out-of-fuel combat penalty pair, `-0.3` typical. | `0` |
+| 12 | `+0x11C` | *(model apply, token `0x584`)* | **`out_of_fuel_speed`** (model `+0xC6`). Always `0` in base WWII saves only because stock models default it to `0`, but **live gameplay state**: overwritten on every division upgrade in `CDivision::ApplyModel` (`FUN_004fcfd0` @ `0x004FD0AF`/`0x004FD1B1`), modified by tech `case 0x22` (`FUN_0048b990`), read in the out-of-fuel movement speed clamp (`0x0050841E`/`0x0050842F`) when `flag` bit 3 (`+0x157`) is set, and copied in `FUN_00455cd0` (`0x00455D8F`). **Not free.** | `0` |
+| 13 | `+0x120` | *(model apply, token `0x587`)* | **`no_fuel_combat_mod`** (model `+0xCA`), `-0.1` / `-0.3` typical. | `0` |
+| 14 | `+0x124` | *(model apply, token `0x586`)* | **`no_supplies_combat_mod`** (model `+0xCE`), `-0.1` / `-0.3` typical. | `0` |
 | 15 | `+0x128` | *(model record `+0x38`)* | `upgrade_cost_factor`. | `1.0` |
 | 16 | `+0x12C` | *(model record `+0x34`)* | `upgrade_time_factor`. | `1.0` |
 
-Slots 13 and 14 arrive through the model-apply path, not through keys; their values match the
-`no_supplies_combat_mod` / `no_fuel_combat_mod` model fields, but which is which has not been
-proven.
+Slots 12, 13, and 14 arrive through the model-apply path (`FUN_004fcfd0` reading model offsets `+0xC6`, `+0xCA`, `+0xCE`, populated by `FUN_004f7a80` cases `0x584`, `0x587`, `0x586`), not through division save keys.
+
+#### `flag` - 32-bit integer bitmask (token `0x3D6`), low 16 bits unpacked to `+0x154..+0x163`
+
+Every `division = { }` and SR `landdivision = { }` block serializes `flag = <int>` via `FUN_0054F830` (`0x005501F5`..`0x00550211`) and parses it via `FUN_00552C70` (`case 0x3D6`, `0x00553422`..`0x00553455`). Retail calls `atoi` (`0x007a7b3c`) into a full signed 32-bit integer `eax`, then loops strictly `for (ecx = 0; ecx < 0x10; ++ecx)` testing bit `ecx` and setting `byte [CDivision + 0x154 + ecx] = 1`.
+
+| Bit | Mask | Offset | Key / Source | Meaning |
+|---|---|---|---|---|
+| 0 | `0x0001` | `+0x154` | `dormant` (`0x3E0`) | Division is dormant (inactive until woken by event) |
+| 1 | `0x0002` | `+0x155` | `locked` (`0x129`) | Division is locked in place (cannot move) |
+| 2 | `0x0004` | `+0x156` | *(runtime, `FUN_00503610`)* | **Out of supplies** (`supplyconsumption` unsatisfied) |
+| 3 | `0x0008` | `+0x157` | *(runtime, `FUN_00503610`)* | **Out of fuel/oil** (`fuelconsumption` unsatisfied; activates `all[12]` `out_of_fuel_speed` clamp) |
+| 4 | `0x0010` | `+0x158` | `can_upgrade` (`0x4A7`) | Upgrades enabled (ctor default = `1`) |
+| 5 | `0x0020` | `+0x159` | `can_reinforce` (`0x4A8`) | Reinforcements enabled (ctor default = `1`) |
+| 6 | `0x0040` | `+0x15A` | `prioritized` (`0x4A6`) | Prioritized for reinforcements/upgrades (also cleared on SR arrival in `FUN_00484810`) |
+| 7 | `0x0080` | `+0x15B` | *(runtime, `0x004FBFAC`)* | **Nuclear bomb attached** (air/rocket division; decrements/increments `[CCountry + 0x4652]`) |
+| 8 | `0x0100` | `+0x15C` | *(derived from `mod[1]`)* | **Rocket / flying bomb** (`sub_type == 19` or `20`) |
+| 9 | `0x0200` | `+0x15D` | *(derived from `mod[1]`)* | **Aircraft carrier** (`sub_type == 26` `carrier` or `27` `escort_carrier`) |
+| 10 | `0x0400` | `+0x15E` | *(derived from `mod[1]`)* | **Submarine** (`sub_type == 28` `submarine` or `29` `nuclear_submarine`) |
+| 11 | `0x0800` | `+0x15F` | *(derived from `mod[1]`)* | **Land division** (`sub_type < 12`) |
+| 12 | `0x1000` | `+0x160` | *(derived from `mod[1]`)* | **Air division** (`12 <= sub_type <= 20`) |
+| 13 | `0x2000` | `+0x161` | *(derived from `mod[1]`)* | **Naval division** (`sub_type >= 21` and `!= 0x8C`) |
+| 14 | `0x4000` | `+0x162` | *(derived from `mod[0]`)* | **Standalone brigade / no division type** (`mod[0] == 0x8C` / `140`) |
+| 15 | `0x8000` | `+0x163` | *(model `+0xBC`, token `0x580`)* | **`upgrade_time_boost`** (from division model definition) |
+| **16..30** | `0x00010000`..`0x40000000` | *(ignored by retail)* | **High bits of 32-bit `atoi` result** | **15 free retail-compatible bits.** Retail parses the full 32-bit integer without error and stops at `ecx < 0x10` (zero memory writes, zero overflow, zero `savedebug.txt` errors). Keep bit 31 clear so the integer stays positive. Works identically for both fielded `division = { }` and SR `landdivision = { }`. Retail re-saving cleanly strips bits `16..30`. *(Patch 45 reserves bits `16..18`, paired in RAM with unused `#pragma pack(2)` compiler padding byte `CBaseDivision + 0x231` / `+0x21F` from `+0x12`.)* |
+
+Typical infantry division `flag = 34864` (`0x8830`) = `upgrade_time_boost` (`0x8000`) | `is_land` (`0x0800`) | `can_reinforce` (`0x0020`) | `can_upgrade` (`0x0010`).
 
 #### `land` - 13 floats at `+0x2CC`
 
@@ -397,7 +421,9 @@ art/eng/at/aa assignment cannot be distinguished from data - only their position
 | `land[7..10]` `+0x2E8..0x2F4` | yes, `0` in 658,724 / 658,724 | They feed the speed formula; a non-zero cap clamps movement speed. |
 | `land[12]` `+0x2FC` | no, `0`/`1` | Combat-relevant "has artillery" marker. |
 | `land[11]` `+0x2F8` | no | Carries real state, writer unknown. |
-| `all[12]` `+0x11C` | yes, `0` in 853,817 / 853,817 | No key writes it and no save contains anything else. **The only apparent spare slot** - but absence of a parser key is not proof that no gameplay code reads it. |
+| `all[12]` `+0x11C` | yes, `0` in 853,817 / 853,817 | **Not free.** Live `out_of_fuel_speed` model stat (`token 0x584`, model `+0xC6`): overwritten on division upgrade (`FUN_004fcfd0`), modified by tech `case 0x22` (`FUN_0048b990`), and read as an out-of-fuel movement speed clamp (`0x0050841E`). |
+| `flag` bits `0..15` `+0x154..+0x163` | varies | All 16 low bits are active gameplay flags (see table above). |
+| `flag` bits `16..30` | always `0` in retail | **Free (15 bits).** Parsed as a 32-bit int by `atoi` and ignored by retail's `ecx < 0x10` loop; zero errors and zero memory writes in retail. |
 
 ---
 
@@ -406,15 +432,17 @@ art/eng/at/aa assignment cannot be distinguished from data - only their position
 1. **Never add a keyword inside `division = { }`.** It is a parse error in retail. If a payload
    must ride in the block, it has to occupy an existing numeric slot (see below), not a new key.
 2. **Carriers, in order of preference:**
-   * A **spare numeric array slot** (`all[12]`, `+0x11C`) - the writer already dumps all 17 floats
-     verbatim and the loader reads 17 back into the same offsets, so a value there round-trips
-     through both binaries with zero engine changes.
-   * An **extra array element** appended to `all` - only survivable if the write order places `all`
-     *before* `mod` (today's retail writer emits `flag, mod, all, land`, so an 18th `all` value is
-     applied after the unit type has been read and therefore clobbers `mod[0]`). Requires a writer
-     reordering in any custom binary plus a bounded reader, and retail re-saves will drop the
-     value.
-   * The `landunit`-level namespace (silent) for genuinely optional hints that may be discarded.
+   * **High bits `16..30` of `flag` (`token 0x3D6`)** (recommended) - retail parses `flag` as a full
+     32-bit signed integer via `atoi` and only unpacks bits `0..15` (`ecx < 0x10`). Bits `16..30`
+     produce zero errors, zero overflows, and zero gameplay side effects in retail, and work
+     identically for both fielded `division = { }` and SR `landdivision = { }` blocks. In RAM, pair
+     with verified unused `#pragma pack(2)` alignment padding byte `CBaseDivision + 0x231` (or
+     `+0xE7`). Retail re-saving cleanly strips bits `16..30` back to `0`.
+   * An **extra array element** appended to `all` (fallback only) - only survivable if the write
+     order places `all` *before* `mod` (today's retail writer emits `flag, mod, all, land`, so an
+     18th `all` value clobbers `mod[0]`). Requires writer reordering plus a bounded reader.
+   * The `landunit`-level namespace (silent) for genuinely optional army-level hints that do not
+     need to survive Strategic Redeployment (`landdivision = { }` has no `landunit` wrapper).
 3. **Never append to `mod`.** The 10th int lands on `+0x154`, the first byte of the 16-byte `flag`
    bitfield (`flag` is decoded as 16 individual bytes at `+0x154..+0x163`), so the value would be
    silently reinterpreted as flag bits rather than stored.

@@ -6,7 +6,7 @@ country =
 { tag                    = SPA
   regular_id             = SPR
   puppet				 = SPR
-  ai_settings			 = { flags = { WARDebt = 5 MOB_level = 3 ShadowState = 1 ideology = 3 } }
+  ai_settings			 = { flags = { WARDebt = 5 MOB_level = 3 ideology = 3 war_preparedness = 4 ShadowState = 1 } }
   intrinsic_gov_type     = fascist
 	manpower               = 3 
 	# Resource Reserves 
