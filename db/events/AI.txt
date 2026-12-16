@@ -11947,15 +11947,22 @@ event = {
 		local_flag = AllInit
 		war = { country = SPR }
 		OR = {
-			event = 2003011 #Treaty of Munich
-			year = 1939
+			AND = {
+				year = 1939
+				control = { province = 357 data = -3 }
+				control = { province = 356 data = -3 }
+			}
+			AND = {
+				year = 1939
+				month = 3
+			}
 		}
 	}
 
 	name = "AI_EVENT"
 	
 	date = { day = 1 month = january year = 1936 }
-	offset = 15
+	offset = 7
 	deathdate = { day = 29 month = december year = 1963 }
 
 	action = {
@@ -11968,6 +11975,174 @@ event = {
 		command = { type = local_setflag which = FrontAILock }
 		command = { type = ai which = "nations\SPA_1939.ai" }
 		command = { type = ai which = "airLand.ai" }
+	}
+}
+
+#Phase 2: 1937 Northern Campaign (East->West) once core centers & N-S corridor are stable
+event = {
+	id = 2401618
+	random = no
+	country = SPA
+
+	trigger = {
+		ai = yes
+		local_flag = AllInit
+		war = { country = SPR }
+		NOT = { event = 2401602 }
+		control = { province = 347  data = -3 }
+		control = { province = 330  data = -3 }
+		control = { province = 338  data = -3 }
+		control = { province = 343  data = -3 }
+		control = { province = 3198 data = -3 }
+		OR = {
+			control = { province = 7127 data = -2 }
+			control = { province = 331  data = -2 }
+			control = { province = 1726 data = -2 }
+			control = { province = 3180 data = -2 }
+			control = { province = 332  data = -2 }
+		}
+	}
+
+	name = "AI_EVENT"
+
+	date = { day = 1 month = february year = 1937 }
+	offset = 7
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = ai which = "nations\SPA_north.ai" }
+	}
+}
+
+#Phase 2b: Consolidate once Republican North has fallen before Phase 3 (Mar 1938)
+event = {
+	id = 2401620
+	random = no
+	country = SPA
+
+	trigger = {
+		ai = yes
+		local_flag = AllInit
+		war = { country = SPR }
+		NOT = { event = 2401619 }
+		NOT = { event = 2401602 }
+		control = { province = 334  data = -3 }
+		control = { province = 3178 data = -3 }
+		control = { province = 7119 data = -3 }
+		control = { province = 7127 data = -3 }
+		control = { province = 331  data = -3 }
+		control = { province = 1726 data = -3 }
+		control = { province = 3180 data = -3 }
+		control = { province = 332  data = -3 }
+	}
+
+	name = "AI_EVENT"
+
+	date = { day = 1 month = march year = 1937 }
+	offset = 7
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = ai which = "nations\SPA_consolidate.ai" }
+	}
+}
+
+#Phase 3: Aragon cutoff & Catalonia campaign once the Republican North has fallen
+event = {
+	id = 2401619
+	random = no
+	country = SPA
+
+	trigger = {
+		ai = yes
+		local_flag = AllInit
+		war = { country = SPR }
+		NOT = { event = 2401602 }
+		control = { province = 347  data = -3 }
+		control = { province = 330  data = -3 }
+		control = { province = 7127 data = -3 }
+		control = { province = 331  data = -3 }
+		control = { province = 1726 data = -3 }
+		control = { province = 3180 data = -3 }
+		control = { province = 332  data = -3 }
+		OR = {
+			control = { province = 357  data = -2 }
+			control = { province = 356  data = -2 }
+			control = { province = 3189 data = -2 }
+		}
+	}
+
+	name = "AI_EVENT"
+
+	date = { day = 1 month = july year = 1938 }
+	offset = 7
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = ai which = "nations\SPA_catalonia.ai" }
+	}
+}
+
+#Raise STEM evacuation modifier on GAME_VERSION for Spanish Civil War factions (incl. pre-saved SCW.eug)
+event = {
+	id = 2401621
+	random = no
+	persistent = yes
+	tag = { SPA SPR U52 U69 EUS }
+
+	trigger = {
+		flag = GAME_VERSION
+		local_flag = AllInit
+		NOT = { local_flag = stem35 }
+		OR = {
+			war = { country = SPA }
+			war = { country = SPR }
+		}
+	}
+
+	name = "AI_EVENT"
+
+	date = { day = 1 month = july year = 1936 }
+	offset = 3
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = local_setflag which = stem_evac_modifier when = 0 value = 35 }
+		command = { type = local_setflag which = stem35 }
+	}
+}
+
+#Early SCW SPA reinforcement stabilization (150 days from outbreak, symmetric for AI & Human)
+event = {
+	id = 2401622
+	random = no
+	country = SPA
+
+	trigger = {
+		war = { country = SPR }
+	}
+
+	name = "AI_EVENT"
+
+	date = { day = 1 month = july year = 1936 }
+	offset = 3
+	deathdate = { day = 1 month = december year = 1936 }
+
+	action = {
+		command = { type = repair_mod when = 0 value = 55 }
+		command = { type = event which = 2401623 where = SPA when = 150 }
+	}
+}
+
+event = {
+	id = 2401623
+	random = no
+	country = SPA
+
+	name = "AI_EVENT"
+
+	action = {
+		command = { type = repair_mod when = 0 value = -55 }
 	}
 }
 
@@ -12072,12 +12247,22 @@ event = {
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
-		control = { province = 357 data = -1 }
 		AND = {
 			control = { province = 355  data = -2 }
 			control = { province = 3187 data = -2 }
 			control = { province = 1734 data = -2 }
 			control = { province = 7112 data = -2 }
+		}
+		OR = {
+			AND = {
+				NOT = { flag = GAME_VERSION }
+				control = { province = 357 data = -1 }
+			}
+			AND = {
+				flag = GAME_VERSION
+				area = { area = "Catalonia" country = -3 data = 1 value = 1 }
+				NOT = { area = { area = "Catalonia" country = -3 data = 1 value = 25 } }
+			}
 		}
 	}
 
@@ -12129,15 +12314,15 @@ event = {
 		command = { trigger = { flag = { which = sprCAT when = 1 value = 4  } }							type = add_division					value = infantry	when = 7  } 
 		command = { trigger = { flag = { which = sprCAT when = 1 value = 5  } }							type = add_division					value = infantry	when = 7  } 
 		command = { trigger = { flag = { which = sprCAT when = 1 value = 6  } }							type = add_division					value = militia		when = 4  } 
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 7  } }							type = add_division					value = infantry	when = 7  } 
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 8  } }							type = add_division					value = infantry	when = 7  } 
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 9  } }							type = add_division					value = militia		when = 4  } 
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 10 } }							type = add_division					value = infantry	when = 7  }	
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 11 } }							type = add_division					value = infantry	when = 7  }	
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 12 } }							type = add_division					value = militia		when = 4  } 
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 13 } }							type = add_division					value = infantry	when = 7  }	
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 14 } }							type = add_division					value = infantry	when = 7  }	
-		command = { trigger = { flag = { which = sprCAT when = 1 value = 15 } }							type = add_division					value = militia		when = 7  }	
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 7  } }	type = add_division					value = infantry	when = 7  } 
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 8  } }	type = add_division					value = infantry	when = 7  } 
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 9  } }	type = add_division					value = militia		when = 4  } 
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 10 } }	type = add_division					value = infantry	when = 7  }	
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 11 } }	type = add_division					value = infantry	when = 7  }	
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 12 } }	type = add_division					value = militia		when = 4  } 
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 13 } }	type = add_division					value = infantry	when = 7  }	
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 14 } }	type = add_division					value = infantry	when = 7  }	
+		command = { trigger = { NOT = { flag = GAME_VERSION } flag = { which = sprCAT when = 1 value = 15 } }	type = add_division					value = militia		when = 7  }	
 	}
 }
 
