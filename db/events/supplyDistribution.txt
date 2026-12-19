@@ -2184,7 +2184,7 @@ event = {
 
 ####################################
 # to UK
-# ENG, SPR, CAN, AST, U02, SAF, BEL, HOL
+# VIC, SPR, CAN, AST, U02, SAF, BEL, HOL
 ####################################
 
 
@@ -5497,13 +5497,10 @@ event = {
 	id = 4000407
 	random = no 
 	persistent = yes
-	#tag = { TUR OTT }
+	tag = { TUR }
 
 	trigger = {
-		OR = {
-			country = TUR
-			country = OTT
-		}
+		#country = TUR
 		ai = yes
 		atwar = yes
 		alliance = { country = GER }
@@ -5647,18 +5644,166 @@ event = {
 	}
 }
 
-
 event = { 
 	id = 4000408
 	random = no 
 	persistent = yes
-	#tag = { SWE SCA }
+	tag = { OTT }
 
 	trigger = {
+		#country = OTT
+		ai = yes
+		atwar = yes
+		alliance = { country = GER }
+		ai = GER
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
 		OR = {
-			country = SWE
-			country = SCA
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_GER_from_OTT_5 }
+				ic = 10
+				army = { size = 20 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_GER_from_OTT_10 }
+				ic = 20
+				army = { size = 40 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_GER_from_OTT_20 }
+				ic = 40
+				army = { size = 50 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_GER_from_OTT_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_GER_from_OTT_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_GER_from_OTT_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_GER_from_OTT_5
+				NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_GER_from_OTT_10
+				NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_GER_from_OTT_20
+				NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_GER_from_OTT_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_GER_from_OTT_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_GER_from_OTT_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
 		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = event which = 4001000 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = setflag which = exp_GER_from_OTT_5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = event which = 4001001 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = setflag which = exp_GER_from_OTT_10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = event which = 4001001 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = setflag which = exp_GER_from_OTT_20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = event which = 4001002 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_GER_from_OTT_40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = event which = 4001003 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_GER_from_OTT_80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = event which = 4001004 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_OTT_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_GER_from_OTT_160 }
+		
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = event which = 4001005 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_GER_from_OTT_5 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_GER_from_OTT_10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_GER_from_OTT_20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = event which = 4001007 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_GER_from_OTT_40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = event which = 4001008 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_GER_from_OTT_80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = event which = 4001009 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_GER_from_OTT_160 }
+		
+		command = { type = setflag which = OTT_to_GER }
+	}
+}
+
+
+event = { 
+	id = 4000409
+	random = no 
+	persistent = yes
+	tag = { SWE }
+
+	trigger = {
+		#country = SWE
 		ai = yes
 		atwar = yes
 		alliance = { country = GER }
@@ -5799,6 +5944,157 @@ event = {
 		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_GER_from_SWE_160 }
 		
 		command = { type = setflag which = SWE_to_GER }
+	}
+}
+
+event = { 
+	id = 4000410
+	random = no 
+	persistent = yes
+	tag = { SCA }
+
+	trigger = {
+		#country = SCA
+		ai = yes
+		atwar = yes
+		alliance = { country = GER }
+		ai = GER
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
+		OR = {
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_GER_from_SCA_5 }
+				ic = 10
+				army = { size = 20 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_GER_from_SCA_10 }
+				ic = 20
+				army = { size = 40 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_GER_from_SCA_20 }
+				ic = 40
+				army = { size = 50 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_GER_from_SCA_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_GER_from_SCA_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_GER_from_SCA_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_GER_from_SCA_5
+				NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_GER_from_SCA_10
+				NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_GER_from_SCA_20
+				NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_GER_from_SCA_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_GER_from_SCA_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_GER_from_SCA_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
+		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = event which = 4001000 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = setflag which = exp_GER_from_SCA_5 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = event which = 4001001 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = setflag which = exp_GER_from_SCA_10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = event which = 4001001 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = setflag which = exp_GER_from_SCA_20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = event which = 4001002 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_GER_from_SCA_40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = event which = 4001003 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_GER_from_SCA_80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = event which = 4001004 where = GER when = 0 }
+		command = { trigger = { NOT = { flag = exp_GER_from_SCA_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_GER_from_SCA_160 }
+		
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = event which = 4001005 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_GER_from_SCA_5 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_GER_from_SCA_10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_GER_from_SCA_20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = event which = 4001007 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_GER_from_SCA_40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = event which = 4001008 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_GER_from_SCA_80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = event which = 4001009 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_GER_from_SCA_160 }
+		
+		command = { type = setflag which = SCA_to_GER }
 	}
 }
 
@@ -6331,13 +6627,10 @@ event = {
 	id = 4000427
 	random = no 
 	persistent = yes
-	#tag = { TUR OTT }
+	#tag = { TUR }
 
 	trigger = {
-		OR = {
-			country = TUR
-			country = OTT
-		}
+		country = TUR
 		flag = TUR_to_GER
 		NOT = {
 			AND = {
@@ -6400,18 +6693,85 @@ event = {
 	}
 }
 
-
 event = { 
 	id = 4000428
 	random = no 
 	persistent = yes
-	#tag = { SWE SCA }
+	#tag = { OTT }
 
 	trigger = {
-		OR = {
-			country = SWE
-			country = SCA
+		country = OTT
+		flag = OTT_to_GER
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = GER }
+				ai = GER
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
 		}
+		
+		OR = {
+			flag = exp_GER_from_OTT_5
+			flag = exp_GER_from_OTT_10
+			flag = exp_GER_from_OTT_20
+			flag = exp_GER_from_OTT_40
+			flag = exp_GER_from_OTT_80
+			flag = exp_GER_from_OTT_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_GER_from_OTT_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 } type = event which = 4001005 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 } type = clrflag which = exp_GER_from_OTT_5 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 } type = clrflag which = exp_GER_from_OTT_10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 } type = clrflag which = exp_GER_from_OTT_20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 } type = event which = 4001007 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 } type = clrflag which = exp_GER_from_OTT_40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 } type = event which = 4001008 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 } type = clrflag which = exp_GER_from_OTT_80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 } type = event which = 4001009 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 } type = clrflag which = exp_GER_from_OTT_160 }
+		
+		command = { type = clrflag which = OTT_to_GER }
+	}
+}
+
+
+event = { 
+	id = 4000429
+	random = no 
+	persistent = yes
+	#tag = { SWE }
+
+	trigger = {
+		country = SWE
 		flag = SWE_to_GER
 		NOT = {
 			AND = {
@@ -6471,6 +6831,76 @@ event = {
 		command = { trigger = { flag = exp_GER_from_SWE_160 } type = clrflag which = exp_GER_from_SWE_160 }
 		
 		command = { type = clrflag which = SWE_to_GER }
+	}
+}
+
+event = { 
+	id = 4000430
+	random = no 
+	persistent = yes
+	#tag = { SCA }
+
+	trigger = {
+		country = SCA
+		flag = SCA_to_GER
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = GER }
+				ai = GER
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
+		}
+		
+		OR = {
+			flag = exp_GER_from_SCA_5
+			flag = exp_GER_from_SCA_10
+			flag = exp_GER_from_SCA_20
+			flag = exp_GER_from_SCA_40
+			flag = exp_GER_from_SCA_80
+			flag = exp_GER_from_SCA_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_GER_from_SCA_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 } type = event which = 4001005 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 } type = clrflag which = exp_GER_from_SCA_5 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 } type = clrflag which = exp_GER_from_SCA_10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 } type = event which = 4001006 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 } type = clrflag which = exp_GER_from_SCA_20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 } type = event which = 4001007 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 } type = clrflag which = exp_GER_from_SCA_40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 } type = event which = 4001008 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 } type = clrflag which = exp_GER_from_SCA_80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 } type = event which = 4001009 where = GER when = 0 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 } type = clrflag which = exp_GER_from_SCA_160 }
+		
+		command = { type = clrflag which = SCA_to_GER }
 	}
 }
 
@@ -6567,7 +6997,6 @@ event = {
 		}
 		AND = {
 			NOT = { exists = SWE }
-			NOT = { exists = SCA }
 			OR = {
 				flag = exp_GER_from_SWE_5
 				flag = exp_GER_from_SWE_10
@@ -6578,8 +7007,18 @@ event = {
 			}
 		}
 		AND = {
+			NOT = { exists = SCA }
+			OR = {
+				flag = exp_GER_from_SCA_5
+				flag = exp_GER_from_SCA_10
+				flag = exp_GER_from_SCA_20
+				flag = exp_GER_from_SCA_40
+				flag = exp_GER_from_SCA_80
+				flag = exp_GER_from_SCA_160
+			}
+		}
+		AND = {
 			NOT = { exists = TUR }
-			NOT = { exists = OTT }
 			OR = {
 				flag = exp_GER_from_TUR_5
 				flag = exp_GER_from_TUR_10
@@ -6587,6 +7026,17 @@ event = {
 				flag = exp_GER_from_TUR_40
 				flag = exp_GER_from_TUR_80
 				flag = exp_GER_from_TUR_160
+			}
+		}
+		AND = {
+			NOT = { exists = OTT }
+			OR = {
+				flag = exp_GER_from_OTT_5
+				flag = exp_GER_from_OTT_10
+				flag = exp_GER_from_OTT_20
+				flag = exp_GER_from_OTT_40
+				flag = exp_GER_from_OTT_80
+				flag = exp_GER_from_OTT_160
 			}
 		}
 	}
@@ -6734,43 +7184,81 @@ event = {
 		command = { trigger = { flag = exp_GER_from_FIN_160 NOT = { exists = FIN } } type = free_supplies value = -80 }
 		command = { trigger = { flag = exp_GER_from_FIN_160 NOT = { exists = FIN } } type = clrflag which = exp_GER_from_FIN_160 }
 		
-		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_5 }
-		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_10 }
-		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_20 }
-		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_40 }
-		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_80 }
-		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR exists = OTT } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR exists = OTT } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR exists = OTT } } type = clrflag which = exp_GER_from_TUR_160 }
+		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_GER_from_TUR_5 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_5 }
+		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_TUR_10 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_10 }
+		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_TUR_20 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_20 }
+		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_GER_from_TUR_40 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_40 }
+		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_GER_from_TUR_80 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_80 }
+		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_GER_from_TUR_160 NOT = { exists = TUR } } type = clrflag which = exp_GER_from_TUR_160 }
 		
-		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_5 }
-		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_10 }
-		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_20 }
-		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_40 }
-		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_80 }
-		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE exists = SCA } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE exists = SCA } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE exists = SCA } } type = clrflag which = exp_GER_from_SWE_160 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { exists = OTT } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { exists = OTT } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_GER_from_OTT_5 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_5 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { exists = OTT } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { exists = OTT } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_OTT_10 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { exists = OTT } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { exists = OTT } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_OTT_20 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { exists = OTT } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { exists = OTT } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_GER_from_OTT_40 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { exists = OTT } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { exists = OTT } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_GER_from_OTT_80 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { exists = OTT } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { exists = OTT } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_GER_from_OTT_160 NOT = { exists = OTT } } type = clrflag which = exp_GER_from_OTT_160 }
+		
+		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_GER_from_SWE_5 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_5 }
+		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_SWE_10 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_10 }
+		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_SWE_20 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_20 }
+		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_GER_from_SWE_40 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_40 }
+		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_GER_from_SWE_80 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_80 }
+		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_GER_from_SWE_160 NOT = { exists = SWE } } type = clrflag which = exp_GER_from_SWE_160 }
+		
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { exists = SCA } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { exists = SCA } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_GER_from_SCA_5 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_5 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { exists = SCA } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { exists = SCA } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_SCA_10 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { exists = SCA } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { exists = SCA } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_GER_from_SCA_20 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { exists = SCA } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { exists = SCA } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_GER_from_SCA_40 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { exists = SCA } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { exists = SCA } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_GER_from_SCA_80 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { exists = SCA } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { exists = SCA } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_GER_from_SCA_160 NOT = { exists = SCA } } type = clrflag which = exp_GER_from_SCA_160 }
 	}
 }
 
@@ -6786,13 +7274,10 @@ event = {
 	id = 4000500
 	random = no 
 	persistent = yes
-	#tag = { HUN U13 }
+	tag = { HUN }
 	
 	trigger = {
-		OR = {
-			country = HUN
-			country = U13
-		}
+		#country = HUN
 		ai = yes
 		atwar = yes
 		alliance = { country = SOV }
@@ -6940,13 +7425,161 @@ event = {
 	id = 4000501
 	random = no 
 	persistent = yes
-	#tag = { ROM U30 }
+	tag = { U13 }
 	
 	trigger = {
+		#country = U13
+		ai = yes
+		atwar = yes
+		alliance = { country = SOV }
+		ai = SOV
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
 		OR = {
-			country = ROM
-			country = U30
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_SOV_from_U13_5 }
+				ic = 10
+				army = { size = 15 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_SOV_from_U13_10 }
+				ic = 20
+				army = { size = 35 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_SOV_from_U13_20 }
+				ic = 40
+				army = { size = 45 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_SOV_from_U13_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_SOV_from_U13_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_SOV_from_U13_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_SOV_from_U13_5
+				NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_SOV_from_U13_10
+				NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_SOV_from_U13_20
+				NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_SOV_from_U13_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_SOV_from_U13_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_SOV_from_U13_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
 		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_5 } army = { size = 15 type = 1 which = 1 } ic = 10 alliance = { country = SOV } } type = event which = 4001000 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = setflag which = exp_SOV_from_U13_5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_10 } army = { size = 35 type = 1 which = 1 } ic = 15 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = setflag which = exp_SOV_from_U13_10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_20 } army = { size = 45 type = 1 which = 1 } ic = 30 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = setflag which = exp_SOV_from_U13_20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_40 } army = { size = 70 type = 1 which = 1 } ic = 50 alliance = { country = SOV } } type = event which = 4001002 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_SOV_from_U13_40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_80 } army = { size = 110 type = 1 which = 1 } ic = 80 alliance = { country = SOV } } type = event which = 4001003 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_SOV_from_U13_80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_160 } army = { size = 190 type = 1 which = 1 } ic = 160 alliance = { country = SOV } } type = event which = 4001004 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U13_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_SOV_from_U13_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } alliance = { country = SOV } } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_SOV_from_U13_5 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_SOV_from_U13_10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_SOV_from_U13_20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } alliance = { country = SOV } } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_SOV_from_U13_40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } alliance = { country = SOV } } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_SOV_from_U13_80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } alliance = { country = SOV } } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_SOV_from_U13_160 }
+		
+		command = { type = setflag which = U13_to_SOV }
+	}
+}
+
+event = { 
+	id = 4000502
+	random = no 
+	persistent = yes
+	tag = { ROM }
+	
+	trigger = {
+		#country = ROM
 		ai = yes
 		atwar = yes
 		alliance = { country = SOV }
@@ -7090,18 +7723,166 @@ event = {
 	}
 }
 
-
 event = { 
-	id = 4000502
+	id = 4000503
 	random = no 
 	persistent = yes
-	#tag = { BUL U29 }
+	tag = { U30 }
 	
 	trigger = {
+		#country = U30
+		ai = yes
+		atwar = yes
+		alliance = { country = SOV }
+		ai = SOV
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
 		OR = {
-			country = BUL
-			country = U29
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_SOV_from_U30_5 }
+				ic = 10
+				army = { size = 15 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_SOV_from_U30_10 }
+				ic = 20
+				army = { size = 35 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_SOV_from_U30_20 }
+				ic = 40
+				army = { size = 45 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_SOV_from_U30_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_SOV_from_U30_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_SOV_from_U30_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_SOV_from_U30_5
+				NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_SOV_from_U30_10
+				NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_SOV_from_U30_20
+				NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_SOV_from_U30_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_SOV_from_U30_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_SOV_from_U30_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
 		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_5 } army = { size = 15 type = 1 which = 1 } ic = 10 alliance = { country = SOV } } type = event which = 4001000 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = setflag which = exp_SOV_from_U30_5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_10 } army = { size = 35 type = 1 which = 1 } ic = 15 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = setflag which = exp_SOV_from_U30_10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_20 } army = { size = 45 type = 1 which = 1 } ic = 30 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = setflag which = exp_SOV_from_U30_20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_40 } army = { size = 70 type = 1 which = 1 } ic = 50 alliance = { country = SOV } } type = event which = 4001002 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_SOV_from_U30_40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_80 } army = { size = 110 type = 1 which = 1 } ic = 80 alliance = { country = SOV } } type = event which = 4001003 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_SOV_from_U30_80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_160 } army = { size = 190 type = 1 which = 1 } ic = 160 alliance = { country = SOV } } type = event which = 4001004 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U30_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_SOV_from_U30_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } alliance = { country = SOV } } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_SOV_from_U30_5 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_SOV_from_U30_10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_SOV_from_U30_20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } alliance = { country = SOV } } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_SOV_from_U30_40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } alliance = { country = SOV } } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_SOV_from_U30_80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } alliance = { country = SOV } } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_SOV_from_U30_160 }
+		
+		command = { type = setflag which = U30_to_SOV }
+	}
+}
+
+
+event = { 
+	id = 4000504
+	random = no 
+	persistent = yes
+	tag = { BUL }
+	
+	trigger = {
+		#country = BUL
 		ai = yes
 		atwar = yes
 		alliance = { country = SOV }
@@ -7245,18 +8026,166 @@ event = {
 	}
 }
 
-
 event = { 
-	id = 4000503
+	id = 4000505
 	random = no 
 	persistent = yes
-	#tag = { POL U32 }
+	tag = { U29 }
 	
 	trigger = {
+		#country = U29
+		ai = yes
+		atwar = yes
+		alliance = { country = SOV }
+		ai = SOV
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
 		OR = {
-			country = POL
-			country = U32
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_SOV_from_U29_5 }
+				ic = 10
+				army = { size = 15 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_SOV_from_U29_10 }
+				ic = 20
+				army = { size = 35 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_SOV_from_U29_20 }
+				ic = 40
+				army = { size = 45 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_SOV_from_U29_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_SOV_from_U29_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_SOV_from_U29_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_SOV_from_U29_5
+				NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_SOV_from_U29_10
+				NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_SOV_from_U29_20
+				NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_SOV_from_U29_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_SOV_from_U29_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_SOV_from_U29_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
 		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_5 } army = { size = 15 type = 1 which = 1 } ic = 10 alliance = { country = SOV } } type = event which = 4001000 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = setflag which = exp_SOV_from_U29_5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_10 } army = { size = 35 type = 1 which = 1 } ic = 15 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = setflag which = exp_SOV_from_U29_10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_20 } army = { size = 45 type = 1 which = 1 } ic = 30 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = setflag which = exp_SOV_from_U29_20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_40 } army = { size = 70 type = 1 which = 1 } ic = 50 alliance = { country = SOV } } type = event which = 4001002 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_SOV_from_U29_40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_80 } army = { size = 110 type = 1 which = 1 } ic = 80 alliance = { country = SOV } } type = event which = 4001003 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_SOV_from_U29_80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_160 } army = { size = 190 type = 1 which = 1 } ic = 160 alliance = { country = SOV } } type = event which = 4001004 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U29_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_SOV_from_U29_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } alliance = { country = SOV } } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_SOV_from_U29_5 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_SOV_from_U29_10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_SOV_from_U29_20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } alliance = { country = SOV } } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_SOV_from_U29_40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } alliance = { country = SOV } } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_SOV_from_U29_80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } alliance = { country = SOV } } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_SOV_from_U29_160 }
+		
+		command = { type = setflag which = U29_to_SOV }
+	}
+}
+
+
+event = { 
+	id = 4000506
+	random = no 
+	persistent = yes
+	tag = { POL }
+	
+	trigger = {
+		#country = POL
 		ai = yes
 		atwar = yes
 		alliance = { country = SOV }
@@ -7400,6 +8329,157 @@ event = {
 	}
 }
 
+event = { 
+	id = 4000507
+	random = no 
+	persistent = yes
+	tag = { U32 }
+	
+	trigger = {
+		#country = U32
+		ai = yes
+		atwar = yes
+		alliance = { country = SOV }
+		ai = SOV
+
+		#We ceded control of our army
+		NOT = { army = { size = 20 type = 1 which = 0 } }
+		
+		OR = {
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_SOV_from_U32_5 }
+				ic = 10
+				army = { size = 15 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_SOV_from_U32_10 }
+				ic = 20
+				army = { size = 35 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_SOV_from_U32_20 }
+				ic = 40
+				army = { size = 45 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_SOV_from_U32_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_SOV_from_U32_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_SOV_from_U32_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_SOV_from_U32_5
+				NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_SOV_from_U32_10
+				NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_SOV_from_U32_20
+				NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_SOV_from_U32_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_SOV_from_U32_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_SOV_from_U32_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
+		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_5 } army = { size = 15 type = 1 which = 1 } ic = 10 alliance = { country = SOV } } type = event which = 4001000 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_5 } army = { size = 15 type = 1 which = 1 } ic = 10 } type = setflag which = exp_SOV_from_U32_5 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_10 } army = { size = 35 type = 1 which = 1 } ic = 15 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_10 } army = { size = 35 type = 1 which = 1 } ic = 15 } type = setflag which = exp_SOV_from_U32_10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_20 } army = { size = 45 type = 1 which = 1 } ic = 30 alliance = { country = SOV } } type = event which = 4001001 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_20 } army = { size = 45 type = 1 which = 1 } ic = 30 } type = setflag which = exp_SOV_from_U32_20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_40 } army = { size = 70 type = 1 which = 1 } ic = 50 alliance = { country = SOV } } type = event which = 4001002 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_SOV_from_U32_40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_80 } army = { size = 110 type = 1 which = 1 } ic = 80 alliance = { country = SOV } } type = event which = 4001003 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_SOV_from_U32_80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_160 } army = { size = 190 type = 1 which = 1 } ic = 160 alliance = { country = SOV } } type = event which = 4001004 where = SOV when = 0 }
+		command = { trigger = { NOT = { flag = exp_SOV_from_U32_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_SOV_from_U32_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } alliance = { country = SOV } } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { AND = { army = { size = 15 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_SOV_from_U32_5 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { AND = { army = { size = 35 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_SOV_from_U32_10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } alliance = { country = SOV } } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { AND = { army = { size = 45 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_SOV_from_U32_20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } alliance = { country = SOV } } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_SOV_from_U32_40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } alliance = { country = SOV } } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_SOV_from_U32_80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } alliance = { country = SOV } } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_SOV_from_U32_160 }
+		
+		command = { type = setflag which = U32_to_SOV }
+	}
+}
+
 
 
 
@@ -7407,13 +8487,10 @@ event = {
 	id = 4000520
 	random = no 
 	persistent = yes
-	#tag = { HUN U13 }
+	#tag = { HUN }
 
 	trigger = {
-		OR = {
-			country = HUN
-			country = U13
-		}
+		country = HUN
 		flag = HUN_to_SOV
 		NOT = {
 			AND = {
@@ -7476,19 +8553,86 @@ event = {
 	}
 }
 
-
-
 event = { 
 	id = 4000521
 	random = no 
 	persistent = yes
-	#tag = { ROM U30 }
+	#tag = { U13 }
 
 	trigger = {
-		OR = {
-			country = ROM
-			country = U30
+		country = U13
+		flag = U13_to_SOV
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = SOV }
+				ai = SOV
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
 		}
+		
+		OR = {
+			flag = exp_SOV_from_U13_5
+			flag = exp_SOV_from_U13_10
+			flag = exp_SOV_from_U13_20
+			flag = exp_SOV_from_U13_40
+			flag = exp_SOV_from_U13_80
+			flag = exp_SOV_from_U13_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_SOV_from_U13_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 } type = clrflag which = exp_SOV_from_U13_5 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 } type = clrflag which = exp_SOV_from_U13_10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 } type = clrflag which = exp_SOV_from_U13_20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 } type = clrflag which = exp_SOV_from_U13_40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 } type = clrflag which = exp_SOV_from_U13_80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 } type = clrflag which = exp_SOV_from_U13_160 }
+		
+		command = { type = clrflag which = U13_to_SOV }
+	}
+}
+
+
+
+event = { 
+	id = 4000522
+	random = no 
+	persistent = yes
+	#tag = { ROM }
+
+	trigger = {
+		country = ROM
 		flag = ROM_to_SOV
 		NOT = {
 			AND = {
@@ -7551,18 +8695,85 @@ event = {
 	}
 }
 
-
 event = { 
-	id = 4000522
+	id = 4000523
 	random = no 
 	persistent = yes
-	#tag = { BUL U29 }
+	#tag = { U30 }
 
 	trigger = {
-		OR = {
-			country = BUL
-			country = U29
+		country = U30
+		flag = U30_to_SOV
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = SOV }
+				ai = SOV
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
 		}
+		
+		OR = {
+			flag = exp_SOV_from_U30_5
+			flag = exp_SOV_from_U30_10
+			flag = exp_SOV_from_U30_20
+			flag = exp_SOV_from_U30_40
+			flag = exp_SOV_from_U30_80
+			flag = exp_SOV_from_U30_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_SOV_from_U30_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 } type = clrflag which = exp_SOV_from_U30_5 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 } type = clrflag which = exp_SOV_from_U30_10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 } type = clrflag which = exp_SOV_from_U30_20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 } type = clrflag which = exp_SOV_from_U30_40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 } type = clrflag which = exp_SOV_from_U30_80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 } type = clrflag which = exp_SOV_from_U30_160 }
+		
+		command = { type = clrflag which = U30_to_SOV }
+	}
+}
+
+
+event = { 
+	id = 4000524
+	random = no 
+	persistent = yes
+	#tag = { BUL }
+
+	trigger = {
+		country = BUL
 		flag = BUL_to_SOV
 		NOT = {
 			AND = {
@@ -7625,18 +8836,85 @@ event = {
 	}
 }
 
-
 event = { 
-	id = 4000523
+	id = 4000525
 	random = no 
 	persistent = yes
-	#tag = { POL U32 }
+	#tag = { U29 }
 
 	trigger = {
-		OR = {
-			country = POL
-			country = U32
+		country = U29
+		flag = U29_to_SOV
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = SOV }
+				ai = SOV
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
 		}
+		
+		OR = {
+			flag = exp_SOV_from_U29_5
+			flag = exp_SOV_from_U29_10
+			flag = exp_SOV_from_U29_20
+			flag = exp_SOV_from_U29_40
+			flag = exp_SOV_from_U29_80
+			flag = exp_SOV_from_U29_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_SOV_from_U29_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 } type = clrflag which = exp_SOV_from_U29_5 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 } type = clrflag which = exp_SOV_from_U29_10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 } type = clrflag which = exp_SOV_from_U29_20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 } type = clrflag which = exp_SOV_from_U29_40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 } type = clrflag which = exp_SOV_from_U29_80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 } type = clrflag which = exp_SOV_from_U29_160 }
+		
+		command = { type = clrflag which = U29_to_SOV }
+	}
+}
+
+
+event = { 
+	id = 4000526
+	random = no 
+	persistent = yes
+	#tag = { POL }
+
+	trigger = {
+		country = POL
 		flag = POL_to_SOV
 		NOT = {
 			AND = {
@@ -7699,6 +8977,76 @@ event = {
 	}
 }
 
+event = { 
+	id = 4000527
+	random = no 
+	persistent = yes
+	#tag = { U32 }
+
+	trigger = {
+		country = U32
+		flag = U32_to_SOV
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = SOV }
+				ai = SOV
+
+				#We ceded control of our army
+				NOT = { army = { size = 20 type = 1 which = 0 } }
+			}
+		}
+		
+		OR = {
+			flag = exp_SOV_from_U32_5
+			flag = exp_SOV_from_U32_10
+			flag = exp_SOV_from_U32_20
+			flag = exp_SOV_from_U32_40
+			flag = exp_SOV_from_U32_80
+			flag = exp_SOV_from_U32_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_SOV_from_U32_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 } type = event which = 4001005 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 } type = clrflag which = exp_SOV_from_U32_5 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 } type = clrflag which = exp_SOV_from_U32_10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 } type = event which = 4001006 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 } type = clrflag which = exp_SOV_from_U32_20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 } type = event which = 4001007 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 } type = clrflag which = exp_SOV_from_U32_40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 } type = event which = 4001008 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 } type = clrflag which = exp_SOV_from_U32_80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 } type = event which = 4001009 where = SOV when = 0 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 } type = clrflag which = exp_SOV_from_U32_160 }
+		
+		command = { type = clrflag which = U32_to_SOV }
+	}
+}
+
 
 
 
@@ -7717,7 +9065,6 @@ event = {
 		OR = {
 			AND = {
 				NOT = { exists = HUN }
-				NOT = { exists = U13 }
 				OR = {
 					flag = exp_SOV_from_HUN_5
 					flag = exp_SOV_from_HUN_10
@@ -7728,8 +9075,18 @@ event = {
 				}
 			}
 			AND = {
+				NOT = { exists = U13 }
+				OR = {
+					flag = exp_SOV_from_U13_5
+					flag = exp_SOV_from_U13_10
+					flag = exp_SOV_from_U13_20
+					flag = exp_SOV_from_U13_40
+					flag = exp_SOV_from_U13_80
+					flag = exp_SOV_from_U13_160
+				}
+			}
+			AND = {
 				NOT = { exists = ROM }
-				NOT = { exists = U30 }
 				OR = {
 					flag = exp_SOV_from_ROM_5
 					flag = exp_SOV_from_ROM_10
@@ -7740,8 +9097,18 @@ event = {
 				}
 			}
 			AND = {
+				NOT = { exists = U30 }
+				OR = {
+					flag = exp_SOV_from_U30_5
+					flag = exp_SOV_from_U30_10
+					flag = exp_SOV_from_U30_20
+					flag = exp_SOV_from_U30_40
+					flag = exp_SOV_from_U30_80
+					flag = exp_SOV_from_U30_160
+				}
+			}
+			AND = {
 				NOT = { exists = BUL }
-				NOT = { exists = U29 }
 				OR = {
 					flag = exp_SOV_from_BUL_5
 					flag = exp_SOV_from_BUL_10
@@ -7752,8 +9119,18 @@ event = {
 				}
 			}
 			AND = {
+				NOT = { exists = U29 }
+				OR = {
+					flag = exp_SOV_from_U29_5
+					flag = exp_SOV_from_U29_10
+					flag = exp_SOV_from_U29_20
+					flag = exp_SOV_from_U29_40
+					flag = exp_SOV_from_U29_80
+					flag = exp_SOV_from_U29_160
+				}
+			}
+			AND = {
 				NOT = { exists = POL }
-				NOT = { exists = U32 }
 				OR = {
 					flag = exp_SOV_from_POL_5
 					flag = exp_SOV_from_POL_10
@@ -7761,6 +9138,17 @@ event = {
 					flag = exp_SOV_from_POL_40
 					flag = exp_SOV_from_POL_80
 					flag = exp_SOV_from_POL_160
+				}
+			}
+			AND = {
+				NOT = { exists = U32 }
+				OR = {
+					flag = exp_SOV_from_U32_5
+					flag = exp_SOV_from_U32_10
+					flag = exp_SOV_from_U32_20
+					flag = exp_SOV_from_U32_40
+					flag = exp_SOV_from_U32_80
+					flag = exp_SOV_from_U32_160
 				}
 			}
 		}
@@ -7776,81 +9164,157 @@ event = {
 
 	action = { 
 		name = ACTION_NAME_OK 
-		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_5 }
-		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_10 }
-		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_20 }
-		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_40 }
-		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_80 }
-		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN exists = U13 } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN exists = U13 } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN exists = U13 } } type = clrflag which = exp_SOV_from_HUN_160 }
+		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_HUN_5 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_5 }
+		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_HUN_10 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_10 }
+		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_HUN_20 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_20 }
+		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_HUN_40 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_40 }
+		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_HUN_80 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_80 }
+		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_HUN_160 NOT = { exists = HUN } } type = clrflag which = exp_SOV_from_HUN_160 }
 		
-		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_5 }
-		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_10 }
-		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_20 }
-		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_40 }
-		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_80 }
-		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM exists = U30 } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM exists = U30 } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM exists = U30 } } type = clrflag which = exp_SOV_from_ROM_160 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { exists = U13 } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { exists = U13 } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U13_5 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_5 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { exists = U13 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { exists = U13 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U13_10 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { exists = U13 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { exists = U13 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U13_20 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { exists = U13 } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { exists = U13 } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U13_40 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { exists = U13 } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { exists = U13 } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U13_80 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { exists = U13 } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { exists = U13 } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U13_160 NOT = { exists = U13 } } type = clrflag which = exp_SOV_from_U13_160 }
 		
-		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_5 }
-		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_10 }
-		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_20 }
-		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_40 }
-		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_80 }
-		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL exists = U29 } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL exists = U29 } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL exists = U29 } } type = clrflag which = exp_SOV_from_BUL_160 }
+		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_ROM_5 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_5 }
+		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_ROM_10 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_10 }
+		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_ROM_20 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_20 }
+		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_ROM_40 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_40 }
+		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_ROM_80 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_80 }
+		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_ROM_160 NOT = { exists = ROM } } type = clrflag which = exp_SOV_from_ROM_160 }
 		
-		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL exists = U32 } } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL exists = U32 } } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_5 }
-		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL exists = U32 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL exists = U32 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_10 }
-		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL exists = U32 } } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL exists = U32 } } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_20 }
-		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL exists = U32 } } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL exists = U32 } } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_40 }
-		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL exists = U32 } } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL exists = U32 } } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_80 }
-		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL exists = U32 } } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL exists = U32 } } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL exists = U32 } } type = clrflag which = exp_SOV_from_POL_160 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { exists = U30 } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { exists = U30 } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U30_5 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_5 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { exists = U30 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { exists = U30 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U30_10 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { exists = U30 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { exists = U30 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U30_20 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { exists = U30 } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { exists = U30 } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U30_40 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { exists = U30 } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { exists = U30 } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U30_80 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { exists = U30 } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { exists = U30 } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U30_160 NOT = { exists = U30 } } type = clrflag which = exp_SOV_from_U30_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_BUL_5 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_5 }
+		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_BUL_10 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_10 }
+		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_BUL_20 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_20 }
+		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_BUL_40 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_40 }
+		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_BUL_80 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_80 }
+		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_BUL_160 NOT = { exists = BUL } } type = clrflag which = exp_SOV_from_BUL_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { exists = U29 } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { exists = U29 } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U29_5 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_5 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { exists = U29 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { exists = U29 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U29_10 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { exists = U29 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { exists = U29 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U29_20 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { exists = U29 } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { exists = U29 } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U29_40 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { exists = U29 } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { exists = U29 } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U29_80 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { exists = U29 } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { exists = U29 } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U29_160 NOT = { exists = U29 } } type = clrflag which = exp_SOV_from_U29_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_POL_5 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_5 }
+		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_POL_10 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_10 }
+		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_POL_20 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_20 }
+		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_POL_40 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_40 }
+		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_POL_80 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_80 }
+		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_POL_160 NOT = { exists = POL } } type = clrflag which = exp_SOV_from_POL_160 }
+		
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { exists = U32 } } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { exists = U32 } } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_SOV_from_U32_5 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_5 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { exists = U32 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { exists = U32 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U32_10 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { exists = U32 } } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { exists = U32 } } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_SOV_from_U32_20 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { exists = U32 } } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { exists = U32 } } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_SOV_from_U32_40 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { exists = U32 } } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { exists = U32 } } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_SOV_from_U32_80 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { exists = U32 } } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { exists = U32 } } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_SOV_from_U32_160 NOT = { exists = U32 } } type = clrflag which = exp_SOV_from_U32_160 }
 	}
 }
 
@@ -8016,13 +9480,10 @@ event = {
 	id = 4000601
 	random = no 
 	persistent = yes
-	tag = { CHI U87 }
+	tag = { CHI }
 
 	trigger = {
-		#OR = {
-		#	country = CHI
-		#	country = U87
-		#}
+		#country = CHI
 		ai = yes
 		atwar = yes
 		alliance = { country = JAP }
@@ -8163,13 +9624,164 @@ event = {
 		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_JAP_from_CHI_160 }
 		
 		command = { trigger = { country = CHI } type = setflag which = CHI_to_JAP }
-		command = { trigger = { country = U87 } type = setflag which = U87_to_JAP }
 	}
 }
 
 
 event = { 
 	id = 4000602
+	random = no 
+	persistent = yes
+	tag = { U87 }
+
+	trigger = {
+		#country = U87
+		ai = yes
+		atwar = yes
+		alliance = { country = JAP }
+		ai = JAP
+
+		#We ceded control of our army
+		NOT = { army = { size = 30 type = 1 which = 0 } }
+		
+		OR = {
+			#At least 5 divisions sent
+			AND = {
+				NOT = { flag = exp_JAP_from_U87_5 }
+				ic = 10
+				army = { size = 20 type = 1 which = 1 }
+			}
+			#At least 10 divisions sent
+			AND = { 
+				NOT = { flag = exp_JAP_from_U87_10 }
+				ic = 20
+				army = { size = 40 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 20 divisions sent
+				NOT = { flag = exp_JAP_from_U87_20 }
+				ic = 40
+				army = { size = 50 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 40 divisions sent
+				NOT = { flag = exp_JAP_from_U87_40 }
+				ic = 60
+				army = { size = 70 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 80 divisions sent
+				NOT = { flag = exp_JAP_from_U87_80 }
+				ic = 100
+				army = { size = 110 type = 1 which = 1 }
+			}
+			AND = { 
+				#At least 160 divisions sent
+				NOT = { flag = exp_JAP_from_U87_160 }
+				ic = 160
+				army = { size = 190 type = 1 which = 1 }
+			}
+			AND = {
+				#Not 5 divisions sent
+				flag = exp_JAP_from_U87_5
+				NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } }
+			}
+			AND = {
+				#Not 10 divisions sent
+				flag = exp_JAP_from_U87_10
+				NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } }
+			}
+			AND = { 
+				#Not 20 divisions sent
+				flag = exp_JAP_from_U87_20
+				NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } }
+			}
+			AND = { 
+				#Not 40 divisions sent
+				flag = exp_JAP_from_U87_40
+				NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } }
+			}
+			AND = { 
+				#Not 80 divisions sent
+				flag = exp_JAP_from_U87_80
+				NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } }
+			}
+			AND = { 
+				#Not 160 divisions sent
+				flag = exp_JAP_from_U87_160
+				NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } }
+			}
+		}
+	}
+
+	#name = "EVT_4000200_NAME"
+ 	#desc = "EVT_4000200_DESC"
+ 	name = "AI_EVENT"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = extra_tc value = -5 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = free_supplies value = -5 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = event which = 4001000 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_5 } army = { size = 20 type = 1 which = 1 } ic = 10 } type = setflag which = exp_JAP_from_U87_5 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = event which = 4001001 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_10 } army = { size = 40 type = 1 which = 1 } ic = 15 } type = setflag which = exp_JAP_from_U87_10 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = extra_tc value = -10 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = free_supplies value = -10 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = event which = 4001001 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_20 } army = { size = 50 type = 1 which = 1 } ic = 30 } type = setflag which = exp_JAP_from_U87_20 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = extra_tc value = -20 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = free_supplies value = -20 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = event which = 4001002 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_40 } army = { size = 70 type = 1 which = 1 } ic = 50 } type = setflag which = exp_JAP_from_U87_40 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = extra_tc value = -40 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = free_supplies value = -40 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = event which = 4001003 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_80 } army = { size = 110 type = 1 which = 1 } ic = 80 } type = setflag which = exp_JAP_from_U87_80 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = extra_tc value = -80 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = free_supplies value = -80 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = event which = 4001004 where = JAP when = 0 }
+		command = { trigger = { NOT = { flag = exp_JAP_from_U87_160 } army = { size = 190 type = 1 which = 1 } ic = 160 } type = setflag which = exp_JAP_from_U87_160 }
+		
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = event which = 4001005 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { AND = { army = { size = 20 type = 1 which = 1 } ic = 10 } } } type = clrflag which = exp_JAP_from_U87_5 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = event which = 4001006 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { AND = { army = { size = 40 type = 1 which = 1 } ic = 15 } } } type = clrflag which = exp_JAP_from_U87_10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = event which = 4001006 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { AND = { army = { size = 50 type = 1 which = 1 } ic = 30 } } } type = clrflag which = exp_JAP_from_U87_20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = event which = 4001007 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { AND = { army = { size = 70 type = 1 which = 1 } ic = 50 } } } type = clrflag which = exp_JAP_from_U87_40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = event which = 4001008 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { AND = { army = { size = 110 type = 1 which = 1 } ic = 80 } } } type = clrflag which = exp_JAP_from_U87_80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = event which = 4001009 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { AND = { army = { size = 190 type = 1 which = 1 } ic = 160 } } } type = clrflag which = exp_JAP_from_U87_160 }
+		
+		command = { trigger = { country = U87 } type = setflag which = U87_to_JAP }
+	}
+}
+
+
+event = { 
+	id = 4000603
 	random = no 
 	persistent = yes
 	tag = { SIA }
@@ -8397,22 +10009,14 @@ event = {
 
 
 event = { 
-	id = 4000622
+	id = 4000621
 	random = no 
 	persistent = yes
-	#tag = { CHI U87 }
+	#tag = { CHI }
 
 	trigger = {
-		OR = {
-			AND = {
-				country = CHI
-				flag = CHI_to_JAP
-			}
-			AND = {
-				country = U87
-				flag = U87_to_JAP
-			}
-		}
+		country = CHI
+		flag = CHI_to_JAP
 		NOT = {
 			AND = {
 				ai = yes
@@ -8471,6 +10075,76 @@ event = {
 		command = { trigger = { flag = exp_JAP_from_CHI_160 } type = clrflag which = exp_JAP_from_CHI_160 }
 		
 		command = { type = clrflag which = CHI_to_JAP }
+	}
+}
+
+
+event = { 
+	id = 4000622
+	random = no 
+	persistent = yes
+	#tag = { U87 }
+
+	trigger = {
+		country = U87
+		flag = U87_to_JAP
+		NOT = {
+			AND = {
+				ai = yes
+				atwar = yes
+				alliance = { country = JAP }
+				ai = JAP
+
+				#We ceded control of our army
+				NOT = { army = { size = 30 type = 1 which = 0 } }
+			}
+		}
+		
+		OR = {
+			flag = exp_JAP_from_U87_5
+			flag = exp_JAP_from_U87_10
+			flag = exp_JAP_from_U87_20
+			flag = exp_JAP_from_U87_40
+			flag = exp_JAP_from_U87_80
+			flag = exp_JAP_from_U87_160
+		}
+	}
+
+	name = "EVT_4000220_NAME"
+ 	desc = "EVT_4000200_DESC"
+	style = 2 
+
+	date = { day = 1 month = october year = 1913 }
+	offset = 5
+	deathdate = { day = 29 month = december year = 1999 }
+
+	action = { 
+		name = ACTION_NAME_OK 
+		command = { trigger = { flag = exp_JAP_from_U87_5 } type = extra_tc value = 5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 } type = free_supplies value = 5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 } type = event which = 4001005 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 } type = clrflag which = exp_JAP_from_U87_5 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 } type = event which = 4001006 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 } type = clrflag which = exp_JAP_from_U87_10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 } type = extra_tc value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 } type = free_supplies value = 10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 } type = event which = 4001006 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 } type = clrflag which = exp_JAP_from_U87_20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 } type = extra_tc value = 20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 } type = free_supplies value = 20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 } type = event which = 4001007 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 } type = clrflag which = exp_JAP_from_U87_40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 } type = extra_tc value = 40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 } type = free_supplies value = 40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 } type = event which = 4001008 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 } type = clrflag which = exp_JAP_from_U87_80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 } type = extra_tc value = 80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 } type = free_supplies value = 80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 } type = event which = 4001009 where = JAP when = 0 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 } type = clrflag which = exp_JAP_from_U87_160 }
+		
 		command = { type = clrflag which = U87_to_JAP }
 	}
 }
@@ -8591,12 +10265,12 @@ event = {
 			NOT = { exists = U87 }
 			flag = U87_to_JAP
 			OR = {
-				flag = exp_JAP_from_CHI_5
-				flag = exp_JAP_from_CHI_10
-				flag = exp_JAP_from_CHI_20
-				flag = exp_JAP_from_CHI_40
-				flag = exp_JAP_from_CHI_80
-				flag = exp_JAP_from_CHI_160
+				flag = exp_JAP_from_U87_5
+				flag = exp_JAP_from_U87_10
+				flag = exp_JAP_from_U87_20
+				flag = exp_JAP_from_U87_40
+				flag = exp_JAP_from_U87_80
+				flag = exp_JAP_from_U87_160
 			}
 		}
 		AND = {
@@ -8660,24 +10334,24 @@ event = {
 		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { exists = CHI } flag = CHI_to_JAP } type = free_supplies value = -80 }
 		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { exists = CHI } flag = CHI_to_JAP } type = clrflag which = exp_JAP_from_CHI_160 }
 		
-		command = { trigger = { flag = exp_JAP_from_CHI_5 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -5 }
-		command = { trigger = { flag = exp_JAP_from_CHI_5 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -5 }
-		command = { trigger = { flag = exp_JAP_from_CHI_5 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_5 }
-		command = { trigger = { flag = exp_JAP_from_CHI_10 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_JAP_from_CHI_10 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_JAP_from_CHI_10 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_10 }
-		command = { trigger = { flag = exp_JAP_from_CHI_20 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -10 }
-		command = { trigger = { flag = exp_JAP_from_CHI_20 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -10 }
-		command = { trigger = { flag = exp_JAP_from_CHI_20 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_20 }
-		command = { trigger = { flag = exp_JAP_from_CHI_40 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -20 }
-		command = { trigger = { flag = exp_JAP_from_CHI_40 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -20 }
-		command = { trigger = { flag = exp_JAP_from_CHI_40 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_40 }
-		command = { trigger = { flag = exp_JAP_from_CHI_80 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -40 }
-		command = { trigger = { flag = exp_JAP_from_CHI_80 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -40 }
-		command = { trigger = { flag = exp_JAP_from_CHI_80 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_80 }
-		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -80 }
-		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -80 }
-		command = { trigger = { flag = exp_JAP_from_CHI_160 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_CHI_160 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -5 }
+		command = { trigger = { flag = exp_JAP_from_U87_5 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_5 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_JAP_from_U87_10 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -10 }
+		command = { trigger = { flag = exp_JAP_from_U87_20 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -20 }
+		command = { trigger = { flag = exp_JAP_from_U87_40 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -40 }
+		command = { trigger = { flag = exp_JAP_from_U87_80 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { exists = U87 } flag = U87_to_JAP } type = extra_tc value = -80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { exists = U87 } flag = U87_to_JAP } type = free_supplies value = -80 }
+		command = { trigger = { flag = exp_JAP_from_U87_160 NOT = { exists = U87 } flag = U87_to_JAP } type = clrflag which = exp_JAP_from_U87_160 }
 		
 		command = { trigger = { flag = exp_JAP_from_SIA_5 NOT = { exists = SIA } } type = extra_tc value = -5 }
 		command = { trigger = { flag = exp_JAP_from_SIA_5 NOT = { exists = SIA } } type = free_supplies value = -5 }
@@ -8700,7 +10374,10 @@ event = {
 	}
 }
 
-# CHI
+####################################
+# to China
+# CHC
+####################################
 
 event = { 
 	id = 4000700
@@ -8844,7 +10521,7 @@ event = {
 }
 
 event = { 
-	id = 4000701
+	id = 4000720
 	random = no 
 	persistent = yes
 	#tag = { CHC }
@@ -8920,7 +10597,7 @@ event = {
 
 
 event = { 
-	id = 4000702
+	id = 4000799
 	random = no 
 	persistent = yes
 	#tag = { CHI }
@@ -8977,7 +10654,9 @@ event = {
 
 
 
-# Generic
+####################################
+# Generic notification events
+####################################
 
 
 
