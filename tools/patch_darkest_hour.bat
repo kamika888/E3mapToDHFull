@@ -1105,6 +1105,40 @@ $PATCH45_CHUNKS = @(
     @{ Offset = 0x00491530; Data = '6cs7AAA=' }
 )
 
+# Patch 46: Front AI ManageSupportDefense Bug Fixes & Green Support-Defense Arrows (@ 0x00685746 / 0x0068575A / 0x00682767 / 0x0040D88A / 0x0040DA35 / 0x0040DA92 / 0x0040DC04 / 0x00DD13AE / 0x00DD9EEA / 0x00DDA140..0x00DDD2A3)
+# Fixes 6 bugs in CFrontAI::ManageSupportDefense (FUN_006853c0): stale Loop-2 AttStr/odds, per-donor proportion & minimum floor,
+# cross-province double-dispatch, threat-aware/speed-sorted donor selection (excluding in-combat/retreating enemy units from threat count),
+# rear-province support, capital/fort eligibility, safe [ESP+0x20] odds-based retreat gate, and distinct emerald-green MISSION_SUPPORT_DEFENSE (5) movement arrows.
+$SIG46_OFFSET  = 0x0028574A
+$ORIG46_SIG    = [byte[]]@(0x8B, 0x7F, 0x04, 0x3B, 0xFB)
+$PATCH46_SIG   = [byte[]]@(0xE9, 0x12, 0x71, 0x75, 0x00)
+$PATCH46_CHUNKS = @(
+    # Data_P46 (fo 0x00495140, 92 bytes)
+    @{ Offset = 0x00495140; Data = 'AQAAAM3MTD8BAAAAAAAAAAAAoD8AAIA+AQAAAAEAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/zczMPQAAQEAAAAAAAQAAAAEAAAA=' },
+    # Data_P46_Strings (fo 0x004951A0, 521 bytes)
+    @{ Offset = 0x004951A0; Data = 'RnJvbnRBSQBFbmdpbmUAAEVuYWJsZVN1cHBvcnREZWZlbnNlRml4AFN1cHBvcnREZWZlbnNlU3RvcE9kZHMAU3VwcG9ydERlZmVuc2VNaW5Eb25vckRpdnMAU3VwcG9ydERlZmVuc2VNaW5SZWFyRG9ub3JEaXZzAFN1cHBvcnREZWZlbnNlTWF4RG9ub3JUaHJlYXRSYXRpbwBTdXBwb3J0RGVmZW5zZU1pbk9yZ1JhdGlvAFN1cHBvcnREZWZlbnNlQWxsb3dDYXBpdGFsQW5kRm9ydHMAU3VwcG9ydERlZmVuc2VBbGxvd1JlYXJQcm92aW5jZXMAU3VwcG9ydERlZmVuc2VTb3J0RG9ub3JzAEVuYWJsZU9kZHNCYXNlZERlZmVuc2VSZXRyZWF0AFN1cHBvcnREZWZlbnNlRGVidWdMb2cAU3VwcG9ydERlZmVuc2VIaWphY2tNb3ZpbmcAU3VwcG9ydERlZmVuc2VIaWphY2tJbmNvbWluZwBTdXBwb3J0RGVmZW5zZUdyZWVuQXJyb3cAc2RfZGVidWcubG9nAGEAcHJvdjtpbml0X2F0dDtpbml0X2RlZjtpbml0X29kZHM7ZmluYWxfb2RkcztjYW5kcztzZW50O2NhcF9mb3J0CgAlZDslLjJmOyUuMmY7JS4zZjslLjNmOyVkOyVkOyVkCgA=' },
+    # Cave_P46_Code (fo 0x00497400, 3747 bytes)
+    @{ Offset = 0x00497400; Data = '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' },
+    # Hook_P46_InitChain (fo 0x00494EEA, 5 bytes)
+    @{ Offset = 0x00494EEA; Data = '6cwlAAA=' },
+    # Hook_P46_Loop2Init (fo 0x0028574A, 5 bytes)
+    @{ Offset = 0x0028574A; Data = '6RJxdQA=' },
+    # Hook_P46_Loop2Body (fo 0x0028575A, 6 bytes)
+    @{ Offset = 0x0028575A; Data = '6SBxdQCQ' },
+    # Hook_P46_ArrowClassify (fo 0x0000D88A, 7 bytes)
+    @{ Offset = 0x0000D88A; Data = '6Z7tnACQkA==' },
+    # Hook_P46_DarkEBP (fo 0x0000DA35, 6 bytes)
+    @{ Offset = 0x0000DA35; Data = '6C3snACQ' },
+    # Hook_P46_LightEBP (fo 0x0000DA92, 6 bytes)
+    @{ Offset = 0x0000DA92; Data = '6OrrnACQ' },
+    # Hook_P46_DarkEDI (fo 0x0000DC04, 6 bytes)
+    @{ Offset = 0x0000DC04; Data = '6JLqnACQ' },
+    # Hook_P46_AlwaysShowM5 (fo 0x0048C3AE, 7 bytes)
+    @{ Offset = 0x0048C3AE; Data = '6QGzAACQkA==' },
+    # Hook_P46_SkipRearM5 (fo 0x00282767, 6 bytes)
+    @{ Offset = 0x00282767; Data = '6W2fdQCQ' }
+)
+
 # Patch 47: Garrison AI Reserve Mission Assignment (@ 0x0068AFCA / 0x0068B02F / 0x00DDE000)
 # Idle garrison armies in provinces marked with the reserves-bonus flag (CProvince + 0x492 bit 0x80)
 # get mission type 6 (reserves) when CGarrisonAI weights.reserves > 0; all other garrisons keep mission 7.
@@ -1132,9 +1166,52 @@ $PATCH47_CHUNKS = @(
     @{ Offset = 0x0028B02F; Data = '6TwwdQCQkA==' }
 )
 
+# Patch 48: Front AI Loop B Donor Truncation & Empty-Tile Starvation Fix (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / 0x00DDE100)
+# Fixes 3 retail integer-truncation bugs in CFrontAI::MoveUnitsToFront Loop B:
+#   1) Prevents the 0.8x dense-front dampener (0x006847CB) from truncating 1-div surpluses to 0.
+#   2) Allows sub-unit positive-surplus donors (avail >= 2) to cover empty (0-div) frontline tiles.
+#   3) Allows empty non-evacuating frontline tiles (0 < FinalAIPrio < 1.0) to request 1 div in all modes.
+# Runtime switch: [FrontAI] FixFrontAIDonorTruncation = 0/1 (default 1) in db\mod_settings.ini;
+# 0 restores the original retail Loop B behavior.
+$SIG48_OFFSET  = 0x002847CB
+$ORIG48_SIG    = [byte[]]@(0xE8, 0x1C, 0x17, 0x12, 0x00)
+$PATCH48_SIG   = [byte[]]@(0xE8, 0x2C, 0x9A, 0x75, 0x00)
+
+$PATCH48_CHUNKS = @(
+    # Data_P48 + Strings (VA 0x00DDE100 / fo 0x00499100, 48 bytes)
+    @{ Offset = 0x00499100; Data = 'AQAAAAAAAABGcm9udEFJAEZpeEZyb250QUlEb25vclRydW5jYXRpb24AAAAAAAAA' },
+    # Loader_P48_ReadConfig (VA 0x00DDE130 / fo 0x00499130, 33 bytes)
+    @{ Offset = 0x00499130; Data = 'YJxoMAiIAGoBaBDh3QBoCOHdAP/TowDh3QCdYemf1f7/' },
+    # Cave_P48_ReceiverDeficit (VA 0x00DDE154 / fo 0x00499154, 59 bytes)
+    @{ Offset = 0x00499154; Data = 'iUXQxgUE4d0AAIX2dQfGBQTh3QABhcB1GIX2dRmDPQDh3QAAdQSF/3UMx0XQAQAAAOkXZIr/6V9uiv8=' },
+    # Cave_P48_BfsDonorSurplus (VA 0x00DDE190 / fo 0x00499190, 40 bytes)
+    @{ Offset = 0x00499190; Data = '6Fd9nP+DPQDh3QAAdBmFwHUVgD0E4d0AAHQMg3wkFAJ8BbgBAAAAww==' },
+    # Cave_P48_LoopBDonorSurplus (VA 0x00DDE1B8 / fo 0x004991B8, 68 bytes)
+    @{ Offset = 0x004991B8; Data = 'gz0A4d0AAHQ2MdLZ7tjZ3+CeegdzBboBAAAAUugTfZz/WoXAdRiF0nQUgD0E4d0AAHQLg33wAnwFuAEAAADD6fB8nP8=' },
+    # Cave_P48_LoopBDampener (VA 0x00DDE1FC / fo 0x004991FC, 30 bytes)
+    @{ Offset = 0x004991FC; Data = '6Ot8nP+DPQDh3QAAdA+FwHULg32cAXwFuAEAAADD' },
+    # Hook_P48_LoadConfig (@ 0x00DDE0DC / fo 0x004990DC, 5 bytes)
+    @{ Offset = 0x004990DC; Data = '6U8AAAA=' },
+    # Hook_P48_ReceiverDeficit (@ 0x00684585 / fo 0x00284585, 5 bytes)
+    @{ Offset = 0x00284585; Data = '6cqbdQA=' },
+    # Hook_P48_BfsDonorSurplus (@ 0x0068530B / fo 0x0028530B, 5 bytes)
+    @{ Offset = 0x0028530B; Data = '6ICOdQA=' },
+    # Hook_P48_LoopBDonorSurplus (@ 0x00684788 / fo 0x00284788, 5 bytes)
+    @{ Offset = 0x00284788; Data = '6CuadQA=' },
+    # Hook_P48_LoopBDampener (@ 0x006847CB / fo 0x002847CB, 5 bytes)
+    @{ Offset = 0x002847CB; Data = '6CyadQA=' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "52F3AD4F2554E68C7B1AD88E3AB637E92CA6C647C5239AC96127E8356033495C"
+$PATCH_SHA256     = "B924C83E467036D3229A28E65389E37BE97EAFC8EA7ED33D20E58732345818CC"
+$PREV_V122_SHA256 = "FC3192959DF7AAEA29EBA15272E6E72C0F180AF12BB1743D1E7A061FA0C47173"
+$PREV_V121_SHA256 = "74A359A0FBA881552FFFF68DF5D68E3EB4CED0D47A81ABD8C7238E5FBA835772"
+$PREV_V120_SHA256 = "FB43002DC4C6A11030EF57191464695C75A64B005374260E621665ABBC287B0B"
+$PREV_V119_SHA256 = "6FEEB981029C621452C4C52CB9EB4F0F11E8570A262AC1BA5308DD8F43856C4D"
+$PREV_V118_SHA256 = "EF87E290BE468374C1B23468287A97D31A56C76239D034F5FD06B3C7DD75508C"
+$PREV_V117_SHA256 = "52F3AD4F2554E68C7B1AD88E3AB637E92CA6C647C5239AC96127E8356033495C"
+$PREV_V116_SHA256 = "1A4683E10D4E583D8232E2720AF46B31C254676CCEAF70C088900B31B479413A"
 $PREV_V115_SHA256 = "D362C606447721337008E6345B059057B8F70EF9553B4853D8DB5E35BD105BD9"
 $PREV_V114_SHA256 = "0F32679C489EC9B258DB90E49443ABC43C9104E983A0509040FBECC2C60A9711"
 $PREV_V113_SHA256 = "6B284EB7B64CA2806F64D908AAC231429B1A728E3420E6F9EAB0E12DDD15C94D"
@@ -1409,6 +1486,12 @@ function Show-Header {
     Write-Host "      Filters out locked armies ([army+0x17B] / CArmy::IsLocked) in Patch 15 & Patch 16 so"
     Write-Host "      stationary locked garrisons do not cancel out beach targets for mobile divisions."
     Write-Host "      (Patch 15 @ 0x00DCB453 / Patch 16 @ 0x00DCB49E / .mod @ 0x00DD9D60)"
+    Write-Host ""
+    Write-Host "   27. Front AI Loop B Donor Truncation & Empty-Tile Starvation Fix (db\mod_settings.ini [FrontAI]):"
+    Write-Host "      Fixes 3 retail truncation bugs in CFrontAI::MoveUnitsToFront Loop B (FixFrontAIDonorTruncation=0/1):"
+    Write-Host "      prevents 0.8x dampening from zeroing 1-div surpluses, lets sub-unit positive-surplus donors"
+    Write-Host "      (avail >= 2) reinforce empty frontline tiles, and lets empty non-evacuating tiles request 1 div."
+    Write-Host "      (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / .mod @ 0x00DDE100)"
     Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
@@ -1814,6 +1897,14 @@ function Check-FileState([string]$path) {
             $sig45Orig = ((Compare-Object $buf45 $ORIG45_SIG) -eq $null)
             $sig45Patch = ((Compare-Object $buf45 $PATCH45_SIG) -eq $null)
         }
+        $sig46Orig = $true; $sig46Patch = $false
+        if ($fs.Length -ge ($SIG46_OFFSET + 5)) {
+            $null = $fs.Seek($SIG46_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf46 = New-Object byte[] 5
+            $null = $fs.Read($buf46, 0, 5)
+            $sig46Orig = ((Compare-Object $buf46 $ORIG46_SIG) -eq $null)
+            $sig46Patch = ((Compare-Object $buf46 $PATCH46_SIG) -eq $null)
+        }
         $sig47Orig = $true; $sig47Patch = $false
         if ($fs.Length -ge ($SIG47_OFFSET + 7)) {
             $null = $fs.Seek($SIG47_OFFSET, [System.IO.SeekOrigin]::Begin)
@@ -1822,18 +1913,32 @@ function Check-FileState([string]$path) {
             $sig47Orig = ((Compare-Object $buf47 $ORIG47_SIG) -eq $null)
             $sig47Patch = ((Compare-Object $buf47 $PATCH47_SIG) -eq $null)
         }
+        $sig48Orig = $true; $sig48Patch = $false
+        if ($fs.Length -ge ($SIG48_OFFSET + 5)) {
+            $null = $fs.Seek($SIG48_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf48 = New-Object byte[] 5
+            $null = $fs.Read($buf48, 0, 5)
+            $sig48Orig = ((Compare-Object $buf48 $ORIG48_SIG) -eq $null)
+            $sig48Patch = ((Compare-Object $buf48 $PATCH48_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig47Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
+        if ($sig46Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Support Defense Fix & Green Arrows)"
+        }
         if ($sig47Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Garrison AI Reserve Mission)"
+        }
+        if ($sig48Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Front AI Donor Truncation Fix)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2021,8 +2126,12 @@ function Check-FileState([string]$path) {
         Sig44Patch  = $sig44Patch
         Sig45Orig   = $sig45Orig
         Sig45Patch  = $sig45Patch
+        Sig46Orig   = $sig46Orig
+        Sig46Patch  = $sig46Patch
         Sig47Orig   = $sig47Orig
         Sig47Patch  = $sig47Patch
+        Sig48Orig   = $sig48Orig
+        Sig48Patch  = $sig48Patch
     }
 }
 
@@ -2347,8 +2456,22 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 46: Front AI ManageSupportDefense Bug Fixes & Green Support-Defense Arrows (@ 0x00685746 / 0x0068575A / 0x0040D88A / 0x0040DA35 / 0x0040DA92 / 0x0040DC04 / 0x00DD13AE / 0x00DD9EEA / 0x00DDA140..0x00DDD11D)
+        foreach ($chunk in $PATCH46_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
         # Patch 47: Garrison AI Reserve Mission Assignment (@ 0x0068AFCA / 0x0068B02F / 0x00DDE000)
         foreach ($chunk in $PATCH47_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
+        # Patch 48: Front AI Loop B Donor Truncation & Empty-Tile Starvation Fix (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / 0x00DDE100)
+        foreach ($chunk in $PATCH48_CHUNKS) {
             $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
             $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
@@ -2456,6 +2579,36 @@ GameVersion = 1
             $roundUpSetting = "`r`n[AI]`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n"
             [System.IO.File]::AppendAllText($dstIni, $roundUpSetting, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        $engHeader = [regex]::Match($curIniText, '(?im)^[ \t]*\[Engine\][ \t]*\r?$')
+        if ($engHeader.Success) {
+            $engBodyStart = $engHeader.Index + $engHeader.Length
+            $engTail = $curIniText.Substring($engBodyStart)
+            $nextSection = [regex]::Match($engTail, '(?im)^[ \t]*\[[^\]\r\n]+\][ \t]*\r?$')
+            $engBodyEnd = if ($nextSection.Success) { $engBodyStart + $nextSection.Index } else { $curIniText.Length }
+            $engBody = $curIniText.Substring($engBodyStart, $engBodyEnd - $engBodyStart)
+            if ($engBody -notmatch '(?im)^[ \t]*SupportDefenseGreenArrow[ \t]*=') {
+                $sdArrowSetting = "`r`n; Draw MISSION_SUPPORT_DEFENSE (5) arrows in distinct emerald green (Patch 46, default = 1)`r`nSupportDefenseGreenArrow = 1`r`n"
+                $curIniText = $curIniText.Insert($engBodyEnd, $sdArrowSetting)
+                [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+            }
+        }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        $faiHeader = [regex]::Match($curIniText, '(?im)^[ \t]*\[FrontAI\][ \t]*\r?$')
+        if ($faiHeader.Success) {
+            $faiBodyStart = $faiHeader.Index + $faiHeader.Length
+            $faiTail = $curIniText.Substring($faiBodyStart)
+            $nextSection = [regex]::Match($faiTail, '(?im)^[ \t]*\[[^\]\r\n]+\][ \t]*\r?$')
+            $faiBodyEnd = if ($nextSection.Success) { $faiBodyStart + $nextSection.Index } else { $curIniText.Length }
+            $faiBody = $curIniText.Substring($faiBodyStart, $faiBodyEnd - $faiBodyStart)
+            if ($faiBody -notmatch '(?im)^[ \t]*EnableSupportDefenseFix[ \t]*=') {
+                $sdFixSettings = "`r`n; --- Front AI ManageSupportDefense Fixes (Patch 46) ---`r`nEnableSupportDefenseFix = 1`r`nSupportDefenseStopOdds = 0.80`r`nSupportDefenseMinDonorDivs = 1`r`nSupportDefenseMinRearDonorDivs = 0`r`nSupportDefenseMaxDonorThreatRatio = 1.25`r`nSupportDefenseMinOrgRatio = 0.25`r`nSupportDefenseAllowCapitalAndForts = 1`r`nSupportDefenseAllowRearProvinces = 1`r`nSupportDefenseSortDonors = 1`r`nEnableOddsBasedDefenseRetreat = 0`r`nSupportDefenseDebugLog = 0`r`n"
+                $curIniText = $curIniText.Insert($faiBodyEnd, $sdFixSettings)
+                [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+            }
+        }
     }
 
     # Ensure default db\straits.csv exists in destination directory
@@ -2540,7 +2693,9 @@ GameVersion = 1
     if (-not $dstState.Sig43Patch)  { $failedSigs += "Patch 43 (Exclude Locked Armies from P15/P16 Garrison Accounting)" }
     if (-not $dstState.Sig44Patch)  { $failedSigs += "Patch 44 (Embedded Dummy Leader UAF & Viral Contagion Fix)" }
     if (-not $dstState.Sig45Patch)  { $failedSigs += "Patch 45 (Save- & SR-Persisted Unit AI Membership)" }
+    if (-not $dstState.Sig46Patch)  { $failedSigs += "Patch 46 (Front AI ManageSupportDefense Fix & Green Arrows)" }
     if (-not $dstState.Sig47Patch)  { $failedSigs += "Patch 47 (Garrison AI Reserve Mission)" }
+    if (-not $dstState.Sig48Patch)  { $failedSigs += "Patch 48 (Front AI Donor Truncation Fix)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
