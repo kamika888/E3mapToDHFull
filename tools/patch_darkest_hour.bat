@@ -1254,9 +1254,50 @@ $PATCH49_CHUNKS = @(
     @{ Offset = 0x00282BF5; Data = 'kJCQkJA=' }
 )
 
+# Patch 50: Air AI Deadlock, Target Filtering, Intel Sampling, @AIR_* TaskForce Priorities & Unsafe Airbase Evacuation
+$SIG50_OFFSET  = 0x002A9655
+$ORIG50_SIG    = [byte[]]@(0xE8, 0xB6, 0xB5, 0xDF, 0xFF)
+$PATCH50_SIG   = [byte[]]@(0xE8, 0xA6, 0x6F, 0x73, 0x00)
+
+$PATCH50_CHUNKS = @(
+    # Data_P50 (VA 0x00DE0000 / fo 0x0049B000, 128 bytes),
+    @{ Offset = 0x0049B000; Data = 'AQAAAAEAAAABAAAAAQAAAAEAAAABAAAAzcxMPQAAgD7NzMw9MzOzPgAkdMkK1yM8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' },
+    # Strings_P50 (VA 0x00DE0080 / fo 0x0049B080, 282 bytes),
+    @{ Offset = 0x0049B080; Data = 'QWlyQUkARW5hYmxlQWlyQUlGaXhlcwBGaXhFeHBpcmVkQWlyTWlzc2lvbkRlYWRsb2NrAEZpbHRlck5ldXRyYWxBaXJTdXBlcmlvcml0eQBGaWx0ZXJFbXB0eVNlYUFpclN1cGVyaW9yaXR5AEVuYWJsZVRhc2tGb3JjZUFpclByaW9yaXRpZXMARml4VW5zYWZlQWlyYmFzZUV2YWN1YXRpb24AQWlyU3VwRnJpZW5kbHlJQ1dlaWdodABBaXJTdXBGcm9udGxpbmVCb251cwBBaXJTdXBIb21lQmFzZUJvbnVzAEFpckludGVsU2FtcGxlQ2hhbmNlAEBBSVJfQVJFQToAQEFJUl9QUk9WOgBAQUlSX1JFRzoA' },
+    # Loader_P50 (VA 0x00DE0200 / fo 0x0049B200, 302 bytes),
+    @{ Offset = 0x0049B200; Data = 'YJxoMAiIAGoBaIYA3gBogADeAP/TowAA3gBoMAiIAGoBaJcA3gBogADeAP/TowQA3gBoMAiIAGoBaLQA3gBogADeAP/TowgA3gBoMAiIAGoBaNAA3gBogADeAP/TowwA3gBoMAiIAGoBaO0A3gBogADeAP/ToxAA3gBoMAiIAGoBaAoB3gBogADeAP/ToxQA3gC4JQHeALoYAN4A6EcAAAC4PAHeALocAN4A6DgAAAC4UQHeALogAN4A6CkAAAC4ZQHeALokAN4A6BoAAACDPQAA3gAAdQqhLADeAKMkAN4AnWHpCLT+/1JoMAiIAGoQaPCq3ABo0q/cAFBogADeAP8V7KrcAL7wqtwAgD4AdBwxyYA+LXUGRrkBAAAA6Ces/v+FyXQC2eBa2RrDWsM=' },
+    # Cave_P50A (VA 0x00DE0400 / fo 0x0049B400, 294 bytes),
+    @{ Offset = 0x0049B400; Data = 'g/hND4SxH4n/gz0AAN4AAA+EuR+J/4M9CADeAAB0YoP4R3Vdi47EAAAAhcl0U4uRVAIAAIP6CHRIg/oJdEOLkdgDAACF0g+EeR+J/4tOCoXJdC45ynQqUFOJ0/9zBuidrmb/hMB1D4tOCv9zBugOrmb/hMB0BFtY6wdbWOlEH4n/gz0EAN4AAA+EQR+J/4O/ZAIAAAAPhTQfif+hMDWJAIXAD4QnH4n/D79QGGvSDA++SBYBymvSHg++SBUBymvSGA++SBQBylO7gA/eALkgAAAAOTN0KIPDCEl19qE4AN4Ag+AficNAozgA3gCNHN2AD94AiTOJUwRb6dEeif+J0CtDBHwYg/gDfBbHAwAAAADHQwQAAAAAW+moHon/iVMEW+mpHon/' },
+    # Cave_P50B (VA 0x00DE0600 / fo 0x0049B600, 316 bytes),
+    @{ Offset = 0x0049B600; Data = 'gz0AAN4AAHUF6QJGbP9TVldVic6LXCQYi3wkHDHti5aEPAEAi1Jqi0cSi49UAgAAg/kIdFKD+Ql0TYuP2AMAAIXJdDE58XQ4UlH/cQaJ8eisrGb/WVqEwHUmgz0IAN4AAHRxUv9xBonx6BKsZv9ahMB0VOtfgz0IAN4AAHVJ61S9AQAAAOtNgz0MAN4AAHRE2UMg2B0wAN4A3+D2xEF0NNlDCNgdMADeAN/g9sRBdCSLTxLZhMrEOAEA2B0wAN4A3+D2xEF0DV1fXlvZBSgA3gDCDABSV1P/dCQgifHoLkVs/1qF7XQo2QUYAN4A2B0wAN4A3+D2xEF1FYuPygEAAIXJdAvZQRTYDRgA3gDewdkFHADeANgdMADeAN/g9sRBdROLRxKDvIJacQIAAHQG2AUcAN4AXV9eW8IMAA==' },
+    # Cave_P50D (VA 0x00DE0800 / fo 0x0049B800, 790 bytes),
+    @{ Offset = 0x0049B800; Data = '6RMAAACQkJDpMAAAAJCQkOmmAQAAkJCQUYtIBokNNADeAIH5gAEAAHMHxoEADt4AAFmLuswCAADpRKmI/4M9AADeAAB0XoM9EADeAAB0VWCLH41zLL96Ad4AuQoAAADoPQEAAIXAvQIAAAB1QY1zLL+FAd4AuQoAAADoIgEAAIXAvQEAAAB1Jo1zLL+QAd4AuQkAAADoBwEAAIXAvQMAAAB1C2FougAAAOnrqIj/weUOMdIxyYB8C38AdAMPq8pBg/kNfPAJ1YoGhMAPhMoAAAA8IHQKPAl0BjwsdALrA0br5THSD7YGg+gwg/gJdwhr0goBwkbr7YA+PQ+FmwAAAEYx/4A+LXUGRr8BAAAAUlXoNKb+/11ahf90AtngiejB6A6D+AJ0B4P4A3QX6y5S6DyKcP+DxASFwHQdi5CIAgAA6xlS6CeKcP+DxASFwHQIi5CMAgAA6wTd2Os0iw00AN4AgfmAAQAAc+4PtoEADt4Ag/gKc+L+gQAO3gBryVCNvMEAEd4AZokXZolvAtlfBIB+/wB0Beks////YekEqYj/VleKBjoHdQ1GR0l19V9YuAEAAADDX14xwMODPQAA3gAAdQXp1+SI/1BRUlZXVdlEJCjYHTAA3gDf4PbEQQ+FJwEAAIsTidn/kugBAACJxYtzCoX2D4QQAQAAi7vEAAAAhf8PhAIBAACD/Ud1SNkFIADeANgdMADeAN/g9sRBdTWAvrY3AAAAdCyLg4wAAACFwHQii0gMO08SdAxRifno/G5w/4TAdA7ZRCQo2AUgAN4A2VwkKIM9EADeAAAPhKgAAACLTgaB+YABAAAPg5kAAAAPtoEADt4AhcAPhIoAAABryVCNsQAR3gCJwQ+3VgKJ0CX/PwAAdBZRiemD6UeD+Qx3CA+jyFlzW+sDWetWweoOD7cGg/oBdAyD+gJ0DoP6A3QT6z85RxJ1OusSOYeIAgAAdTDrCDmHjAIAAHUm2UYE2B0wAN4A3+D2xAF0C6EoAN4AiUQkKOsR2UQkKNhOBNlcJCiDxghJdYFdX15aWVjpiuOI/w==' },
+    # Cave_P50E (VA 0x00DE0C00 / fo 0x0049BC00, 116 bytes),
+    @{ Offset = 0x0049BC00; Data = '6QsAAACQkJDpKwAAAJCQkIM9AADeAAB0EYM9FADeAAB0CITbD4WZv4j/9sQBD4Stv4j/6Yu/iP+KRCQThMAPhGa8iP+DPQAA3gAAD4Q/vIj/gz0UAN4AAA+EMryI/1GJ8eia63D/WYXAD4U7vIj/6Ry8iP8=' },
+    # Hook_P50_InitChain (VA 0x00DDEE7D / fo 0x00499E7D, 5 bytes),
+    @{ Offset = 0x00499E7D; Data = '6X4TAAA=' },
+    # Hook_P50A_State3 (VA 0x006723B5 / fo 0x002723B5, 5 bytes),
+    @{ Offset = 0x002723B5; Data = '6UbgdgA=' },
+    # Hook_P50B_AirSupEval (VA 0x006A9655 / fo 0x002A9655, 5 bytes),
+    @{ Offset = 0x002A9655; Data = '6KZvcwA=' },
+    # Hook_P50C_IntelProb (VA 0x006ACD72 / fo 0x002ACD72, 4 bytes),
+    @{ Offset = 0x002ACD72; Data = 'JADeAA==' },
+    # Hook_P50D1_InitTag (VA 0x0066B17B / fo 0x0026B17B, 6 bytes),
+    @{ Offset = 0x0026B17B; Data = '6YBWdwCQ' },
+    # Hook_P50D2_ParseTF (VA 0x0066B194 / fo 0x0026B194, 5 bytes),
+    @{ Offset = 0x0026B194; Data = '6W9WdwA=' },
+    # Hook_P50D3_ApplyMult (VA 0x006720C8 / fo 0x002720C8, 5 bytes),
+    @{ Offset = 0x002720C8; Data = '6EPndgA=' },
+    # Hook_P50E1_EvacHyst (VA 0x0066CBBE / fo 0x0026CBBE, 5 bytes),
+    @{ Offset = 0x0026CBBE; Data = '6T1AdwA=' },
+    # Hook_P50E2_AdoptNow (VA 0x0066C888 / fo 0x0026C888, 8 bytes),
+    @{ Offset = 0x0026C888; Data = '6XtDdwCQkJA=' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "B924C83E467036D3229A28E65389E37BE97EAFC8EA7ED33D20E58732345818CC"
+$PATCH_SHA256     = "2BA48746B2385C454FF2536DA0E27D2184B8B71C03F2A883751854AC629BEE8E"
+$PREV_V123_SHA256 = "B924C83E467036D3229A28E65389E37BE97EAFC8EA7ED33D20E58732345818CC"
 $PREV_V122_SHA256 = "FC3192959DF7AAEA29EBA15272E6E72C0F180AF12BB1743D1E7A061FA0C47173"
 $PREV_V121_SHA256 = "74A359A0FBA881552FFFF68DF5D68E3EB4CED0D47A81ABD8C7238E5FBA835772"
 $PREV_V120_SHA256 = "FB43002DC4C6A11030EF57191464695C75A64B005374260E621665ABBC287B0B"
@@ -1981,13 +2022,21 @@ function Check-FileState([string]$path) {
             $sig49Orig = ((Compare-Object $buf49 $ORIG49_SIG) -eq $null)
             $sig49Patch = ((Compare-Object $buf49 $PATCH49_SIG) -eq $null)
         }
+        $sig50Orig = $true; $sig50Patch = $false
+        if ($fs.Length -ge ($SIG50_OFFSET + 5)) {
+            $null = $fs.Seek($SIG50_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf50 = New-Object byte[] 5
+            $null = $fs.Read($buf50, 0, 5)
+            $sig50Orig = ((Compare-Object $buf50 $ORIG50_SIG) -eq $null)
+            $sig50Patch = ((Compare-Object $buf50 $PATCH50_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2002,6 +2051,9 @@ function Check-FileState([string]$path) {
         }
         if ($sig49Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Stationary SD/Res & Purple Reserves)"
+        }
+        if ($sig50Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Air AI Fixes & @AIR_* Priorities)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2197,6 +2249,8 @@ function Check-FileState([string]$path) {
         Sig48Patch  = $sig48Patch
         Sig49Orig   = $sig49Orig
         Sig49Patch  = $sig49Patch
+        Sig50Orig   = $sig50Orig
+        Sig50Patch  = $sig50Patch
     }
 }
 
@@ -2549,6 +2603,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 50: Air AI Deadlock, Target Filtering, Intel Sampling, @AIR_* Priorities & Unsafe Airbase Evac
+        foreach ($chunk in $PATCH50_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
         if ($fs.Length -lt 0x004A4000) {
@@ -2681,6 +2742,13 @@ GameVersion = 1
                 [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
             }
         }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        if ($curIniText -notmatch '(?im)^[ \t]*\[AirAI\][ \t]*\r?$') {
+            $airAiSection = "`r`n[AirAI]`r`n; Master switch for Patch 50 Air AI fixes (0 = exact vanilla behavior)`r`nEnableAirAIFixes = 1`r`nFixExpiredAirMissionDeadlock = 1`r`nFilterNeutralAirSuperiority = 1`r`nFilterEmptySeaAirSuperiority = 1`r`nAirSupFriendlyICWeight = 0.05`r`nAirSupFrontlineBonus = 0.25`r`nAirSupHomeBaseBonus = 0.10`r`nAirIntelSampleChance = 0.35`r`nEnableTaskForceAirPriorities = 1`r`nFixUnsafeAirbaseEvacuation = 1`r`n"
+            $curIniText = $curIniText.TrimEnd() + "`r`n" + $airAiSection
+            [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        }
     }
 
     # Ensure default db\straits.csv exists in destination directory
@@ -2769,6 +2837,7 @@ GameVersion = 1
     if (-not $dstState.Sig47Patch)  { $failedSigs += "Patch 47 (Garrison AI Reserve Mission)" }
     if (-not $dstState.Sig48Patch)  { $failedSigs += "Patch 48 (Front AI Donor Truncation Fix)" }
     if (-not $dstState.Sig49Patch)  { $failedSigs += "Patch 49 (Stationary Instant-Join Support Defense & Reserves)" }
+    if (-not $dstState.Sig50Patch)  { $failedSigs += "Patch 50 (Air AI Fixes & @AIR_* Priorities)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

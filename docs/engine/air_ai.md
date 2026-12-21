@@ -257,6 +257,14 @@ Evaluated in `FUN_0066da10` during **both peacetime and wartime**. Targets a pro
 ### Bug 5 — Overseas Airbase Supply Catch-22 (`0x0066D190`)
 * Non-capital supply depots with `< 10.0` supplies or `< 10.0` oil disable their airbase (`CAirbase + 0x45 = 1`), completely preventing staging or rebasing until manually supplied. Documented in detail in [Nuclear Strike AI](nuclear_ai.md).
 
+### Bug 6 — Unsafe Airbase Evacuation Deadlock (`0x0066C690` & `0x0066D190`)
+Aircraft stationed at an endangered airfield routinely fail to evacuate in time due to three compounding defects in `FUN_0066c690` and `FUN_0066d190`:
+1. **`+1.0f` Hysteresis Still Blocks Evacuation (`0x0066CBB2..0x0066CBC1`):** When a wing's current airbase becomes unsafe (`CAirbase + 0x45 != 0`, setting `BL = 1`), `FUN_0066c690` immediately evaluates a replacement plan at a safe rear base via `FUN_0066e990`, **but still enforces `new_des > old_des + 1.0f`**. Because a safe rear base is further away (rebase distance attenuation `10000 / (dist + 10000)`) or only offers `Idle (0x44)` (`<= 0.2`), the evacuation plan almost always loses to `old_des + 1.0f` and is **deleted** (`0x0066CBE0`), stranding the wing on the doomed airfield.
+2. **Pending-Plan Stalemate with Bug 1 (`0x0066CBC3..0x0066CBDE`):** Even when an evacuation plan *does* beat `old_des + 1.0f`, `FUN_0066cb0c` only stores it in the **pending** plan slot (`FUN_004ef7f0`) without aborting the active plan (`EDI`). The pending plan is only adopted in the upper loop when `current_plan->IsFinished()` returns true — which never occurs for conventional State-3 plans because of [Bug 1](#bug-1--state-3-expired-mission-deadlock-0x006723ab) (`0x006723B5`).
+3. **24-Hour Adoption Delay (`0x0066C890`) & Land-Unit Presence Blind Spot (`0x0066D217`):**
+   * Even after an active plan finishes, the upper loop of `FUN_0066c690` only adopts a pending plan when `(unit_id + total_hours) % 24 == 0` (`0x18`), adding up to a 24-hour delay while enemy troops advance into the province.
+   * Inside `FUN_0066d190` (`0x0066D217`), the adjacent-enemy-moving-in check (`0x0066D254`) is **skipped completely** if *any* friendly land unit is present in the airbase province — even a single low-org division about to lose; in that case the airbase is only flagged unsafe once land combat progress exceeds `0.8` (`FUN_004bebe0() > 0.8`).
+
 ---
 
 ## See Also
