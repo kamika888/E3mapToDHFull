@@ -374,6 +374,17 @@ Following TDD practice (tests first, code second) and strict patcher hygiene (al
 
 ---
 
+### Future Enhancement Notes: High-Tempo Offensives & Defender Rebalancing (2026-12-20)
+
+During intense, continuous multi-province offensives (such as Fall Gelb or Barbarossa), stationary `support_defense` can tie down neighboring divisions in defensive battles long enough that `CFrontAI` struggles to find free movable divisions to rebalance adjacent weak spots or plug breakthroughs (unlike the old moving SD model, which concentrated troops toward enemy pressure at the cost of leaving flanks exposed). Candidate mitigations to consider without reverting to physical-move `support_defense`:
+
+1. **Donor Reserve Headroom:** Keep at least 1 eligible division (or a configurable reserve fraction) per province or sector out of stationary `support_defense` so `CFrontAI` retains movable divisions to plug adjacent gaps during high-tempo offensives.
+2. **Urgent-Deficit Preemption in `CFrontAI` Loop A:** Allow `CFrontAI` Loop A physical rebalancing to cancel a division's stationary `support_defense` mission when a high-priority frontline tile has `cur == 0` (or a critical deficit), provided the supported battle is not in imminent collapse.
+3. **Active ORG-Floor Disengage:** Disengage stationary `support_defense` donors once their ORG falls below a configurable floor (e.g., `15-20%`) so they are not ground down to near-zero ORG and locked out of subsequent rebalancing.
+4. **Threat-Weighted Pull Toward Pressure (`Schwerpunkt` Bias):** Temporarily boost `CFrontAI` target demand on provinces currently under active enemy attack (or recently attacked), drawing idle rear/flank reserves physically toward the enemy's main effort even while stationary SD donors remain anchored in place.
+
+---
+
 ## Reference Files
 - [db/mod_settings.ini](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/db/mod_settings.ini)
 - [tools/patch_darkest_hour.bat](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/tools/patch_darkest_hour.bat)

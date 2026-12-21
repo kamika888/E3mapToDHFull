@@ -123,6 +123,13 @@ event = {
 						#repeatable, until SPR is destroyed
 					}
 					AND = {
+						country = SPA
+						supplies = 2500
+						war = { country = SPR }
+						NOT = { war = { country = ENG } }
+						flag = SPR_grand_off_active
+					}
+					AND = {
 						country = CHI
 						year = 1940
 						supplies = 500
@@ -207,6 +214,7 @@ event = {
 		command = { type = local_clrflag 						which = grand_off_start }
 		command = { type = local_setflag 						which = grand_offensive }
 		command = { type = local_setflag 						which = grand_offensive_buff }
+		command = { trigger = { country = SPR } type = setflag	which = SPR_grand_off_active }
 		command = { type = local_setflag when = 1				which = grand_offensiveCount value = 1 }
 
 		
@@ -293,7 +301,8 @@ event = {
 	action = {
 		name = ACTION_NAME_OK
 		trigger = { local_flag = grand_offensive_buff }
-		command = { type = local_clrflag 		which = grand_offensive_buff }
+		command = { 							type = local_clrflag 		which = grand_offensive_buff }
+		command = { trigger = { country = SPR } type = clrflag 				which = SPR_grand_off_active }
 
 		#the cost is relative to military size.
 		command = { type = supply_consumption 	which = land 				value = -1	 }
