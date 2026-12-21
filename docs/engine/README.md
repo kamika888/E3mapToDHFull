@@ -90,6 +90,12 @@ This reference library is divided into specialized modular guides:
 * Retail salient withdrawal mechanics: how `[CFrontAI + 0xC8]` (`m_SalientEvacuatingUnits`) protects retreating units from `StopMovement` (`0x0050BCA0`) at `0x0068416A`, and why retail's 2-unit, 1-hop limit fails on multi-province salients.
 * Complete specification of Patch 18 (STEM) and post-mortem reference of earlier debugging pitfalls.
 
+### 14. [Air Marshal AI Architecture & Mission Pipeline](air_ai.md)
+* End-to-end `CAirMarshalAI` architecture: `CAirMarshalPrefs` (`CAI + 0x24C`), `CTaskForceType` allowlists (`+0x7C..+0x8B`), assignment (`FUN_0066af70`), update cadence & `+1.0` plan-replacement hysteresis (`FUN_0066c690`), and airbase safety/supply gating (`FUN_0066d190`).
+* Complete catalog of all 15 air plans (`0x44..0x53`), scoring wrapper (`0x00671F90`), `1 + rand() % 10` candidate stride (`0x0066E3FB`), and invasion-only priority overlays (`FUN_0066ead0` / `FUN_0066eba0` via `FUN_00666ee0`).
+* `air_superiority` (`0x004A4C10`) formula, AA tie-breaker (`FUN_004ed1a0`), modder config lever audit, automatic `air_scramble` (`0x16`) upgrade conditions (`0x00672579`), and `CInvasionAI`-only `airborne_assault` (`0x52`) coupling.
+* Catalog of vanilla Air AI bugs: State-3 expired-mission deadlock (`0x006723AB`), neutral-airspace / empty-sea-zone `air_superiority`, 1% `FUN_006acce0` intel sampling roll, random province stride, and overseas airbase supply Catch-22.
+
 ---
 
 ## Custom Engine Modifications & Patch Plans
