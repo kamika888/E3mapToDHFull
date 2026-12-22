@@ -533,10 +533,10 @@ inventions = { 3000027 }
 			type = transport model = 1 
 			} 
 		division = { 
-			id = { type = 27600 id = 63 } 
-			name = "4a Flotilla de Transporte Naval" 
-			type = transport model = 1 
-			} 
+		 id = { type = 27600 id = 63 } 
+		 name = "4a Flotilla de Transporte Naval" 
+		 type = transport model = 1 
+		 } 
 		division = { 
 			id = { type = 27600 id = 64 } 
 			name = "Flotilla de Destructores No. 2" 
@@ -679,27 +679,27 @@ inventions = { 3000027 }
 	}
 
 	#asturias forces initial
-	landdivision = { dormant = yes id = { type = 27600 id = 600 }  name = "63rd Division"						type = infantry		model = 9 	strength = 70							} 
-	landdivision = { dormant = yes id = { type = 27600 id = 601 }  name = "5th PCE-JSU Mil. Div."				type = militia		model = 5 	strength = 50							} 
+	landdivision = { dormant = yes id = { type = 27600 id = 600 }  name = "63a División de Infantería"  					type = infantry		model = 9 	strength = 70							} 
+	landdivision = { dormant = yes id = { type = 27600 id = 601 }  name = "Agrupación Líster (PCE-JSU)"						type = militia		model = 5 	strength = 50							} 
 	
-	landdivision = { dormant = yes id = { type = 27600 id = 602 }  name = "9th CNT-FAI Mil. Div."				type = militia		model = 5 	strength = 50							} 
-	landdivision = { dormant = yes id = { type = 27600 id = 603 }  name = "20th CNT-FAI Mil. Div."				type = militia		model = 5 	strength = 50							} 
+	landdivision = { dormant = yes id = { type = 27600 id = 602 }  name = "Col. Solidaridad Obrera (CNT-FAI)"				type = militia		model = 5 	strength = 50							} 
+	landdivision = { dormant = yes id = { type = 27600 id = 603 }  name = "Columna Ramos (CNT-FAI)"							type = militia		model = 5 	strength = 50							} 
 	
 	#asturias forces after evacuation
-	landdivision = { dormant = yes id = { type = 27600 id = 610 }  name = "63rd Division"						type = infantry		model = 9 	strength = 50	experience = 90			} 
-	landdivision = { dormant = yes id = { type = 27600 id = 611 }  name = "5th PCE-JSU Mil. Div."				type = militia		model = 5 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 610 }  name = "63a División de Infantería"  					type = infantry		model = 9 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 611 }  name = "Agrupación Líster (PCE-JSU)"						type = militia		model = 5 	strength = 50	experience = 90			} 
 	
-	landdivision = { dormant = yes id = { type = 27600 id = 612 }  name = "9th CNT-FAI Mil. Div."				type = militia		model = 5 	strength = 50	experience = 90			} 
-	landdivision = { dormant = yes id = { type = 27600 id = 613 }  name = "20th CNT-FAI Mil. Div."				type = militia		model = 5 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 612 }  name = "Col. Solidaridad Obrera (CNT-FAI)"				type = militia		model = 5 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 613 }  name = "Columna Ramos (CNT-FAI)"							type = militia		model = 5 	strength = 50	experience = 90			} 
 	
 	#remaining basque troops
-	landdivision = { dormant = yes id = { type = 27600 id = 620 }  name = "4th PCE-JSU Mil. Div."				type = militia		model = 5 	strength = 50	experience = 90			} 
-	landdivision = { dormant = yes id = { type = 27600 id = 621 }  name = "7th PCE-JSU Mil. Div."				type = militia		model = 5 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 620 }  name = "Agrupación Pasionaria (PCE-JSU)"					type = militia		model = 5 	strength = 50	experience = 90			} 
+	landdivision = { dormant = yes id = { type = 27600 id = 621 }  name = "Agrupación Thaelmann (PCE-JSU)"					type = militia		model = 5 	strength = 50	experience = 90			} 
 	
-	landdivision = { dormant = yes id = { type = 27600 id = 630 }  name = "Madrid Garrison"		locked = yes	type = garrison		model = 4 	strength = 50	experience = 10 		} 
+	landdivision = { dormant = yes id = { type = 27600 id = 630 }  name = "Regimiento Wad-Ras núm. 1"	locked = yes		type = garrison		model = 4 	strength = 50	experience = 10 		} 
 	
-	landdivision = { dormant = yes id = { type = 27600 id = 640 }  name = "9th Division"						type = infantry		model = 9 	strength = 70	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
-	landdivision = { dormant = yes id = { type = 27600 id = 641 }  name = "5th UGT-PSOE Mil. Div."				type = militia		model = 5 	strength = 50	experience = 60											locked = yes	} 
-	landdivision = { dormant = yes id = { type = 27600 id = 642 }  name = "Toledo Garrison"						type = garrison		model = 5 	strength = 50	experience = 60											locked = yes	}
-  } 
- 
+	landdivision = { dormant = yes id = { type = 27600 id = 640 }  name = "9a División de Infantería"						type = infantry		model = 9 	strength = 70	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 641 }  name = "Agrupación 1 de Mayo (UGT-PSOE)"					type = militia		model = 5 	strength = 50	experience = 60											locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 642 }  name = "Batallones de voluntarios de Toledo"				type = garrison		model = 5 	strength = 50	experience = 60											locked = yes	}
+  }
+

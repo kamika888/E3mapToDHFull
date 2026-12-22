@@ -159,10 +159,10 @@ chiefofarmy            = { type = 9 id = 35407  }
 chiefofnavy            = { type = 9 id = 35408  } 
 chiefofair             = { type = 9 id = 35409  } 
 
-	landdivision = { dormant = yes id = { type = 27600 id = 700 }  name = "51st Division"						type = infantry		model = 9 	strength = 70	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
-	landdivision = { dormant = yes id = { type = 27600 id = 701 }  name = "52nd Division"						type = infantry		model = 9 	strength = 50	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
-	landdivision = { dormant = yes id = { type = 27600 id = 702 }  name = "19th Falangist Mil. Div."			type = militia		model = 5 	strength = 50	experience = 60											locked = yes	} 
-	landdivision = { dormant = yes id = { type = 27600 id = 703 }  name = "Zaragosa garrison"					type = garrison		model = 5 	strength = 50	experience = 60											locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 700 }  name = "51a División de Infantería"				type = infantry		model = 9 	strength = 70	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 701 }  name = "52a División de Infantería"				type = infantry		model = 9 	strength = 50	experience = 60	extra = artillery	brigade_model = 7	locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 702 }  name = "Bandera de Toledo (FE-JONS)"       type = militia		model = 5 	strength = 50	experience = 60												              locked = yes	} 
+	landdivision = { dormant = yes id = { type = 27600 id = 703 }  name = "Regimiento Aragón núm. 17"         type = garrison		model = 5 	strength = 50	experience = 60												              locked = yes	} 
 
-} 
- 
+}
+
