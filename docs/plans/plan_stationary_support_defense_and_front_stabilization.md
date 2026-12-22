@@ -122,7 +122,7 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
        - If `!FUN_00508170(unit, dest_prov)` (covers `InstantJoin == 0, StayInPlace == 1`), call `FUN_005AFD90(unit, [ebp - 0x1c])`.
        - Jump to vanilla +1 hour arrival-timer reschedule path (`0x005BA4C4` -> `FUN_0042df90` + `FUN_00565af0`, returns `0`) so the unit remains in `B` with its support arrow visible.
      - If `[dest_prov + 0x1aa] == 0` (battle ended):
-       - Jump to `0x005BA5D6` (vanilla `mission == 4` path calling `FUN_005BACBB(unit)` and returning `0`) so the unit never enters `A`.
+       - Jump to `0x005BA5D6` (vanilla `mission == 4` path calling `FUN_005BACBB(unit)` and returning `0`) so the unit never enters `A`. Mission 5/6 is kept, so the unit can rejoin if the battle restarts.
        - *Stage 2 check:* confirm whether `FUN_005BACBB` preserves `mission == 6` for Reserves; if it resets mission, restore `mission = 6` or invoke `StopMovement` directly.
 
 #### Hook P49-3A & P49-3B — Off-Province Defender Retreat Guard (`CLandCombatSide::OrderRetreat` @ `0x004BE935` & `0x004BEA76`)
@@ -130,7 +130,7 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
   - **P49-3A (Single-unit, `0x004BE935`, 7B):** `84 c0 74 23 8b 4e 40` (`test al, al; je 0x4be95c; mov ecx, dword ptr [esi + 0x40]`)
   - **P49-3B (Whole-side, `0x004BEA76`, 7B):** `84 c0 74 1f 8b 4e 40` (`test al, al; je 0x4bea99; mov ecx, dword ptr [esi + 0x40]`)
 - **Critical bug prevented:** Vanilla only skips `FUN_00522930` (retreat) and calls `FUN_0051BD30` (`StopAttackStay`) when `side->is_attacker ([esi + 0x4e]) != 0`. Without patching both sites, losing province `A` would force stationary supporters in `B` to retreat **out of `B`**.
-- **Behavior:** When `side->is_attacker == 0` **and** `unit->cur_prov ([edi + 0xc]) != combat->prov->id ([combat->prov + 0x12])`, do NOT call `FUN_00522930`. Detach the unit cleanly from `def_side` and stop its movement in place (preserving `mission = 6` for Reserves; cancelling move for `mission = 5`).
+- **Behavior:** When `side->is_attacker == 0` **and** `unit->cur_prov ([edi + 0xc]) != combat->prov->id ([combat->prov + 0x12])`, do NOT call `FUN_00522930`. Detach the unit cleanly from `def_side` and stop its movement in place (preserve `mission = 5/6`; do not clear the mission so the supporter resumes if the battle restarts).
   - *Stage 2 check:* decompile `FUN_0051BD30` in Ghidra to confirm it safely handles `def_side` units, or explicitly perform `FUN_005B02C0(combat, unit, 0)` + `FUN_0051ADB0` + `StopMovement`.
 
 #### Hook P49-4A — Multi-Combat Defender Detach (`CLandCombatSide::EndRound` @ `0x004BCBD9`)
@@ -371,6 +371,23 @@ Following TDD practice (tests first, code second) and strict patcher hygiene (al
 - **Fix:** Added `Hook_P49_PreResetFrontProvs` (`0x00682BB6`, 5B pre-pass calling `0x006AFA70` on all nodes) + `Hook_P49_NopMidLoopReset` (`0x00682BF5`, 5B NOP) in `gen_patch49.py` (1,316 insns / 4,790B, `bad_targets = 0`, end VA `0x00DDFEB6`, 19 hooks / 22 chunks).
 - **SHA-256s:** `Darkest Hour.exe` / `Darkest Hour_modified.exe` = `2DC2A2D7088EF810CC490BDC7781A7432277CE23745E938F92C2F3261F555450`, both `patch_darkest_hour.bat` = `D21E857B9B29C31CBDFDAE6F1BABB83044D3009F194BED1959EC1A1A761265F1`.
 - **Live Verification (`July 1 -> July 9, 1937` soak, 0 crashes):** `0` inbound undercounts (`3198 cur=4/inb=1`, `351 cur=3/inb=1`, `347 cur=7/inb=1`, `2244 cur=3/inb=1`), `0` cross-Spain pulls to `346`, and **`0` SPA `m=0` moves in Spain by `13:00 July 9`**.
+
+---
+
+### 2026-12-22 Update - Patch 49 Issue 1 Confirmed & Issue 2 Fix (Keep `support_defense` After Battle End)
+- **Issue 1 (defender org-average threshold) - confirmed resolved by live test:** `Cave_P49_DefSideOrgCheck` (`0x004BCB13`) now includes stationary off-province `mission = 5` / `mission = 6` defenders in the defender-side org sum and count. The average uses the existing engine threshold `flt_87736C` from `db/misc.txt` (`1.0`); no new INI key was added.
+- **Issue 2 root cause:** When a battle ended in defeat, `fn_P49_DetachOffProvDefender` called `CLandCombatSide` vtable `+0x5C` (`0x004BE280` `RetreatUnit`). That routine selects a retreat province (329) and calls `CMission::OrderMission` (`0x0050B600`) with mission type 1 (`attack/move`), target 329, speed 1.0. The later clear step was skipped because the mission type was no longer 5, so player-controlled XXII/XIII Cuerpo stayed at 330 with `mission type = attack target = 329` (`autosave3.eug`, live memory).
+- **Issue 2 fix (`gen_patch49.py`):**
+  - `fn_P49_DetachOffProvDefender`: removed the `CLandCombatSide::RetreatUnit` (`vtable + 0x5C`) call. It now detaches cleanly with `0x005B02C0(combat, unit, 0)` + `0x0051ADB0(unit, combat + 0x0C)` + `UnitServer::CancelMove` (`0x005BACBB`). It does not clear mission 5 or 6.
+  - `Cave_P49_ArrivalStay`: when the battle has ended, it now only cancels movement (`0x005BA5D6` path) and keeps mission 5/6.
+  - `Cave_P49_PostBattleCancel`: when no land combat remains, it now cancels movement via `0x005127F0` but keeps mission 5/6 instead of clearing mission 5 to 0.
+  - Result: after a battle ends (win or defeat), stationary `support_defense` / `reserves` units stay in place on the same mission and rejoin automatically when a new battle starts at the target, until FrontAI or the player gives a different order.
+- **Build:** `gen_patch49.py` = `1,317 insns / 4,771B`, `bad_targets = 0`, end VA `0x00DDFEA3`, 19 hooks / 22 chunks.
+- **SHA-256s:**
+  - Both `patch_darkest_hour.bat` copies: `013FDEDA195E2741438903B98CD72FE00D88C0423CDA94364C94A557CD3D3314`
+  - `Darkest Hour_modified.exe`: `806A4EA0688ED5963F429481AB61329F0F7667C886C41EEBF5EBDF9784C76858` (byte-verified 12/12 Patch 46 + 22/22 Patch 49 chunks)
+  - Active `Darkest Hour.exe`: still the previous build `B24648E4603FA250C0AF57387785451037F64CB50B4BB870F136BA59A9B1E689` while the user's game is running; apply the updated patcher after closing the game.
+- **Verification status:** Not yet verified live. The new exe is built and byte-verified only.
 
 ---
 
