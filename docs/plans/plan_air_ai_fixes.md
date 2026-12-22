@@ -4,7 +4,7 @@
 **Target Engine:** Darkest Hour v1.05.2 (32-bit x86 PE, Image Base `0x00400000`, Vanilla Checksum `TENE`, Patched SHA256 `2BA48746B2385C454FF2536DA0E27D2184B8B71C03F2A883751854AC629BEE8E`, Default `[AirAI]` Checksum `IXLU`)  
 **Reference Doc:** [`docs/engine/air_ai.md`](../engine/air_ai.md)  
 **INI Section:** `[AirAI]` in `db/mod_settings.ini`  
-**`.mod` Allocation:** `VA 0x00DE0000..0x00DE8900` (`fo 0x0049B000..0x004A3900`; ~1.75 KB spare before `VA 0x00DE9000` / `fo 0x004A4000`)
+**`.mod` Allocation:** `VA 0x00DE0000..0x00DE8900` (`fo 0x0049B000..0x004A3900`; ~1.75 KB spare before `VA 0x00DE9000` / `fo 0x004A4000`, with `0x00DE8A00..0x00DE8B70` used by Patch 11 Cave V)
 
 ---
 
@@ -99,6 +99,7 @@ FixUnsafeAirbaseEvacuation = 1
 | `0x00DE0E00` | `0x0049BE00` | `384 B` | `Data_P50_AirPrioCount` | Per-country rule counts (`byte[384]`). |
 | `0x00DE0F80` | `0x0049BF80` | `256 B` | `Data_P50_State3GraceTable` | 32-entry ring buffer (`{ void* plan; uint32_t first_hour; }`) enforcing the 3-hour expiry grace window. |
 | `0x00DE1100` | `0x0049C100` | `30,720 B` | `Data_P50_AirPrioCache` | Per-country parsed `@AIR_*` multiplier table (`384 tags * 10 rules * 8 bytes`, ending at `0x00DE8900`). |
+| `0x00DE8A00` | `0x004A3A00` | `368 B` | `Cave V` (Patch 11) | Foreign Repatriation & Evacuation Pipeline relocated here so it does not overlap `Data_P50_State3GraceTable` or `Data_P50_AirPrioCache`. |
 
 ---
 

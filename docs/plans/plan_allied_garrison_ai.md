@@ -73,10 +73,10 @@ Patch 11 utilizes code caves in the `.mod` PE section (`0x00DCA050` - `0x00DCAF9
 | **Hook 22** | `0x0068DAAE` | `0x0028DAAE` | 7 bytes | `Cave U` (`0x00DCA1C4`) | Phase 4 foreign surplus candidate filter (prevents cross-foreign-area siphoning) |
 | **Hook 23** | `0x0068DB16` | `0x0028DB16` | 6 bytes | `Cave T` (`0x00DCA6B9`) | Phase 4 final capital repatriation pass for leftover foreign surplus in `[ebp - 0x6C]` |
 | **Hook 24** | `0x0068DF74` | `0x0028DF74` | 21 bytes | Inline (21 NOPs) | Retains overland inter-area marching units in `CGarrisonAI` instead of transferring to `CTheatreAI` |
-| **Hook 25** | `0x00693E59` | `0x00293E59` | 7 bytes | `Cave V` (`0x00DC9C00`) | Unified Foreign Repatriation Fallback (intercepts failed domestic overland march across water/neutral borders) |
+| **Hook 25** | `0x00693E59` | `0x00293E59` | 7 bytes | `Cave V` (`0x00DE8A00`) | Unified Foreign Repatriation Fallback (intercepts failed domestic overland march across water/neutral borders) |
 | **Hook 26** | `0x00693B06` | `0x00293B06` | 6 bytes | *(Reverted -> retail `jne 0x00693EB1`)* | Formerly misidentified `[edi + 0x11C]` as a peacetime `anti_partisan_duty` mission gate; `[edi + 0x11C]` is `CArmy::m_Combats` (`Count() != 0`), so NOPping it pulled fighting armies out of active combat. Reverted cleanly with zero impact on peacetime repatriation. |
 | **Hook 27** | `0x00693CB7` | `0x00293CB7` | 6 bytes | Inline (6 NOPs) | Military access peacetime evacuation gate bypass (prevents dropping units on military access territory at retail `jz 0x00693EB1`) |
-| **Cave V** | `0x00DC9C00` | `0x00484C00` | 368 bytes | `Cave V` (`0x00DC9C00`) | Unified Foreign Repatriation Pipeline (CanEmbarkOnFleet check -> Branch 1: coastal port sea transport via CInvasionAI bypassing peacetime `m_bEnabled` gate; Branch 2: landlocked proximity march to nearest friendly port e.g. Udine 668) |
+| **Cave V** | `0x00DE8A00` | `0x004A3A00` | 368 bytes | `Cave V` (`0x00DE8A00`) | Unified Foreign Repatriation Pipeline (CanEmbarkOnFleet check -> Branch 1: coastal port sea transport via CInvasionAI bypassing peacetime `m_bEnabled` gate; Branch 2: landlocked proximity march to nearest friendly port e.g. Udine 668) |
 | **Helper** | `0x00DCAB60` | `0x00485B60` | 128 bytes | `DetermineGarrisonMode` | Evaluates `EnableAlliedGarrison` (`0x00DCAB00`) and `no_foreign_garrison` (`[pCountry+0x120+0x4C]`) |
 | **Helper** | `0x00DCA700` -> `0x00DCAC00` | `0x00485700` / `0x00485C00` | 213 bytes | `IsAlliedOrAccess_Switchable` | Diplomatic alliance & military access validator with Mode 0/1/2 enforcement |
 | **Helper** | `0x00DCACD5` | `0x00485CD5` | 120 bytes | `fn_IsAreaTargeted` | Checks strictly whether a `CArea*` has a positive entry (`> 0.0`) in `m_AreaMultiplierList` |
@@ -319,7 +319,7 @@ sequenceDiagram
 
 ---
 
-### 3.9 Unified Foreign Peacetime Repatriation & Evacuation Pipeline (`Hook 25` @ `0x00693E59`, `Hook 27` @ `0x00693CB7` -> `Cave V` @ `0x00DC9C00`)
+### 3.9 Unified Foreign Peacetime Repatriation & Evacuation Pipeline (`Hook 25` @ `0x00693E59`, `Hook 27` @ `0x00693CB7` -> `Cave V` @ `0x00DE8A00`)
 
 #### Problem Statement (The Dual Dilemma: Landlocked Evacuation & Allied Repatriation)
 In retail Darkest Hour, peacetime foreign troop repatriation (`CAIUnitMinister::ManageExpeditionaryForces` @ `0x006939F0`) suffered from multiple architectural bottlenecks that caused troops to either become permanently trapped on foreign soil or fail to repatriate cleanly:
@@ -369,7 +369,7 @@ flowchart TD
 ```
 
 1. **Active-Combat Guard Preserved at `0x00693B06` (`Hook 26` Reverted)**:
-   - Retail `0x00693AF0`–`0x00693B06` tests `[edi + 0x11C]` (`CArmy::m_Combats`, `Count() != 0` via `0x004EE3E0`), **not** `CMission` (`[edi + 0xCE]`). Peacetime units (including those on `anti_partisan_duty`) have `m_Combats.Count() == 0` and pass straight through to repatriation without modifying `0x00693B06`. The former 6-NOP `Hook 26` bypass was reverted back to retail `jne 0x00693EB1` because bypassing `[edi + 0x11C]` caused `0x006939F0` to pull wartime armies out of active combat once `CInvasionAI` returned control to `CGarrisonAI`/`CCountryAI`.
+   - Retail `0x00693AF0`ï¿½`0x00693B06` tests `[edi + 0x11C]` (`CArmy::m_Combats`, `Count() != 0` via `0x004EE3E0`), **not** `CMission` (`[edi + 0xCE]`). Peacetime units (including those on `anti_partisan_duty`) have `m_Combats.Count() == 0` and pass straight through to repatriation without modifying `0x00693B06`. The former 6-NOP `Hook 26` bypass was reverted back to retail `jne 0x00693EB1` because bypassing `[edi + 0x11C]` caused `0x006939F0` to pull wartime armies out of active combat once `CInvasionAI` returned control to `CGarrisonAI`/`CCountryAI`.
 
 2. **Hook 27 (Military Access Repatriation Gate Bypass @ `0x00693CB7`, 6 NOPs)**:
    - NOPs out retail's military access drop (`test al, al; jz 0x00693EB1`), ensuring units on military access soil are routed into `Cave I` for quota validation and surplus repatriation rather than abandoned.
@@ -377,10 +377,10 @@ flowchart TD
 3. **Pristine Domestic Overland March Preservation (`0x00693E4A` - `0x00693E57`)**:
    - Left 100% intact for continental powers. Soviet divisions in Austria march overland directly to Uzhorod (`#2302`) using native retail code without modded intervention (`0x006AAFF0` returns 0 on success, jumping cleanly to `0x00693EB1`).
 
-4. **Hook 25 (Overseas Repatriation Interceptor @ `0x00693E59`, 7 bytes -> `Cave V` @ `0x00DC9C00`)**:
+4. **Hook 25 (Overseas Repatriation Interceptor @ `0x00693E59`, 7 bytes -> `Cave V` @ `0x00DE8A00`)**:
    - Replaces retail sea transport fallback at `0x00693E59`. Fires **strictly and exclusively** when domestic overland march has failed (`EAX != 0` at `0x00693E55`).
 
-5. **Cave V Unified Two-Branch Dispatch Pipeline (`0x00DC9C00`)**:
+5. **Cave V Unified Two-Branch Dispatch Pipeline (`0x00DE8A00`)**:
    - **Branch 1 (Coastal Unit Sea Transport)**:
      - Evaluates `0x0051A4C0` (`CanEmbarkOnFleet`). If the army is already at a port capable of fleet embarkation (e.g. UK in Cherbourg `#39`), validates domestic naval base pointer `[ebp - 0x28]`.
      - Calls `0x006A0DE0` (`CInvasionAI::CanTransportArmyTo`).
@@ -399,12 +399,12 @@ flowchart TD
 
 When a needy allied or military-access area is landlocked (e.g., Inner Mongolia `MEN`, `5628 = 30`), `CGarrisonAI::UpdateGarrisons` Phase 4 finds a valid `[ebp - 0x38]` (`pBestDestProv`) inside `[ebp - 0x3C]`, while `[ebp - 0x28]` (`pBestPort`) remains `NULL`. In vanilla/Patch 11, retail `0x0068DFA1: je 0x68db11` aborted the entire candidate dispatch loop for that area whenever overland `FindPath` failed for a candidate army on another landmass.
 
-Patch 19 resolves this via a staging-port pipeline inside `.mod` (`0x00DD4000`–`0x00DD4B76`):
+Patch 19 resolves this via a staging-port pipeline inside `.mod` (`0x00DD4000`ï¿½`0x00DD4B76`):
 1. **Staging Port Lookup (`fn_FindNearestLandConnectedPort` @ `0x00DD471C`, called from `Hook A` @ `0x0068DF9C` -> `0x00DD4878`)**:
    - Skips immobile Garrison divisions (`0x00525660`) since they cannot march overland after landing at a staging port.
    - Scans `g_pCountryTable` (`0x0089CAD8`) for self and friendly countries passing `IsAlliedOrAccess_Switchable` (`0x00DCA700`), checks coastal areas (`0x004CA453 == 0`) that are land-connected to `pDestProv` (`CCountry::IsLandConnected` @ `0x004A4010`), and selects the nearest valid unloading port (`[prov + 0x46A] != 0`, `[prov + 0x3DC] > 0`, `0x004E8F30 != 0`, `CInvasionAI::CanTransportArmyTo` @ `0x006A0DE0`).
-   - Uses per-`UpdateGarrisons`-pass positive and negative caches (`0x00DD4000`–`0x00DD4013`) cleared on exit by `Hook F` (`Cave E` @ `0x00DCA61E` -> `0x00DD4AC8`).
-2. **En-Route Transit Table (`g_LandlockedTransitTable` @ `0x00DD4020`, 128 × 12-byte slots)**:
+   - Uses per-`UpdateGarrisons`-pass positive and negative caches (`0x00DD4000`ï¿½`0x00DD4013`) cleared on exit by `Hook F` (`Cave E` @ `0x00DCA61E` -> `0x00DD4AC8`).
+2. **En-Route Transit Table (`g_LandlockedTransitTable` @ `0x00DD4020`, 128 ï¿½ 12-byte slots)**:
    - Records `{ pArmy, nStagingPortId, nFinalDestProvId }` upon `CMilitaryAI::TransportArmy` (`0x00696EF0`) success.
    - **`Hook B` (`0x0068BDF9` -> `0x00DD499C`)**: Resolves `nFinalDestProvId` during `CGarrisonAI::UpdateGarrisons` en-route `CInvasionAI` division counting so shipping armies count toward the **landlocked target area** rather than the staging port's area, preventing multi-day over-dispatching.
    - **`Hook E1` (`0x006A0985` -> `0x00DD4A58`) & `Hook E2` (`0x0069DDE2` -> `0x00DD4A90`)**: Propagate entries when `CInvasionAI` splits transported armies; **`Hook D` (`0x006A1061` -> `0x00DD4A44`)** removes entries inside `CInvasionAI::RemoveArmy`; **`Hook H` (`0x00DCAE55` -> `0x00DD4B5C`)** wipes state/table on scenario load before chaining to `0x00DD1213`.
@@ -433,7 +433,7 @@ Replaces brittle timing-based `front_leader_overseas` + `CGarrisonAI` workaround
   3. **`Hook 4` (`0x00693A86` -> `0x00DD55C0`)**: In `ManageExpeditionaryForces`, shuttles units arriving on `evac_rally_prov`'s `CArea` directly into `CInvasionAI` toward `evac_dest_prov` (or closest safe port) even when `invasion = no`.
   4. **`Hook 5` (`0x00693BC6` -> `0x00DD588C`) & `Hook 6` (`Cave I` @ `0x00DCA82B` -> `0x00DD58BC`)**: Routes units on evacuating foreign soil through `Cave_EvacExecuteForeign` (`0x00DD56E4`): rally overland/strat-redeploy to `evac_rally_prov` if land-connected, else evacuate via sea from current port or march/strat-redeploy to nearest reachable friendly port (`fn_FindNearestReachablePort` @ `0x00DD5394`).
   5. **`Hook 7A` (`Cave M` @ `0x00DCAA88` -> `0x00DD58E8`) & `Hook 7B` (`Cave U` @ `0x00DCA1C4` -> `0x00DD5904`)**: Blocks `CGarrisonAI` from conscripting or pulling units in evacuating allied territory or on the rally area.
-  6. **`Hook 8` (`Cave V Branch 2` @ `0x00DC9C4E` -> `0x00DD5974`)**: Hardens general overseas pocket fallback for all countries by requiring `CCountry::IsLandConnected` (`0x004A4010`) and preferring naval bases (`[prov + 0x46A] != 0`) over beaches.
+  6. **`Hook 8` (`Cave V Branch 2` @ `0x00DE8A4E` -> `0x00DD5974`)**: Hardens general overseas pocket fallback for all countries by requiring `CCountry::IsLandConnected` (`0x004A4010`) and preferring naval bases (`[prov + 0x46A] != 0`) over beaches.
 
 
 ### 3.12 Homeland Emergency, Evacuation Transport Priority, Phantom Surplus & InvasionAI Garrison Floor (Patch 22)
