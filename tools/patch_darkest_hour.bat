@@ -1294,9 +1294,36 @@ $PATCH50_CHUNKS = @(
     @{ Offset = 0x0026C888; Data = '6XtDdwCQkJA=' }
 )
 
+# Patch 51: Supplies & Oil IC-Based Stockpile Limit Floor (FUN_0046f5c0 @ 0x0046FD14 / 0x0047046F)
+# Two [Economy] mode keys + one shared IC coefficient key in db\mod_settings.ini:
+#   0 = vanilla army-consumption scaling (exact original FPU sequence)
+#   1 = IC-only scaling (misc.txt line 115 x IC coefficient x desired days x IC x limit modifier)
+#   2 = max(vanilla limit, IC-based limit)
+$SIG51_OFFSET  = 0x0006FD14
+$ORIG51_SIG    = [byte[]]@(0xD9, 0x05, 0xE4, 0x75, 0x87, 0x00, 0xD8, 0x4C, 0x24, 0x28, 0xD8, 0x4C, 0x24, 0x34)
+$PATCH51_SIG   = [byte[]]@(0xE8, 0xE7, 0x8F, 0x97, 0x00, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90)
+
+$PATCH51_CHUNKS = @(
+    # Hook_P51A_LimitCalc (VA 0x0046FD14 / fo 0x0006FD14, 14 bytes: CALL Cave_P51_LimitCalc + 9 NOPs)
+    @{ Offset = 0x0006FD14; Data = '6OePlwCQkJCQkJCQkJA=' },
+    # Hook_P51B_LimitCalc (VA 0x0047046F / fo 0x0007046F, 14 bytes: CALL Cave_P51_LimitCalc + 9 NOPs)
+    @{ Offset = 0x0007046F; Data = '6IyIlwCQkJCQkJCQkJA=' },
+    # Hook_P51_LoaderChain (VA 0x00DE02E3 / fo 0x0049B2E3, 5 bytes: Loader_P50 tail JMP -> Loader_P51)
+    @{ Offset = 0x0049B2E3; Data = '6ZiJAAA=' },
+    # Data_P51 (VA 0x00DE8C00 / fo 0x004A3C00, 12 bytes: ModeSupplies, ModeOil, ICPercent)
+    @{ Offset = 0x004A3C00; Data = 'AgAAAAIAAAAyAAAA' },
+    # Strings_P51 (VA 0x00DE8C20 / fo 0x004A3C20, 84 bytes)
+    @{ Offset = 0x004A3C20; Data = 'RWNvbm9teQBTdG9ja3BpbGVMaW1pdE1vZGVTdXBwbGllcwBTdG9ja3BpbGVMaW1pdE1vZGVPaWwAU3RvY2twaWxlTGltaXRJQ011bHRpcGxpZXIA' },
+    # Loader_P51 (VA 0x00DE8C80 / fo 0x004A3C80, 115 bytes)
+    @{ Offset = 0x004A3C80; Data = 'YJxoMAiIAGoCaCiM3gBoIIzeAP/Tg/gCdgIxwKMAjN4AaDAIiABqAmhDjN4AaCCM3gD/04P4AnYCMcCjBIzeAGgwCIgAajJoWYzeAGggjN4A/9OFwHgOPegDAAB2CbjoAwAA6wIxwKMIjN4AnWHp/Sn+/w==' },
+    # Cave_P51_LimitCalc (VA 0x00DE8D00 / fo 0x004A3D00, 186 bytes)
+    @{ Offset = 0x004A3D00; Data = 'YJyD7AShAIzeAIX/dQWhBIzeAIXAdAqD+AF0GIP4AnRD2QXkdYcA2EwkVNhMJGDpgAAAANsFCIzeANgNzEZ+ALisGNwAhf91BbioGNwA2QDYjvg6AADYDeR1hwDYTCRg3snrUNkF5HWHANhMJFTYTCRg2Rwk2wUIjN4A2A3MRn4AuKwY3ACF/3UFuKgY3ADZANiO+DoAANgN5HWHANhMJGDeydkEJNjZ3+D2xAF1Bd3Y2QQkg8QEnWHD' }
+)
+
 # Expected SHA256 Hashes
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "ADE80C6A179C5A701C4B26F7D5EB485B5E135492678D2410B1E857967F65D18A"
+$PATCH_SHA256     = "8D2440A06535F7FD953F07E6322015CA00AA7A3F805D742AFDB87E6B67E1E02C"
+$PREV_V125_SHA256 = "ADE80C6A179C5A701C4B26F7D5EB485B5E135492678D2410B1E857967F65D18A"
 $PREV_V124_SHA256 = "2BA48746B2385C454FF2536DA0E27D2184B8B71C03F2A883751854AC629BEE8E"
 $PREV_V123_SHA256 = "B924C83E467036D3229A28E65389E37BE97EAFC8EA7ED33D20E58732345818CC"
 $PREV_V122_SHA256 = "FC3192959DF7AAEA29EBA15272E6E72C0F180AF12BB1743D1E7A061FA0C47173"
@@ -1586,6 +1613,17 @@ function Show-Header {
     Write-Host "      prevents 0.8x dampening from zeroing 1-div surpluses, lets sub-unit positive-surplus donors"
     Write-Host "      (avail >= 2) reinforce empty frontline tiles, and lets empty non-evacuating tiles request 1 div."
     Write-Host "      (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / .mod @ 0x00DDE100)"
+    Write-Host ""
+    Write-Host "   28. Supplies & Oil IC-Based Stockpile Limit Floor (db\mod_settings.ini [Economy]):"
+    Write-Host "      Replaces the supplies/oil max stockpile limit calculation in FUN_0046F5C0"
+    Write-Host "      (0x0046FD14 & 0x0047046F) with an optional IC-based floor:"
+    Write-Host "        0 = vanilla army-consumption scaling (exact original FPU sequence)"
+    Write-Host "        1 = IC-only scaling (misc.txt line 115 x coefficient x days x IC x limit modifier)"
+    Write-Host "        2 = max(vanilla limit, IC-based limit) [recommended]"
+    Write-Host "      Keys: StockpileLimitModeSupplies, StockpileLimitModeOil, StockpileLimitICMultiplier"
+    Write-Host "      (integer percent, 100 = 1.00, default 50 = 0.50). misc.txt line 115 stays at 8.0."
+    Write-Host "      Desired stockpiles, auto-trade, 500 floor, 0.9 desired cap and over-limit loss unchanged."
+    Write-Host "      (.mod @ 0x00DE8C00 data, 0x00DE8C80 loader, 0x00DE8D00 cave; chained from Patch 50 loader)"
     Write-Host ""
     Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
 }
@@ -2031,13 +2069,21 @@ function Check-FileState([string]$path) {
             $sig50Orig = ((Compare-Object $buf50 $ORIG50_SIG) -eq $null)
             $sig50Patch = ((Compare-Object $buf50 $PATCH50_SIG) -eq $null)
         }
+        $sig51Orig = $true; $sig51Patch = $false
+        if ($fs.Length -ge ($SIG51_OFFSET + 14)) {
+            $null = $fs.Seek($SIG51_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf51 = New-Object byte[] 14
+            $null = $fs.Read($buf51, 0, 14)
+            $sig51Orig = ((Compare-Object $buf51 $ORIG51_SIG) -eq $null)
+            $sig51Patch = ((Compare-Object $buf51 $PATCH51_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2055,6 +2101,9 @@ function Check-FileState([string]$path) {
         }
         if ($sig50Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Air AI Fixes & @AIR_* Priorities)"
+        }
+        if ($sig51Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Supplies/Oil IC Stockpile Limit Floor)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2252,6 +2301,8 @@ function Check-FileState([string]$path) {
         Sig49Patch  = $sig49Patch
         Sig50Orig   = $sig50Orig
         Sig50Patch  = $sig50Patch
+        Sig51Orig   = $sig51Orig
+        Sig51Patch  = $sig51Patch
     }
 }
 
@@ -2611,6 +2662,13 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
             $fs.Write($chunkBytes, 0, $chunkBytes.Length)
         }
 
+        # Patch 51: Supplies & Oil IC-Based Stockpile Limit Floor (must run after Patch 50: retargets its loader tail JMP)
+        foreach ($chunk in $PATCH51_CHUNKS) {
+            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
+            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
+        }
+
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
         if ($fs.Length -lt 0x004A4000) {
@@ -2750,6 +2808,30 @@ GameVersion = 1
             $curIniText = $curIniText.TrimEnd() + "`r`n" + $airAiSection
             [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        if ($curIniText -notmatch '(?im)^[ \t]*\[Economy\][ \t]*\r?$') {
+            $economySection = "`r`n[Economy]`r`n; Supplies stockpile limit mode (Patch 51):`r`n; 0 = vanilla (scales only with army supplies consumption)`r`n; 1 = scale only with IC (reuses the resource formula structure, still reads misc.txt line 115)`r`n; 2 = max(vanilla army-consumption limit, IC-based limit) [recommended]`r`nStockpileLimitModeSupplies = 2`r`n`r`n; Oil stockpile limit mode (Patch 51):`r`n; 0 = vanilla (scales only with army oil consumption)`r`n; 1 = scale only with IC (reuses the resource formula structure, still reads misc.txt line 115)`r`n; 2 = max(vanilla army-consumption limit, IC-based limit) [recommended]`r`nStockpileLimitModeOil = 2`r`n`r`n; IC coefficient for the IC-based limit (Patch 51), in percent: 100 = 1.00, 50 = 0.50.`r`n; Applied only in modes 1 and 2; mode 0 ignores it. Same coefficient for oil and supplies.`r`n; Effective multiplier = misc.txt line 115 multiplier x this value / 100.`r`nStockpileLimitICMultiplier = 50`r`n"
+            $curIniText = $curIniText.TrimEnd() + "`r`n" + $economySection
+            [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        }
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        $ecoHeader = [regex]::Match($curIniText, '(?im)^[ \t]*\[Economy\][ \t]*\r?$')
+        if ($ecoHeader.Success) {
+            $ecoBodyStart = $ecoHeader.Index + $ecoHeader.Length
+            $ecoTail = $curIniText.Substring($ecoBodyStart)
+            $nextSection = [regex]::Match($ecoTail, '(?im)^[ \t]*\[[^\]\r\n]+\][ \t]*\r?$')
+            $ecoBodyEnd = if ($nextSection.Success) { $ecoBodyStart + $nextSection.Index } else { $curIniText.Length }
+            $ecoBody = $curIniText.Substring($ecoBodyStart, $ecoBodyEnd - $ecoBodyStart)
+            $ecoAdd = ""
+            if ($ecoBody -notmatch '(?im)^[ \t]*StockpileLimitModeSupplies[ \t]*=') { $ecoAdd += "`r`nStockpileLimitModeSupplies = 2`r`n" }
+            if ($ecoBody -notmatch '(?im)^[ \t]*StockpileLimitModeOil[ \t]*=') { $ecoAdd += "`r`nStockpileLimitModeOil = 2`r`n" }
+            if ($ecoBody -notmatch '(?im)^[ \t]*StockpileLimitICMultiplier[ \t]*=') { $ecoAdd += "`r`nStockpileLimitICMultiplier = 50`r`n" }
+            if ($ecoAdd -ne "") {
+                $curIniText = $curIniText.Insert($ecoBodyEnd, $ecoAdd)
+                [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+            }
+        }
     }
 
     # Ensure default db\straits.csv exists in destination directory
@@ -2839,6 +2921,7 @@ GameVersion = 1
     if (-not $dstState.Sig48Patch)  { $failedSigs += "Patch 48 (Front AI Donor Truncation Fix)" }
     if (-not $dstState.Sig49Patch)  { $failedSigs += "Patch 49 (Stationary Instant-Join Support Defense & Reserves)" }
     if (-not $dstState.Sig50Patch)  { $failedSigs += "Patch 50 (Air AI Fixes & @AIR_* Priorities)" }
+    if (-not $dstState.Sig51Patch)  { $failedSigs += "Patch 51 (Supplies & Oil IC Stockpile Limit Floor)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

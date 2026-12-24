@@ -65,15 +65,15 @@ Each tile begins with a sequence of 16-bit little-endian words (`uint16`):
 ```
  15    14   13              8   7                           0
 +----+----+-------------------+-------------------------------+
-|TERM|FLAG| Province Reference|  Sub-pixel / Border Property  |
+|TERM| ?  | Province Reference|       Other entry bits        |
 | 1b | 1b |      6 bits       |            8 bits             |
 +----+----+-------------------+-------------------------------+
 ```
 * **Bit 15 (`0x8000`)**: Loop Terminator bit. Set on the final word of the tile's header list.
-* **Bit 14 (`0x4000`)**: Boundary entry indicator flag.
+* **Bit 14 (`0x4000`)**: Not independently decoded here; do not assume it is a boundary flag without further validation.
 * **Bits 8â€“13 (`0x3F00`)**: 6-bit **Biased Province Index**:
   $$\text{encoded\_ref} = (\text{province\_index\_in\_tile} + 4) \ \& \ 0x3F$$
-* **Bits 0â€“7 (`0x00FF`)**: Boundary line classification, styling, and sub-pixel coordinate offsets.
+* **Bits 0â€“7 (`0x00FF`)**: Semantics remain unresolved. The tile decoder uses selected low bits (including `(entry >> 1) & 0x0F`) during province/boundary resolution; they should not yet be described as sub-pixel offsets or a standalone line-style code.
 
 ---
 
@@ -220,4 +220,55 @@ The counter draw path (`0x00416FED`) also adds `[+0x0E]` and caps at 4. The resu
 
 ### Vanilla defect (fixed by Patch 13)
 The bounding box uses `effective_scale`, but the texture-coordinate conversion at `0x00417178` shifted by the raw global zoom (`[0x00A98464]`). At zoom 1 or higher, the lower half of a counter maps to rows past the 34-pixel surface, giving an out-of-bounds read and an intermittent AV at `0x00406100`. See [`plan_unit_counter_hover_hit_test_scale_fix.md`](../plans/plan_unit_counter_hover_hit_test_scale_fix.md).
+
+## 8. Relief-Map Redesign & Visual Asset Pipeline (Investigation Notes)
+
+This section records the currently verified assets and the remaining reverse-engineering work for making elevation more legible while preserving water appearance and river placement. It is intentionally conservative: do not infer a color/height encoding from filenames or screenshots alone.
+
+### 8.1 What is currently available
+
+| Asset | Verified facts | Use / limitation |
+|---|---|---|
+| [`topo.bmp`](../../topo.bmp) | 1,912 × 1,039 RGB screenshot showing a zoomed game view with UI. | Useful as a visual reference only; it is not a full-map source raster or elevation model. |
+| [`map/Map_3/tiles.bmp`](../../map/Map_3/tiles.bmp) | 8,192 × 1,888, 8-bit indexed (`P`) BMP. Both dimensions are divisible by 32, giving a 256 × 59 atlas grid of 32 × 32 cells. Six source pixel indices occur; zero covers about 82.9% of pixels, while nonzero indices form thin, curved marks. | Ghidra confirms the renderer samples this atlas; it is not a full-map raster. Nonzero pixel values are used as lookup indices when selecting render colors, and zero pixels are skipped by the atlas-coloring path. The file's stored RGB palette is therefore not a reliable representation of final in-game colors. Exact meaning of each nonzero index and the mapping of every atlas cell are still being documented. |
+| [`map/Map_3/index.tbl`](../../map/Map_3/index.tbl) | The loader reads 0x149100 bytes (336,960 32-bit values), one entry per full-resolution world tile. The renderer uses each packed value to select a 32 × 32 cell from `tiles.bmp`. | This is the world-tile-to-atlas lookup. Its entries must remain synchronized with any rebuilt atlas. The atlas cell coordinates are packed in the value; confirm the exact byte/axis convention in the builder before generating a replacement. |
+| [`map/Map_3/lightmap1.tbl`](../../map/Map_3/lightmap1.tbl) through `lightmap4.tbl` | Ghidra confirms four zoom-specific files are loaded. Each begins with an array of 32-bit per-tile offsets, followed by a 32-bit data-block size and variable-length tile records. The record header contains province/boundary entries; the decoder also unpacks compact per-tile pixel/index data. | These are not standalone RGB images. Lightmap data participates in tile color selection and boundary rendering, including river/border geometry. The full packed pixel grammar and all value semantics are not yet documented; do not replace payload bytes with raw DEM/RGB data. |
+| [`map/Map_3/adj-defs.csv`](../../map/Map_3/adj-defs.csv) | Province-pair overrides for gameplay adjacency, including river crossings. | Not a visible river centerline source. Editing it changes/overrides province connectivity, not the river's drawn course. |
+| [`map/Map_3/Province.csv`](../../map/Map_3/Province.csv) and [`map/Map_3/distances.csv`](../../map/Map_3/distances.csv) | Province records include map placement coordinates; distances data includes geographic latitude/longitude records. | Potential registration/control-point sources, but not a complete georeferenced province-boundary or elevation dataset. Coordinate correspondence and projection must be validated. |
+
+No DEM, full-map source image, vector river centerlines, GIS boundary dataset, or lightmap builder was found in the repository during the initial asset survey. This is a repository observation, not proof that the original E3 source assets do not exist elsewhere.
+
+### 8.2 Ghidra-verified loading and drawing path
+
+Ghidra has analyzed `Darkest Hour_original.exe` and `Darkest Hour_modified.exe`. The following facts were verified in the modified executable:
+
+1. `FUN_004d7400` at `0x004D7400` initializes the map. It references `%s\\tiles.bmp` at `0x008477E4`, `%s\\index.tbl` at `0x008477C8`, `%s\\boundbox.tbl` at `0x0084781C`, `%s\\idgrid.tbl` at `0x00847888`, and `palette.act` at `0x0083B438`, then invokes the lightmap loader.
+2. `FUN_004d8f50` at `0x004D8F50` opens `%s\\lightmap%d.tbl` at `0x00847874` for zoom indices 1 through 4. For each file it reads the zoom grid's 32-bit offset table, a following 32-bit data-block length, and the data block itself.
+3. The full-resolution atlas lookup is loaded into `DAT_008f00d4` from `index.tbl` as 0x149100 bytes. `FUN_004df7a0` uses this lookup to choose an atlas cell for each world tile, samples the selected 32 × 32 region of the `tiles.bmp` surface, skips zero-valued atlas pixels, and uses nonzero pixel values as indices into render-color tables. This confirms `tiles.bmp` is an atlas of indexed patterns, not a pre-colored world image. The visible RGB palette stored in the indexed BMP is not itself the in-game color ramp.
+4. `FUN_004dafb0` at `0x004DAFB0` decodes an individual lightmap tile. It reads a 16-bit header sequence through the high-bit terminator, resolves province/boundary references, then unpacks compact per-tile pixel/index streams. `FUN_004dc9d0` at `0x004DC9D0` is a cached tile accessor that calls this decoder; `FUN_004df7a0` at `0x004DF7A0` consumes decoded tile data while drawing.
+5. The BMP atlas, atlas lookup, lightmaps, and the map renderer are directly coupled. An art rebuild must preserve/rebuild the atlas lookup and account for per-zoom lightmap color/boundary data; changing `tiles.bmp` alone may alter patterns but will not independently provide accurate elevation shading.
+
+Compare the original executable for version differences before relying on modified-build behavior. The facts above do not establish undocumented details such as full atlas semantics or exact channel meanings in the lightmap payload.
+
+### 8.3 Remaining reverse-engineering work
+
+1. Fully document the post-header lightmap bit/run grammar, including selector-width rules, boundary classes/flags, end conditions, and interactions with hidden/sea/impassable provinces. Validate a parser against multiple real tiles at all zooms.
+2. Trace how the per-zoom render-color tables are initialized and how `tile.bmp` (a referenced resource/key string, not a file found in the mod tree) participates. Determine which operations recolor land, water, relief, and boundary pixels.
+3. Establish the exact packed `index.tbl` atlas-coordinate convention and find or recreate the tool that builds both atlas and lookup. Keep source pixel indices, atlas cell capacity (256 × 59), padding, and palette-index constraints intact.
+4. Trace the draw order of base land/water, atlas patterns, lightmap-derived colors, province borders, rivers, and political overlays. This determines which layer can improve elevation while preserving water and river alignment.
+5. Identify any map coordinate transform used by the engine or source map. Validate it against known cities/control points before registering external DEM or river data.
+
+Record function names/addresses, file references, and decoded tile examples here as they are verified. Do not treat unknown behavior as established just because the relevant program is open in Ghidra.
+
+### 8.4 Recommended relief-image workflow
+
+1. Obtain a suitable elevation DEM and a geographically accurate map outline. Register the DEM to the E3 map using multiple known locations and the actual projection/transform; do not stretch a world DEM to the screenshot dimensions.
+2. Generate a land-only elevation design from the DEM: a clear hypsometric base plus directional or multidirectional hillshade/local relief. Give mountain belts stronger luminance and hue separation than forests; forest texture should remain a subtle, independent surface treatment. Mask water separately so its present relief/color can be retained.
+3. Keep river centerlines as a distinct overlay or map-boundary layer. Validate the Dnieper, Volga, and Amur against the in-game draw at multiple zooms before any route adjustment; do not change gameplay adjacency to correct visual placement.
+4. Build a DEM-derived raster at the map's native pixel dimensions, then test whether it can be represented as the existing atlas pattern/index system or whether the renderer requires a separate color/lightmap asset. Rebuild dependent `index.tbl` and zoom-specific lightmaps only after their formats are understood.
+5. Build and test in a separate mod copy. Verify map seams, coastlines, rivers, borders, and zoom transitions at all four active zooms. Keep untouched copies and hashes of the original map assets.
+
+### 8.5 What can and cannot currently be concluded
+
+Generating a convincing relief map is feasible once a DEM and correct map registration are available. Ghidra confirms `tiles.bmp` is sampled by the map renderer through `index.tbl`, while the four lightmap files carry zoom-dependent tile records consumed by that renderer. Integrating relief artwork is technically possible, but a safe rebuild still requires the source/atlas builder, exact atlas-coordinate semantics, color-table behavior, and complete lightmap codec. The current evidence is insufficient to safely rewrite `tiles.bmp`, `index.tbl`, or any `lightmap*.tbl`; changing `adj-defs.csv` is not a substitute. The next implementation gate is to finish those format details and identify the original E3 source map or recreate a validated georeferencing transform.
 
