@@ -41,6 +41,7 @@ Do not assume that a command exists simply because a similarly named command exi
 * When debugging or single-stepping the hourly game loop or inspecting runtime date memory structures in x32dbg, use the `dh-hour-cycle` skill.
 * When automating UI interaction, game launch and save selection, use the `dh-savegame-flow` skill.
 * When setting up, running, or analyzing automated AI-vs-AI theatre tuning playthroughs (e.g., SCW, Fall Gelb, Barbarossa, China), use the `dh-theatre-tuning` skill.
+* When working with map lightmaps, ETOPO terrain relief, warp/coastline alignment, or other map/topography updates, use the `dh-map-topo` skill.
 
 ## Persistent Reference Documentation
 
