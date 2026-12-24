@@ -327,4 +327,4 @@ If an island like Okinawa (`1193`) has **zero** stationed land, naval, or air un
 ## 7. Custom Engine Modifications
 
 For the custom binary modifications that externalize the retail targeting weights and multipliers into `db\mod_settings.ini` (`[NuclearAI]`) and introduce puppet controller penalties, linear/super-linear controller IC scaling, installation and resource weights, and the minimum target score falloff gate (`MinTargetScoreThreshold`), see:
-* **[Patch 17: Enhanced AI Nuclear Strike Targeting & Falloff Gate System](../plans/plan_nuclear_strike_targeting.md)**
+* **[Patch 17: Enhanced AI Nuclear Strike Targeting & Falloff Gate System](../plans/implemented/patch17_nuclear_strike_targeting.md)**

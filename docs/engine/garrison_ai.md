@@ -395,7 +395,7 @@ In the unmodified retail Darkest Hour binary, script parameters in `garrison = {
 ## 10. Custom Engine Modifications
 
 For the binary modifications that extend the Garrison AI to support allied and military-access territory, configurable multipliers, en-route overland unit tracking, surplus repatriation, and discriminative division assignment, see:
-- **[Patch 2: Garrison AI Overseas Dispatch](../plans/plan_garrison_overseas_dispatch.md)**
-- **[Patch 11: Allied Territory Garrison AI Architecture & Implementation](../plans/plan_allied_garrison_ai.md)** (covers dual-pass foreign area evaluation, surplus repatriation, peacetime invasion gate bypass, and proximity port marching for landlocked overseas powers)
-- **[Patch 14: Discriminative Garrison AI & Config Externalization](../plans/plan_discriminative_garrison_assignment.md)** (covers frontline border soft-lock and partisan attraction for Garrisons/Militia, plus INI externalization of candidate scoring constants)
-- **[Patch 15 & 16: Strategic Redeployment & Immediate Garrison Accounting](../plans/plan_strategic_redeploy_garrison_count.md)** (covers `CCountry::m_listStrategicRedeployment` tracking, unassigned/root fresh army recognition, and elimination of perpetual redeployment shuffling)
+- **[Patch 2: Garrison AI Overseas Dispatch](../plans/implemented/patch02-03_garrison_overseas_dispatch.md)**
+- **[Patch 11: Allied Territory Garrison AI Architecture & Implementation](../plans/implemented/patch11-12-19-21-22_allied_garrison_ai.md)** (covers dual-pass foreign area evaluation, surplus repatriation, peacetime invasion gate bypass, and proximity port marching for landlocked overseas powers)
+- **[Patch 14: Discriminative Garrison AI & Config Externalization](../plans/implemented/patch14_discriminative_garrison_assignment.md)** (covers frontline border soft-lock and partisan attraction for Garrisons/Militia, plus INI externalization of candidate scoring constants)
+- **[Patch 15 & 16: Strategic Redeployment & Immediate Garrison Accounting](../plans/implemented/patch15-16-43_strategic_redeploy_garrison_count.md)** (covers `CCountry::m_listStrategicRedeployment` tracking, unassigned/root fresh army recognition, and elimination of perpetual redeployment shuffling)

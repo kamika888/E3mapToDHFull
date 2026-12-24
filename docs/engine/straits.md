@@ -156,4 +156,4 @@ To completely eliminate these hardcoded constraints, Patch 6 hooks `0x004ED1C0` 
 - Integrates natural language multi-province UI tooltip grammar and controller deduplication.
 
 For complete implementation specifications, see:
-* **[Patch 6 Plan: Configurable & Dynamic Straits System](../plans/plan_custom_straits.md)**
+* **[Patch 6 Plan: Configurable & Dynamic Straits System](../plans/implemented/patch06_custom_straits.md)**

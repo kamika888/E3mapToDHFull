@@ -270,4 +270,4 @@ Aircraft stationed at an endangered airfield routinely fail to evacuate in time 
 ## See Also
 * [Nuclear Strike AI Architecture & Targeting Engine](nuclear_ai.md)
 * [Front AI Architecture & Evaluation Engine](front_ai.md)
-* [Patch 50 Plan: Air AI Deadlock, Target Filtering & Intel Sampling Fixes](../plans/plan_air_ai_fixes.md)
+* [Patch 50 Plan: Air AI Deadlock, Target Filtering & Intel Sampling Fixes](../plans/implemented/patch50_air_ai_fixes.md)

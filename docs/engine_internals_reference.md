@@ -28,24 +28,10 @@ docs/
 |   +-- movement_and_orders.md      <-- Movement pipeline, CLandArmy/CProvince structs, live move orders
 |   +-- front_ai.md                 <-- Front AI evaluation loop, CFront structs, encirclement fix
 +-- plans/                          <-- Custom Engine Modifications & Binary Patches
-|   +-- README.md                   <-- Master Patch Catalog & Verification Matrix
-|   +-- plan_unit_control_transfer.md   <-- Patch 1: Peacetime Front Leader Recognition
-|   +-- plan_garrison_overseas_dispatch.md <-- Patch 2: Garrison AI Overseas Dispatch
-|   +-- plan_wartime_rear_area_cap.md   <-- Patch 3: Garrison AI Rear Area Cap & Cave Restore
-|   +-- plan_puppet_trade.md            <-- Patch 4: Configurable Puppet Trade & Master Veto
-|   +-- plan_checksum_sync.md           <-- Patch 5: Checksum Sync for mod_settings.ini
-|   +-- plan_custom_straits.md          <-- Patch 6: Configurable Dynamic Straits System
-|   +-- plan_black_sea_naval_trade.md   <-- Patch 6 Ext: Montreux Naval Trade Prohibition
-|   +-- plan_large_address_aware.md     <-- Patch 7: Large Address Aware (LAA) 4GB Flag
-|   +-- plan_scenario_memory_leak_patch.md <-- Patch 8: Scenario Unload Deallocation Cave
-|   +-- plan_map_tile_high_memory_guard.md <-- Patch 9: Map Tile High-Memory Signed Guard
-|   +-- plan_silent_events.md           <-- Patch 10: Silent Events for Player Countries
-|   +-- plan_allied_garrison_ai.md      <-- Patch 11: Allied Territory Garrison AI / Patch 12: GAME_VERSION Flag
-|   +-- plan_unit_counter_hover_hit_test_scale_fix.md <-- Patch 13: Unit Counter Hover Hit-Test Scale Fix
-|   +-- plan_discriminative_garrison_assignment.md <-- Patch 14: Discriminative Garrison AI
-|   +-- plan_strategic_redeploy_garrison_count.md  <-- Patch 15 & 16: Strategic Redeployment & Immediate Garrison Accounting
-|   +-- plan_nuclear_strike_targeting.md <-- Patch 17: Nuclear Strike AI Targeting & Falloff Gate
-|   +-- plan_front_ai_encirclement_defense.md <-- Patch 18: Front AI Graph Traversal & Encirclement Defense
+|   +-- README.md                   <-- Master Patch Catalog, Status & Verification Matrix
+|   +-- implemented/                <-- Plans whose binary patches are shipped in patcher (Patches 1-51)
+|   +-- pending/                    <-- Planned / proposed patches, not yet implemented
+|   +-- archive/                    <-- Shelved plans and historical feasibility studies
 ```
 
 ---
@@ -75,29 +61,12 @@ The [`docs/engine/`](engine/README.md) directory documents the unmodified retail
 
 All custom behavioral modifications, binary hooks, and engine enhancements compared to the retail release are isolated in [`docs/plans/`](plans/README.md).
 
-### Master Patch Matrix
+The plans are split by status:
+- [`plans/implemented/`](plans/implemented/): plans whose patches are implemented and bundled in the patcher (Patches 1-51).
+- [`plans/pending/`](plans/pending/): planned or proposed changes that are not implemented yet.
+- [`plans/archive/`](plans/archive/): shelved plans and historical feasibility studies.
 
-| Patch # | Feature | Hook Site | Cave Location | Configuration Key | Plan Document |
-|---|---|---|---|---|---|
-| **Patch 1** | Peacetime Front Leader Recognition | `0x004CCB2C` (`0x000CCCB6`) | `0x007E2FB3` | `AllowExpForcesToPlayers` | [`plan_unit_control_transfer.md`](plans/plan_unit_control_transfer.md) |
-| **Patch 2** | Garrison AI Overseas Dispatch | `0x00695593` (`0x00295593`) | `0x007E2FCA` | `AllowExpForcesToPlayers` | [`plan_garrison_overseas_dispatch.md`](plans/plan_garrison_overseas_dispatch.md) |
-| **Patch 3** | Garrison AI Wartime Rear Area Cap | `0x006955E5` (`0x002955E5`) | Inline (11 bytes) | N/A | [`plan_wartime_rear_area_cap.md`](plans/plan_wartime_rear_area_cap.md) |
-| **Patch 4** | Configurable Puppet Trade & Master Veto | `0x004A16E9`, `0x004A179F` | `0x007E2DB0` - `0x007E2F90` | `AllowPuppetTrade` | [`plan_puppet_trade.md`](plans/plan_puppet_trade.md) |
-| **Patch 5** | Checksum Sync for `mod_settings.ini` | `0x0042E710` (`0x0002E710`) | Inline (72 bytes) | Automatic | [`plan_checksum_sync.md`](plans/plan_checksum_sync.md) |
-| **Patch 6** | Configurable Dynamic Straits System | `0x0058444F`, `0x005846B0` | `0x007E4400` / `0x00DC9000` | `EnableCustomStraits` | [`plan_custom_straits.md`](plans/plan_custom_straits.md) |
-| **Patch 6 Ext** | Montreux Naval Trade Prohibition | `0x005FD41C` (`0x001FD41C`) | `0x00DCA100` (.mod cave) | `local_flags = { black_sea_power = 1 }` | [`plan_black_sea_naval_trade.md`](plans/plan_black_sea_naval_trade.md) |
-| **Patch 7** | Large Address Aware (LAA) Flag | PE Header `0x00000116` | Bit `0x20` | N/A (PE Flag) | [`plan_large_address_aware.md`](plans/plan_large_address_aware.md) |
-| **Patch 8** | Scenario Memory Leak Deallocation Cave | `0x0070287B` (`0x0030287B`) | `0x00DCA000` (.mod cave) | Automatic | [`plan_scenario_memory_leak_patch.md`](plans/plan_scenario_memory_leak_patch.md) |
-| **Patch 9** | Map Tile High-Memory Signed Comparison Fix | `0x004DB0C5` (`0x000DB0C5`) | Inline (1 byte) | Automatic | [`plan_map_tile_high_memory_guard.md`](plans/plan_map_tile_high_memory_guard.md) |
-| **Patch 10** | Silent Events for Player Countries | `0x007123CB` (`0x003123CB`) | `0x00DCA200` (.mod cave) | `flag = "ENGINE:SILENT_EVENT"` | [`plan_silent_events.md`](plans/plan_silent_events.md) |
-| **Patch 11** | Allied Territory Garrison AI | `0x0068D8B9`, `0x00693CBD`, `0x00693E59` | `0x00DCA050` - `0x00DCAFD0`, `0x00DE8A00` | `area_multiplier`, `province_priorities` | [`plan_allied_garrison_ai.md`](plans/plan_allied_garrison_ai.md) |
-| **Patch 12** | Engine Version Global Flag (`GAME_VERSION`) | `0x0042EBF9` (`0x0002EBF9`) | `0x00DCAE20` (.mod cave) | `[Engine] GameVersion` | [`plan_allied_garrison_ai.md`](plans/plan_allied_garrison_ai.md) |
-| **Patch 13** | Unit Counter Hover Hit-Test Effective Scale Fix | `0x0041714B` (`0x0001714B`) | Inline (73 bytes, no cave) | Automatic | [`plan_unit_counter_hover_hit_test_scale_fix.md`](plans/plan_unit_counter_hover_hit_test_scale_fix.md) |
-| **Patch 14** | Discriminative Garrison AI & Formula Config | `0x0068D3B6` (`0x0028D3B6`) | `0x00DC9E50` - `0x00DC9FA0` | `EnableDiscriminativeGarrison`, `DistanceWeight`, `GarrisonBorderPenalty`, `GarrisonPartisanBonus` | [`plan_discriminative_garrison_assignment.md`](plans/plan_discriminative_garrison_assignment.md) |
-| **Patch 15** | Strategic Redeployment Garrison Accounting | `0x0068CCEC` (`0x0028CCEC`) | `0x00DCB400` (.mod cave) | `EnableStratRedeployGarrison` | [`plan_strategic_redeploy_garrison_count.md`](plans/plan_strategic_redeploy_garrison_count.md) |
-| **Patch 16** | Fresh Army Immediate Garrison Recognition | `0x0068C201` (`0x0028C201`) | `0x00DCB480` (.mod cave) | `EnableStratRedeployGarrison` | [`plan_strategic_redeploy_garrison_count.md`](plans/plan_strategic_redeploy_garrison_count.md) |
-| **Patch 17** | Nuclear Strike AI Targeting & Evaluation | `0x004CA33C` | `0x00DCB600` (.mod cave) | `EnableNuclearStrikeAI` | [`plan_nuclear_strike_ai.md`](plans/plan_nuclear_strike_ai.md) |
-| **Patch 18** | Front AI Encirclement Defense & Salient Evacuation (STEM) | `0x005AEDBE` (`0x001AEDBE`) | `0x00DCBAB0` - `0x00DCCEB3` | `EnableEncirclementDefense` | [`front_ai.md`](engine/front_ai.md) |
+For the complete, current patch catalog (hook sites, code caves, `db\mod_settings.ini` keys, and plan document links), see the **[Master Patch Catalog & Verification Matrix](plans/README.md)**.
 
 ### Automated Patcher Script
 All patches above are bundled into the automated deployment script:

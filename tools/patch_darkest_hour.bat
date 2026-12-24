@@ -27,7 +27,11 @@ if ($env:DH_RAW_ARGS -match '-Help')   { $Help = $true }
 
 $ErrorActionPreference = "Stop"
 
-# Constants for Darkest Hour v1.05.2 (checksum TENE)
+# ==============================================================================
+# Patch signatures and binary chunks
+# ==============================================================================
+
+# Constants for Darkest Hour v1.05.2
 $EXPECTED_SIZE = 4730956
 
 # Patch 1: Peacetime Front Leader Recognition for Human Allies (Front::GetLeadingCountry @ 0x004CCB2C)
@@ -1320,7 +1324,7 @@ $PATCH51_CHUNKS = @(
     @{ Offset = 0x004A3D00; Data = 'YJyD7AShAIzeAIX/dQWhBIzeAIXAdAqD+AF0GIP4AnRD2QXkdYcA2EwkVNhMJGDpgAAAANsFCIzeANgNzEZ+ALisGNwAhf91BbioGNwA2QDYjvg6AADYDeR1hwDYTCRg3snrUNkF5HWHANhMJFTYTCRg2Rwk2wUIjN4A2A3MRn4AuKwY3ACF/3UFuKgY3ADZANiO+DoAANgN5HWHANhMJGDeydkEJNjZ3+D2xAF1Bd3Y2QQkg8QEnWHD' }
 )
 
-# Expected SHA256 Hashes
+# Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256     = "8D2440A06535F7FD953F07E6322015CA00AA7A3F805D742AFDB87E6B67E1E02C"
 $PREV_V125_SHA256 = "ADE80C6A179C5A701C4B26F7D5EB485B5E135492678D2410B1E857967F65D18A"
@@ -1443,190 +1447,35 @@ $PREV_V11_SHA256 = "1DB5DC08A644080CDACF56B103F91B3C696DBF5FCB83723E671B9A51814C
 $PREV_V10_SHA256 = "FA25198B52490AE0585A9EFA5A7944F2558D10BB2F4372983E43AAA08E9C9102"
 
 
+# ==============================================================================
+# Functions
+# ==============================================================================
+
 function Show-Header {
     Clear-Host
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Darkest Hour v1.05.2 (checksum TENE) - Unified Engine Patcher" -ForegroundColor Yellow
+    Write-Host " Darkest Hour v1.05.2 - Unified Engine Patcher" -ForegroundColor Yellow
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Included Fixes:" -ForegroundColor White
-    Write-Host "   1. Configurable Expeditionary Forces to Players (AllowExpForcesToPlayers=0/1):"
-    Write-Host "      Permits AI allies to send peacetime expeditionary forces to human players and"
-    Write-Host "      grants operational control on human soil via mod_settings.ini (Default 0 = vanilla)."
-    Write-Host "      (Front::GetLeadingCountry @ 0x004CCB2C & CGarrisonAI @ 0x00695520 / 0x007E2FB3)"
-    Write-Host ""
-    Write-Host "   2. Diplomatic 'dont_want_exp_forces' Respect:"
-    Write-Host "      Prevents Garrison AI from sending overseas troops to allies who toggled"
-    Write-Host "      'We do not want expeditionary forces' (eliminates infinite embark/recall loops)."
-    Write-Host "      (CGarrisonAI::FindAlliedFrontNeedingTroops @ 0x00695593 / 0x007E2FCA)"
-    Write-Host ""
-    Write-Host "   3. Configurable Puppet Trade & Master Veto / Dual Embargo System:"
-    Write-Host "      Permits puppet states to trade freely via 'db\mod_settings.ini' (AllowPuppetTrade=1/2)"
-    Write-Host "      while enforcing Master Trade Embargoes, Tech Embargoes, and War checks (Mode 2)."
-    Write-Host "      Eliminates hardcoded 0% puppet trade efficiency across all bilateral deals."
-    Write-Host "      (CanPerformDiplomacyAction, Tooltips, AI Trade, CalculateTradeEfficiencies)"
-    Write-Host ""
-    Write-Host "   4. Checksum Synchronization for Engine Settings (db\mod_settings.ini):"
-    Write-Host "      Natively incorporates 'db\mod_settings.ini' into the engine checksum routine"
-    Write-Host "      (FUN_0042E3D0), preventing multiplayer desyncs across mismatched configurations."
-    Write-Host "      (Inline Checksum Calculation @ 0x0042E710)"
-    Write-Host ""
-    Write-Host "   5. Fully Moddable & Configurable Straits System (EnableCustomStraits=0/1):"
-    Write-Host "      Replaces vanilla hardcoded straits with CSV-driven data ('db\straits.csv' / 'map\straits.csv')."
-    Write-Host "      Supports up to 4 controlling land provinces per strait, Normal vs Allied-only access rules,"
-    Write-Host "      UI widgets/tooltips, global flag runtime override ('strait_<SeaProv>' = 1/2/3/4), and 'type = strait'."
-    Write-Host "      (Core Transit @ 0x004ED1C0, UI Widgets @ 0x005F1337/171C/19C6, Command @ 0x00713861)"
-    Write-Host ""
-    Write-Host "   6. Large Address Aware (LAA) 4 GB Virtual Address Space Support:"
-    Write-Host "      Enables IMAGE_FILE_LARGE_ADDRESS_AWARE (0x012F in PE Characteristics @ 0x00000116),"
-    Write-Host "      doubling user virtual address space from 2,048 MB to 4,096 MB on 64-bit Windows."
-    Write-Host ""
-    Write-Host "   7. Scenario Unload Event Deallocation Cave (Engine Memory Leak Fix):"
-    Write-Host "      Directly destructs and frees ~185,000 command objects upon scenario exit,"
-    Write-Host "      eliminating the 137 MB per-reload engine memory leak natively in machine code."
-    Write-Host "      (CEventAction::~CEventAction @ 0x0070287B / .mod Cave @ 0x00DCA000)"
-    Write-Host ""
-    Write-Host "   8. Map Tile High-Memory Signed Comparison Fix (LAA Crash Prevention):"
-    Write-Host "      Substitutes signed JLE (0x7E) with unsigned JBE (0x76) at 0x004DB0C5 (FUN_004dafb0),"
-    Write-Host "      preventing out-of-bounds pointer underruns in high address space (>= 0x80000000)"
-    Write-Host "      from bypassing validation and dereferencing invalid province structures." 
-    Write-Host ""
-    Write-Host "   9. Silent Events for Player-Controlled Countries (Zero Popup Execution):"
-    Write-Host "      Executes background maintenance events silently without spawning dialog windows,"
-    Write-Host "      pausing the game, or requiring button clicks via 'ENGINE:SILENT_EVENT'."
-    Write-Host "      (Event Dispatcher @ 0x007123CB / 0x00DCA200, Flags @ 0x007333B0, Loader @ 0x0070F380)"
-    Write-Host ""
-    Write-Host "   10. Allied & Military Access Territory Garrison AI:"
-    Write-Host "      Configurable via 'db\mod_settings.ini' (EnableAlliedGarrison = 0/1/2):"
-    Write-Host "        0 = Vanilla DH behavior (no foreign garrisons)"
-    Write-Host "        1 = Allow garrisons in ally territory only"
-    Write-Host "        2 = Allow garrisons in ally and military access territory (default)"
-    Write-Host "      Configurable Garrison Multipliers via 'db\mod_settings.ini':"
-    Write-Host "        GarrisonLandConnectedMultiplier = 0.333 (1.0 = neutral / no division)"
-    Write-Host "        GarrisonWartimeMultiplier       = 0.5   (1.0 = neutral / no halving)"
-    Write-Host "      Surplus Foreign Garrison Repatriation (Capping Allied Deployments at nAreaNeed):"
-    Write-Host "        Strictly enforces calculated nAreaNeed as a hard ceiling in foreign territory;"
-    Write-Host "        all excess divisions are immediately repatriated home via 0x00693CC4." 
-    Write-Host "      Per-country override via country local_flags (no_foreign_garrison = 0/1/2):"
-    Write-Host "        0 = Allow ally and military access garrisons (default)"
-    Write-Host "        1 = Allow only ally garrisons"
-    Write-Host "        2 = Allow no foreign garrisons, ally or military access (vanilla DH behavior)"
-    Write-Host ""
-    Write-Host "   11. Engine Runtime Version Identifier (Global Flag GAME_VERSION):"
-    Write-Host "      Automatically initializes global flag 'GAME_VERSION = 1' on every scenario"
-    Write-Host "      and savegame load (FUN_0042E9B0 exit @ 0x0042EBF9 / .mod @ 0x00DCAE20)."
-    Write-Host "      Enables dual-binary scripting (flag = 'GAME_VERSION' vs NOT = { flag = 'GAME_VERSION' })."
-    Write-Host "      Configurable via 'db\mod_settings.ini' ([Engine] GameVersion = 1, Default 1)."
-    Write-Host ""
-    Write-Host "   12. Unit Counter Hover Hit-Test Effective Scale Fix (Map Scroll Crash Fix):"
-    Write-Host "      Samples counter sprite pixels using the counter's effective scale instead of"
-    Write-Host "      the global map zoom, preventing out-of-bounds surface reads (AV @ 0x00406100)"
-    Write-Host "      when hovering/scrolling over unit counters at zoom >= 1. (Inline @ 0x0041714B)
-   13. Discriminative Garrison AI & Config Externalization (db\mod_settings.ini):
-      Discourages Garrisons and Militia from deploying to opposing alliance and frontline borders
-      (GarrisonBorderPenalty = 50000.0), keeping them in the rear for anti-partisan duties
-      (GarrisonPartisanBonus = -3000.0). Externalizes DistanceWeight, MobilePlainsBonus,
-      MobileRoughPenalty, and MountainBonus into [GarrisonAI]. (CGarrisonAI @ 0x0068D3B6)
-
-   14. Strategic Redeployment Accounting & Fresh Army Garrison Filter:
-      Eliminates perpetual garrison shuffling loops by accurately tracking divisions
-      currently en route via strategic redeployment and newly arrived divisions at target provinces.
-      Configurable via 'db\mod_settings.ini' ([GarrisonAI] EnableStratRedeployGarrison = 0/1, Default 1).
-      (CGarrisonAI @ 0x0068CCEC / 0x0068E3A3 / .mod @ 0x00DCB240 / 0x00DCB290)
-
-   16. Front AI Encirclement Defense & Salient Evacuation Engine (STEM) (db\mod_settings.ini):
-      Topological graph traversal from Capital & supply depots to detect operational salients.
-      Zeroes front quotas on collapsing necks to trigger overland march evacuations (no strat redep).
-      Configurable via 'db\mod_settings.ini' ([FrontAI]).
-
-   15. Configurable & Enhanced AI Nuclear Strike Targeting (db\mod_settings.ini):
-      Externalizes vanilla targeting weights/multipliers (CoreValueWeight, DivisionWeight,
-      NuclearReactorWeight, NonBelligerentOwnerMultiplier, AlliedOwnerMultiplier,
-      CandidateRandomSkipMax) and introduces puppet penalty (PuppetControllerMultiplier = 0.1),
-      controller IC scaling, minimum score falloff gate (MinTargetScoreThreshold = 100.0),
-      installation scoring (ProvinceInstallationWeight), and resource scoring (ResourceWeight).
-      Configurable via 'db\mod_settings.ini' ([NuclearAI] EnableEnhancedNuclearTargeting = 0/1).
-      (sub_4A52E0 @ 0x004A52E0 / sub_66DA10 @ 0x0066E270 / 0x0066E3FB / .mod @ 0x00DCB500)
-
-   17. Landlocked Allied/Access Garrison Overseas Transit (@ 0x0068DF9C / 0x00DD4000):
-      Routes overseas non-Garrison garrison reinforcements to landlocked allied or military-access
-      areas through the nearest land-connected friendly staging port, tracks en-route divisions to
-      prevent over-dispatch, and hands landed armies directly to CGarrisonAI for overland march.
-
-   18. Offmap Production Trade Date Corruption Fix (@ 0x004A9FFC - 0x004AA177 / 0x004AAF7C):
-      Fixes missing 'return 3;' fallthrough from _CEUEVT_CHANGE_OFFMAP_PRODUCTION_ (0x116) into
-      _CEUEVT_SET_SEND_TRADE_DATE_ (0x1d0) in CCountry::ProcessEvent (0x004A8C90), preventing
-      free_* commands from corrupting tradedates for tag IDs 1..10 (ENG..TUR).
-
-   19. Allied Theater Evacuation Mode (evac_mode / evac_rally_prov / evac_dest_prov):
-      Clean theater-level withdrawal controlled by country local_flags on the front-leading major.
-      Keeps front leadership (preventing minor exp-force recall) while refusing offensive fronts and
-      garrison pulls on no_exp_forces_to soil, rallying units to evac_rally_prov (or cut-off pocket
-      ports via hardened land-connected Cave V), and shuttling them to evac_dest_prov or the
-      nearest controlled safe port outside the combat zone."
-    Write-Host ""
-    Write-Host "   20. Homeland Emergency, Evac Priority, Phantom Surplus & InvasionAI Garrison Floor:"
-    Write-Host "      - Homeland emergency (0x0068C5AB) counts locked Home Guard & all physical land divisions."
-    Write-Host "      - Theater evacuations prioritize evacuating armies at head of CInvasionAI sea queue."
-    Write-Host "      - Excludes en-route CInvasionAI armies from exporting local home surplus below nAreaNeed."
-    Write-Host "      - Protects InvasionMinGarrisonRatio (default 0.5) of nAreaNeed via corps splitting,"
-    Write-Host "        with Marines and Paratroopers exempt. (@ 0x00DD5A00)"
-    Write-Host ""
-    Write-Host "   21. NULL-Safe String Construction Guard (Info Panel Crash Safety Net):"
-    Write-Host "      Engine display strings are built by FUN_0053EE00, which calls strlen() on its source"
-    Write-Host "      pointer with no NULL check, so a stale (already destructed) leader object still listed"
-    Write-Host "      in an info panel faults at 0x0053EE3A (repne scasb, EDI=0). The guard substitutes a"
-    Write-Host "      pointer to an empty string when the source pointer is NULL; valid pointers are unaffected."
-    Write-Host "   22. Home Territory Terrain Combat Bonus (db\mod_settings.ini [Combat]):"
-    Write-Host "      Divisions fighting in a national (core) province of their own country gain a per-terrain"
-    Write-Host "      combat-value multiplier (EnableHomeTerrainBonus=0/1/2, HomeBonus< Terrain >)."
-    Write-Host "      1 = only while still controlled by that country (defense); 2 = also while occupied (attack)."
-    Write-Host "      Expeditionary forces are judged by their origin country, not the recipient."
-    Write-Host "      The bonus is shown as an extra 'Home Territory: +X.XX' line in the combat tooltip."
-    Write-Host "      (CDivision::GetCombatValue @ 0x00500832 / Tooltip @ 0x005E6426 / .mod @ 0x00DD9000)"
-    Write-Host ""
-    Write-Host "      (FUN_0053EE00 @ 0x0053EE2F / .mod Cave @ 0x00DD6100)"
-    Write-Host "   23. Paratrooper River-Crossing Assist (db\mod_settings.ini [Combat]):"
-    Write-Host "      Friendly paratroopers standing in the target province reduce the river-crossing penalty of"
-    Write-Host "      every allied division attacking that province across a river, scaled by their total current"
-    Write-Host "      strength versus the attackers' crossing strength (EnableParatrooperRiverAssist=0/1,"
-    Write-Host "      ParatrooperRiverPenaltyReduction, ParatrooperRiverStrengthRatio)."
-    Write-Host "      Curve formula by default; ParatrooperRiverAssistLinear=1 switches to a linear fade"
-    Write-Host "      whose reach is set by ParatrooperRiverAssistSpan (in multiples of covered strength)."
-    Write-Host "      (FUN_004C2B30 @ 0x004C2F86 / .mod @ 0x00DD9600)"
-    Write-Host ""
-    Write-Host "   24. Optional Small Garrison Release Round-Up (RoundUpSmallGarrisonRelease=0/1):"
-    Write-Host "      Converts a positive fractional release amount below one into a one-unit release."
-    Write-Host "      (CMilitaryAI::BalanceFrontsAndGarrisons @ 0x00696B6D / .mod @ 0x00DD66C0)"
-    Write-Host ""
-    Write-Host "   25. Expeditionary Force Transfer & Overseas Repatriation SR Fix:"
-    Write-Host "      Exits cleanly after GiveExpeditionaryForce so transferred units do not fall through"
-    Write-Host "      into RetailRepat, and gates RetailRepat SR behind CCountry::IsLandConnected."
-    Write-Host "      (ManageExpeditionaryForces @ 0x00693CA6 / 0x00693E25 / .mod @ 0x00DD9D00)"
-    Write-Host ""
-    Write-Host "   26. Exclude Locked Armies from Unassigned Garrison Accounting:"
-    Write-Host "      Filters out locked armies ([army+0x17B] / CArmy::IsLocked) in Patch 15 & Patch 16 so"
-    Write-Host "      stationary locked garrisons do not cancel out beach targets for mobile divisions."
-    Write-Host "      (Patch 15 @ 0x00DCB453 / Patch 16 @ 0x00DCB49E / .mod @ 0x00DD9D60)"
-    Write-Host ""
-    Write-Host "   27. Front AI Loop B Donor Truncation & Empty-Tile Starvation Fix (db\mod_settings.ini [FrontAI]):"
-    Write-Host "      Fixes 3 retail truncation bugs in CFrontAI::MoveUnitsToFront Loop B (FixFrontAIDonorTruncation=0/1):"
-    Write-Host "      prevents 0.8x dampening from zeroing 1-div surpluses, lets sub-unit positive-surplus donors"
-    Write-Host "      (avail >= 2) reinforce empty frontline tiles, and lets empty non-evacuating tiles request 1 div."
-    Write-Host "      (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / .mod @ 0x00DDE100)"
-    Write-Host ""
-    Write-Host "   28. Supplies & Oil IC-Based Stockpile Limit Floor (db\mod_settings.ini [Economy]):"
-    Write-Host "      Replaces the supplies/oil max stockpile limit calculation in FUN_0046F5C0"
-    Write-Host "      (0x0046FD14 & 0x0047046F) with an optional IC-based floor:"
-    Write-Host "        0 = vanilla army-consumption scaling (exact original FPU sequence)"
-    Write-Host "        1 = IC-only scaling (misc.txt line 115 x coefficient x days x IC x limit modifier)"
-    Write-Host "        2 = max(vanilla limit, IC-based limit) [recommended]"
-    Write-Host "      Keys: StockpileLimitModeSupplies, StockpileLimitModeOil, StockpileLimitICMultiplier"
-    Write-Host "      (integer percent, 100 = 1.00, default 50 = 0.50). misc.txt line 115 stays at 8.0."
-    Write-Host "      Desired stockpiles, auto-trade, 500 floor, 0.9 desired cap and over-limit loss unchanged."
-    Write-Host "      (.mod @ 0x00DE8C00 data, 0x00DE8C80 loader, 0x00DE8D00 cave; chained from Patch 50 loader)"
-    Write-Host ""
-    Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
+    Write-Host " Patches 1-51. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
 }
+
+function Show-Help {
+    Write-Host "Usage: patch_darkest_hour.bat [-Apply] [-Revert] [-Verify] [-Auto] [-Help] [TargetFile]"
+    Write-Host ""
+    Write-Host "  -Apply   Patch Darkest Hour.exe and Darkest Hour_modified.exe (option 1)"
+    Write-Host "  -Revert  Restore Darkest Hour.exe from Darkest Hour_original.exe (option 3)"
+    Write-Host "  -Verify  Show file state and SHA256 hashes (option 4)"
+    Write-Host "  -Auto    Do not wait for Enter before exit"
+    Write-Host "  -Help    Show this help"
+}
+
+function Format-ExeState([string]$state) {
+    if ($state -eq "Original") { return "Original (vanilla)" }
+    if ($state -like "Patched (All Fixes*") { return "Patched (all fixes)" }
+    if ($state -like "Patched*") { return "Patched (older/partial)" }
+    return $state
+}
+
 
 function Find-GameDirectory {
     $candidates = @()
@@ -2306,7 +2155,16 @@ function Check-FileState([string]$path) {
     }
 }
 
+function Write-Chunks($fs, $chunks) {
+    foreach ($chunk in $chunks) {
+        $bytes = [System.Convert]::FromBase64String($chunk.Data)
+        $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
+        $fs.Write($bytes, 0, $bytes.Length)
+    }
+}
+
 function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
+
     if (-not (Test-Path $srcPath)) {
         throw "Source file not found: $srcPath"
     }
@@ -2348,18 +2206,10 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
         $fs.Write($PATCH3_SIG, 0, $PATCH3_SIG.Length)
 
         # Patch 4: Unified INI loader, Puppet Trade, and Cave 2 Hooks
-        foreach ($chunk in $PATCH4_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH4_CHUNKS
 
         # Patch 6: Configurable Straits System
-        foreach ($chunk in $PATCH6_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH6_CHUNKS
 
         # Patch 7: Large Address Aware (LAA) Flag (PE Characteristics @ 0x00000116)
         # Enables IMAGE_FILE_LARGE_ADDRESS_AWARE (0x012F), expanding address space to 4,096 MB.
@@ -2367,11 +2217,7 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
         $fs.WriteByte(0x2F)
 
         # Patch 8: Scenario Unload Event Deallocation Cave (@ 0x0070287B / 0x00DCA000)
-        foreach ($chunk in $PATCH8_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH8_CHUNKS
 
         # Patch 9: Map Tile High-Memory Signed Comparison Fix (@ 0x004DB0C5)
         # Changes signed JLE (0x7E) to unsigned JBE (0x76), preventing LAA crashes
@@ -2379,295 +2225,131 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
         $fs.WriteByte(0x76)
 
         # Patch 10: Silent Events for Player-Controlled Countries (@ 0x007123CB / 0x00DCA200)
-        foreach ($chunk in $PATCH10_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH10_CHUNKS
 
         # Patch 11: Allied Territory Garrison AI (@ 0x0068D8B9, 0x0068C18E, 0x0068C55A, 0x00DCA300)
-        foreach ($chunk in $PATCH11_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH11_CHUNKS
 
         # Patch 12: Engine Runtime Version Identifier (Global Flag GAME_VERSION @ 0x0042EBF9 / 0x00DCAE20)
-        foreach ($chunk in $PATCH12_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH12_CHUNKS
 
         # Patch 13: Unit Counter Hover Hit-Test Effective Scale Fix (@ 0x0041714B, inline 73 bytes)
         $null = $fs.Seek($SIG13_OFFSET, [System.IO.SeekOrigin]::Begin)
         $fs.Write($PATCH13_SIG, 0, $PATCH13_SIG.Length)
 
                 # Patch 14: Discriminative Garrison Division Assignment & Config Externalization (@ 0x0068D3B6 / 0x00DC9F20)
-        foreach ($chunk in $PATCH14_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH14_CHUNKS
 
         # Patch 15: Strategic Redeployment Accounting in Garrison AI (@ 0x0068CCEC / 0x00DCB240)
-        foreach ($chunk in $PATCH15_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH15_CHUNKS
 
         # Patch 16: Immediate Garrison Accounting for Newly Arrived/Unassigned Armies (@ 0x0068E3A3 / 0x00DCB290)
-        foreach ($chunk in $PATCH16_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH16_CHUNKS
 
         # Patch 17: Configurable & Enhanced AI Nuclear Strike Targeting (@ 0x004A52E0 / 0x0066E270 / 0x0066E3FB / 0x00DCB500)
-        foreach ($chunk in $PATCH17_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH17_CHUNKS
 
         # Patch 18: Front AI Encirclement Defense & Salient Evacuation Engine (STEM)
-        foreach ($chunk in $PATCH18_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH18_CHUNKS
 
         # Patch 19: Landlocked Allied/Access Garrison Overseas Transit (@ 0x0068DF9C / 0x00DD4000)
-        foreach ($chunk in $PATCH19_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH19_CHUNKS
 
         # Patch 20: Offmap Production Trade Date Corruption Fix (@ 0x004A9FFC - 0x004AA177 / 0x004AAF7C)
-        foreach ($chunk in $PATCH20_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH20_CHUNKS
 
         # Patch 21: Allied Theater Evacuation Mode (@ 0x006940BE / 0x006943F9 / 0x0069644E / 0x00693A86 / 0x00693BC6 / 0x00DD5000)
-        foreach ($chunk in $PATCH21_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH21_CHUNKS
 
         # Patch 22: Homeland Emergency, Evac Transport Priority, Phantom Surplus & InvasionAI Floor (@ 0x00DD5A00)
-        foreach ($chunk in $PATCH22_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH22_CHUNKS
 
         # Patch 23: NULL-Safe String Construction Guard (@ 0x0053EE2F / 0x00DD6100)
-        foreach ($chunk in $PATCH23_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH23_CHUNKS
 
         # Patch 24: Configurable FrontAI Rebalancing, Strict Front Release & Allied Front Re-Capture Guard (@ 0x00DD6200)
-        foreach ($chunk in $PATCH24_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH24_CHUNKS
 
         # Patch 25: Graph-Based Naval Sea Reachability (@ 0x004ED600 / 0x00DD6700)
-        foreach ($chunk in $PATCH25_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH25_CHUNKS
 
         # Patch 26: Immediate Recall of Expeditionary Forces to no_exp_forces_to (@ 0x00691FC3 / 0x00DD6C00)
-        foreach ($chunk in $PATCH26_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH26_CHUNKS
 
         # Patch 27: Non-Belligerent Province Flip Prevention & Stranded Land Unit Redeployment (@ 0x005AFE3E / 0x0051F731 / 0x005B9E3D / 0x00DD6D00)
-        foreach ($chunk in $PATCH27_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH27_CHUNKS
 
         # Patch 28: Stale Sea-Transport Cancellation (Unembarked & Embarked) & Transport Queue Cap (@ 0x00DCA813 / 0x006A0DE6 / 0x00DD7000)
-        foreach ($chunk in $PATCH28_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH28_CHUNKS
 
         # Patch 29: Clear Stale Attack Missions & Prevent Hourly Movement Oscillation (@ 0x0050C649 / 0x00684166 / 0x006AACB9 / 0x00DD7200)
-        foreach ($chunk in $PATCH29_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH29_CHUNKS
 
         # Patch 30: Invasion AI Sizing, Patch 22 Overcount Fix & Silent-Cancellation Audit Logging (@ 0x00692C31 / 0x006A1040 / 0x00692220 / 0x00DD7400)
-        foreach ($chunk in $PATCH30_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH30_CHUNKS
 
         # Patch 31: Front AI Strategic Redeployment, Cross-Area Front Garrison Override Fix & Domestic Front Recapture Guard (@ 0x0068416F / 0x0068439D / 0x0068C899 / 0x00694851 / 0x00694955 / 0x00695FF4 / 0x00DD8500)
-        foreach ($chunk in $PATCH31_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH31_CHUNKS
 
         # Patch 32: Province City Icons Without Capital Requirement (@ 0x004E4FE0 / 0x004E50C9 / 0x004E511E / 0x004E51A7 / 0x00DD8A00 / 0x00DD8A40 / 0x00DD8D30 / 0x00DD8D80)
-        foreach ($chunk in $PATCH32_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH32_CHUNKS
 
         # Patch 33: Front-Level province_priorities Ratio Scaling, Multi-Enemy Weighted max_front_ratios & Option C Cushion (@ 0x00696702 / 0x00696871 / 0x00696AB6 / 0x00DD6580 / 0x00DD87D7 / 0x00DD64B2 / 0x00DD254E / 0x00DD8B87 / 0x00DD4B80 / 0x00DD8CB0)
-        foreach ($chunk in $PATCH33_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH33_CHUNKS
 
         # Patch 34: Airfield Icon Offset & City Icon Z-Order (@ 0x004E56AD / 0x004E56B5 / 0x004E56C7 / 0x00DD8970)
-        foreach ($chunk in $PATCH34_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH34_CHUNKS
 
         # Patch 35: STEM Allied/Puppet Front Commit, Bottleneck Injection & Retreat Snapshot
-        foreach ($chunk in $PATCH35_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH35_CHUNKS
 
         # Patch 36: Symmetric Strict Front Release Reinforcement Threshold (@ 0x00696B27 / 0x00DD6640)
-        foreach ($chunk in $PATCH36_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH36_CHUNKS
 
         # Patch 37: Air AI TaskForce NULL Pointer Guard (@ 0x0066A451 / 0x00DD6670)
-        foreach ($chunk in $PATCH37_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH37_CHUNKS
 
         # Patch 38: CIdManager::RemoveById SEH Dangling-Node Guard (@ 0x004292B5 / 0x00DD7330)
-        foreach ($chunk in $PATCH38_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH38_CHUNKS
 
         # Patch 39: Division Name NULL-String Guard (@ 0x0054F96E / 0x00DD6690)
-        foreach ($chunk in $PATCH39_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH39_CHUNKS
 
         # Patch 40: Home Territory Terrain Combat Bonus & Combat-Tooltip Line (@ 0x00500832 / 0x00DD8ED2 / 0x005E6426 / 0x00DD9000)
-        foreach ($chunk in $PATCH40_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH40_CHUNKS
 
         # Patch 41: Paratrooper River-Crossing Assist (@ 0x004C2F86 / 0x00DD9175 / 0x00DD9600 / 0x00DD9700 / 0x00DD9800 / 0x00DD9C00)
-        foreach ($chunk in $PATCH41_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH41_CHUNKS
 
         # Patch 42: Exp Force Post-Transfer Exit & Overseas Repatriation SR Land-Connection Guard (@ 0x00693CA6 / 0x00693E25 / 0x00DD9D00)
-        foreach ($chunk in $PATCH42_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH42_CHUNKS
 
         # Patch 43: Exclude Locked Armies from P15 & P16 Unassigned Garrison Accounting (@ 0x00DCB453 / 0x00DCB49E / 0x00DD9D60)
-        foreach ($chunk in $PATCH43_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH43_CHUNKS
 
         # Patch 44: Embedded Dummy Leader UAF & Viral Contagion Fix (@ 0x0047BE77 / 0x0047BEBD / 0x00519ED7 / 0x00447B41 / 0x0048A08B / 0x00546876 / 0x00DD9DD0)
-        foreach ($chunk in $PATCH44_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH44_CHUNKS
 
         # Patch 45: Save- & SR-Persisted Unit AI Membership (@ 0x00524626 / 0x004FBAA2 / 0x00550213 / 0x00553455 / 0x0069530D / 0x00694851 / 0x00694955 / 0x00695FF4 / 0x00DD6530 / 0x00DD9E80)
-        foreach ($chunk in $PATCH45_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH45_CHUNKS
 
         # Patch 46: Front AI ManageSupportDefense Bug Fixes & Green Support-Defense Arrows (@ 0x00685746 / 0x0068575A / 0x0040D88A / 0x0040DA35 / 0x0040DA92 / 0x0040DC04 / 0x00DD13AE / 0x00DD9EEA / 0x00DDA140..0x00DDD11D)
-        foreach ($chunk in $PATCH46_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH46_CHUNKS
 
         # Patch 47: Garrison AI Reserve Mission Assignment (@ 0x0068AFCA / 0x0068B02F / 0x00DDE000)
-        foreach ($chunk in $PATCH47_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH47_CHUNKS
 
         # Patch 48: Front AI Loop B Donor Truncation & Empty-Tile Starvation Fix (@ 0x00684585 / 0x00684788 / 0x006847CB / 0x0068530B / 0x00DDE100)
-        foreach ($chunk in $PATCH48_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH48_CHUNKS
 
         # Patch 49: Stationary Instant-Join Support Defense & Reserves + Purple Reserves Arrows
-        foreach ($chunk in $PATCH49_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH49_CHUNKS
 
         # Patch 50: Air AI Deadlock, Target Filtering, Intel Sampling, @AIR_* Priorities & Unsafe Airbase Evac
-        foreach ($chunk in $PATCH50_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH50_CHUNKS
 
         # Patch 51: Supplies & Oil IC-Based Stockpile Limit Floor (must run after Patch 50: retargets its loader tail JMP)
-        foreach ($chunk in $PATCH51_CHUNKS) {
-            $chunkBytes = [System.Convert]::FromBase64String($chunk.Data)
-            $null = $fs.Seek($chunk.Offset, [System.IO.SeekOrigin]::Begin)
-            $fs.Write($chunkBytes, 0, $chunkBytes.Length)
-        }
+        Write-Chunks $fs $PATCH51_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
@@ -2943,13 +2625,15 @@ function Revert-File([string]$origPath, [string]$dstPath) {
     }
 }
 
-# --- Main Flow ---
+# ==============================================================================
+# Main Flow
+# ==============================================================================
 Show-Header
 
 # Check if a target file was dragged and dropped or passed as argument
 if ($TargetFile -and (Test-Path $TargetFile)) {
     $resolvedTarget = [System.IO.Path]::GetFullPath($TargetFile)
-    Write-Host "[+] Target file specified: $resolvedTarget" -ForegroundColor Cyan
+    Write-Host "[+] Target file: $resolvedTarget" -ForegroundColor Cyan
     $dir = [System.IO.Path]::GetDirectoryName($resolvedTarget)
     $modifiedFile = Join-Path $dir "Darkest Hour_modified.exe"
     try {
@@ -2979,32 +2663,36 @@ $mainExe = Join-Path $gameDir "Darkest Hour.exe"
 $origExe = Join-Path $gameDir "Darkest Hour_original.exe"
 $modExe  = Join-Path $gameDir "Darkest Hour_modified.exe"
 
-Write-Host " Game Directory: $gameDir" -ForegroundColor White
-Write-Host ""
-
 $mainState = Check-FileState $mainExe
 $origState = Check-FileState $origExe
 $modState  = Check-FileState $modExe
 
-Write-Host " Detected Executables:" -ForegroundColor Yellow
-Write-Host ("   1. Darkest Hour_original.exe : {0} {1}" -f $origState.State, $(if ($origState.Exists) { "($($origState.Hash.Substring(0,16))...)" } else { "" }))
-Write-Host ("   2. Darkest Hour_modified.exe : {0} {1}" -f $modState.State,  $(if ($modState.Exists)  { "($($modState.Hash.Substring(0,16))...)" } else { "" }))
-Write-Host ("   3. Darkest Hour.exe (Active) : {0} {1}" -f $mainState.State, $(if ($mainState.Exists) { "($($mainState.Hash.Substring(0,16))...)" } else { "" }))
-Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
+Write-Host " Game directory: $gameDir" -ForegroundColor White
+
+# First run: no backup and no patched copy exist yet. Patch automatically only
+# when the active executable is the verified original retail binary.
+$firstRunAuto = (-not $origState.Exists) -and (-not $modState.Exists) -and $mainState.Exists -and ($mainState.State -eq "Original") -and ($mainState.Hash -eq $ORIG_SHA256)
 
 # Determine action
 $action = "1"
-if ($Apply -or $Auto) {
-    $action = "1"
+if ($Help) {
+    Show-Help
+    exit 0
 } elseif ($Revert) {
     $action = "3"
 } elseif ($Verify) {
     $action = "4"
-} elseif ($Help) {
-    Write-Host "Usage: patch_darkest_hour.bat [-Apply] [-Revert] [-Verify] [-Auto] [TargetFile]"
-    exit 0
+} elseif ($Apply -or $Auto -or $firstRunAuto) {
+    $action = "1"
 } else {
-    Write-Host "`nChoose an option:" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host " Detected executables:" -ForegroundColor Yellow
+    Write-Host ("   Darkest Hour_original.exe : {0}" -f (Format-ExeState $origState.State))
+    Write-Host ("   Darkest Hour_modified.exe : {0}" -f (Format-ExeState $modState.State))
+    Write-Host ("   Darkest Hour.exe          : {0}" -f (Format-ExeState $mainState.State))
+    Write-Host "-------------------------------------------------------------------------------" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "Choose an option:" -ForegroundColor Yellow
     Write-Host "  [1] Apply All Patches (Active: Darkest Hour.exe + Darkest Hour_modified.exe)"
     Write-Host "  [2] Create / Update 'Darkest Hour_modified.exe' only (leave active exe unchanged)"
     Write-Host "  [3] Revert 'Darkest Hour.exe' to original vanilla from backup"
@@ -3015,36 +2703,34 @@ if ($Apply -or $Auto) {
     if ([string]::IsNullOrWhiteSpace($action)) { $action = "1" }
 }
 
+if ($firstRunAuto -and $action -eq "1") {
+    Write-Host "[*] First run: original retail executable found (SHA256 verified)." -ForegroundColor Cyan
+}
+
 try {
     switch ($action) {
         "1" {
-            Write-Host "`n[*] Applying all patches to Darkest Hour..." -ForegroundColor Cyan
+            Write-Host "`n[*] Applying all patches..." -ForegroundColor Cyan
 
             # Ensure we have Darkest Hour_original.exe backed up
             if (-not $origState.Exists -or ($origState.State -ne "Original")) {
                 if ($mainState.Exists -and ($mainState.State -eq "Original")) {
-                    Write-Host "[+] Backing up pristine 'Darkest Hour.exe' to 'Darkest Hour_original.exe'..." -ForegroundColor Green
                     Copy-Item -Path $mainExe -Destination $origExe -Force
+                    Write-Host "[+] Backup saved: Darkest Hour_original.exe" -ForegroundColor Green
                     $origState = Check-FileState $origExe
                 } elseif (-not $origState.Exists) {
                     Write-Host "[WARNING] No pristine 'Darkest Hour_original.exe' backup found." -ForegroundColor Yellow
-                    Write-Host "          Proceeding to patch using active executable as baseline." -ForegroundColor Yellow
+                    Write-Host "          Patching active executable as baseline." -ForegroundColor Yellow
                 }
             }
 
             $sourceForPatch = if ($origState.Exists -and ($origState.State -eq "Original")) { $origExe } else { $mainExe }
-            
-            # Patch Darkest Hour_modified.exe
-            Write-Host "[+] Updating 'Darkest Hour_modified.exe'..." -ForegroundColor Cyan
-            $modRes = Apply-PatchToFile $sourceForPatch $modExe
-            Write-Host "    -> SHA256: $($modRes.Hash)" -ForegroundColor Green
-
-            # Patch active Darkest Hour.exe
-            Write-Host "[+] Updating active 'Darkest Hour.exe'..." -ForegroundColor Cyan
+            $modRes  = Apply-PatchToFile $sourceForPatch $modExe
             $mainRes = Apply-PatchToFile $sourceForPatch $mainExe
-            Write-Host "    -> SHA256: $($mainRes.Hash)" -ForegroundColor Green
 
-            Write-Host "`n[SUCCESS] Darkest Hour has been successfully patched with all fixes!" -ForegroundColor Green
+            Write-Host "`n[SUCCESS] Darkest Hour patched successfully." -ForegroundColor Green
+            Write-Host ("  Darkest Hour.exe          SHA256: {0}" -f $mainRes.Hash) -ForegroundColor Green
+            Write-Host ("  Darkest Hour_modified.exe SHA256: {0}" -f $modRes.Hash) -ForegroundColor Green
         }
 
         "2" {
@@ -3052,7 +2738,7 @@ try {
             $sourceForPatch = if ($origState.Exists -and ($origState.State -eq "Original")) { $origExe } else { $mainExe }
             $modRes = Apply-PatchToFile $sourceForPatch $modExe
             Write-Host "[SUCCESS] Created/Updated: $modExe" -ForegroundColor Green
-            Write-Host "          SHA256: $($modRes.Hash)" -ForegroundColor Green
+            Write-Host ("          SHA256: {0}" -f $modRes.Hash) -ForegroundColor Green
         }
 
         "3" {
@@ -3063,14 +2749,14 @@ try {
             Revert-File $origExe $mainExe
             $res = Check-FileState $mainExe
             Write-Host "[SUCCESS] Reverted active 'Darkest Hour.exe' to original vanilla." -ForegroundColor Green
-            Write-Host "          SHA256: $($res.Hash)" -ForegroundColor Green
+            Write-Host ("          SHA256: {0}" -f $res.Hash) -ForegroundColor Green
         }
 
         "4" {
-            Write-Host "`n[*] File Integrity Verification:" -ForegroundColor Cyan
-            Write-Host ("Darkest Hour_original.exe : {0} | SHA256={1}" -f $origState.State, $origState.Hash)
-            Write-Host ("Darkest Hour_modified.exe : {0} | SHA256={1}" -f $modState.State,  $modState.Hash)
-            Write-Host ("Darkest Hour.exe (Active) : {0} | SHA256={1}" -f $mainState.State, $mainState.Hash)
+            Write-Host "`n[*] File integrity verification:" -ForegroundColor Cyan
+            Write-Host ("  Darkest Hour_original.exe : {0} | SHA256={1}" -f (Format-ExeState $origState.State), $origState.Hash)
+            Write-Host ("  Darkest Hour_modified.exe : {0} | SHA256={1}" -f (Format-ExeState $modState.State), $modState.Hash)
+            Write-Host ("  Darkest Hour.exe          : {0} | SHA256={1}" -f (Format-ExeState $mainState.State), $mainState.Hash)
         }
 
         "5" {

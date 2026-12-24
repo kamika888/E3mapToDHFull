@@ -98,7 +98,7 @@ In the unmodified retail engine:
 - **Tooltip Handler** (`0x0061D84B` / `0x0061D941`): Jumps to `0x0061DA73` to display `DIPROL_SAT` (*"Puppet states of other nations are not free to do that"*).
 - **AI Evaluations** (`0x0067B384` and `0x0067C78A`): AI evaluates puppet status and rejects proposing trades to non-masters.
 
-*(Note: For configurable puppet trade rules and master veto mechanics, see [Patch 4 Documentation](../plans/plan_puppet_trade.md)).*
+*(Note: For configurable puppet trade rules and master veto mechanics, see [Patch 4 Documentation](../plans/implemented/patch04_puppet_trade.md)).*
 
 ---
 
