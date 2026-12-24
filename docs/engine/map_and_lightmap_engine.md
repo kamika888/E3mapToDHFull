@@ -221,54 +221,144 @@ The counter draw path (`0x00416FED`) also adds `[+0x0E]` and caps at 4. The resu
 ### Vanilla defect (fixed by Patch 13)
 The bounding box uses `effective_scale`, but the texture-coordinate conversion at `0x00417178` shifted by the raw global zoom (`[0x00A98464]`). At zoom 1 or higher, the lower half of a counter maps to rows past the 34-pixel surface, giving an out-of-bounds read and an intermittent AV at `0x00406100`. See [`plan_unit_counter_hover_hit_test_scale_fix.md`](../plans/plan_unit_counter_hover_hit_test_scale_fix.md).
 
-## 8. Relief-Map Redesign & Visual Asset Pipeline (Investigation Notes)
+## 8. Shade Stream, Colour Pipeline, Overlay Atlas & Topographic Editing
 
-This section records the currently verified assets and the remaining reverse-engineering work for making elevation more legible while preserving water appearance and river placement. It is intentionally conservative: do not infer a color/height encoding from filenames or screenshots alone.
+The subsections below replace the earlier investigation notes. The earlier notes correctly stated that the lightmap pixel grammar and render-colour pipeline were not yet documented; both have since been verified against the retail binary, live process memory, and the E3 map assets. Facts that are still unverified are marked as such.
 
-### 8.1 What is currently available
+### 8.1 Runtime map-mode state (verified in live memory)
 
-| Asset | Verified facts | Use / limitation |
+The map-mode renderer reads these globals:
+
+| Symbol | Meaning | Observed values |
 |---|---|---|
-| [`topo.bmp`](../../topo.bmp) | 1,912 × 1,039 RGB screenshot showing a zoomed game view with UI. | Useful as a visual reference only; it is not a full-map source raster or elevation model. |
-| [`map/Map_3/tiles.bmp`](../../map/Map_3/tiles.bmp) | 8,192 × 1,888, 8-bit indexed (`P`) BMP. Both dimensions are divisible by 32, giving a 256 × 59 atlas grid of 32 × 32 cells. Six source pixel indices occur; zero covers about 82.9% of pixels, while nonzero indices form thin, curved marks. | Ghidra confirms the renderer samples this atlas; it is not a full-map raster. Nonzero pixel values are used as lookup indices when selecting render colors, and zero pixels are skipped by the atlas-coloring path. The file's stored RGB palette is therefore not a reliable representation of final in-game colors. Exact meaning of each nonzero index and the mapping of every atlas cell are still being documented. |
-| [`map/Map_3/index.tbl`](../../map/Map_3/index.tbl) | The loader reads 0x149100 bytes (336,960 32-bit values), one entry per full-resolution world tile. The renderer uses each packed value to select a 32 × 32 cell from `tiles.bmp`. | This is the world-tile-to-atlas lookup. Its entries must remain synchronized with any rebuilt atlas. The atlas cell coordinates are packed in the value; confirm the exact byte/axis convention in the builder before generating a replacement. |
-| [`map/Map_3/lightmap1.tbl`](../../map/Map_3/lightmap1.tbl) through `lightmap4.tbl` | Ghidra confirms four zoom-specific files are loaded. Each begins with an array of 32-bit per-tile offsets, followed by a 32-bit data-block size and variable-length tile records. The record header contains province/boundary entries; the decoder also unpacks compact per-tile pixel/index data. | These are not standalone RGB images. Lightmap data participates in tile color selection and boundary rendering, including river/border geometry. The full packed pixel grammar and all value semantics are not yet documented; do not replace payload bytes with raw DEM/RGB data. |
-| [`map/Map_3/adj-defs.csv`](../../map/Map_3/adj-defs.csv) | Province-pair overrides for gameplay adjacency, including river crossings. | Not a visible river centerline source. Editing it changes/overrides province connectivity, not the river's drawn course. |
-| [`map/Map_3/Province.csv`](../../map/Map_3/Province.csv) and [`map/Map_3/distances.csv`](../../map/Map_3/distances.csv) | Province records include map placement coordinates; distances data includes geographic latitude/longitude records. | Potential registration/control-point sources, but not a complete georeferenced province-boundary or elevation dataset. Coordinate correspondence and projection must be validated. |
+| `DAT_00a98440` | current map mode | Diplomatic = 3, Political = 0, Terrain = 1, Weather = 2 |
+| `DAT_00a98444` | map-mode filter mask | Diplomatic `0x5001`, Political `0x441ff`, Terrain `0x241ff`, Weather `0xa41ff` |
+| `DAT_00a98448` | selected country index | changes when a country is selected |
+| `DAT_00a98464` | current zoom level | 0 .. 3 |
 
-No DEM, full-map source image, vector river centerlines, GIS boundary dataset, or lightmap builder was found in the repository during the initial asset survey. This is a repository observation, not proof that the original E3 source assets do not exist elsewhere.
+The map-mode buttons under the minimap sit at window y = 779, with x = 23, 47, 72, 96, 121, 146, 170, 195, 219. Clicking them switched the live game to modes 1, 0, 2, 6, 9, 11, 14, 12, 3 respectively (mode 3 = Diplomatic at x = 219). These coordinates apply to the captured window layout only; re-check if window size changes.
 
-### 8.2 Ghidra-verified loading and drawing path
+Tools: `tools/map_topo/read_game_mem.py` reads the live process (OpenProcess with `0x0410`, no debugger), and `tools/map_topo/probe_mapmodes.py` clicks the mode buttons.
 
-Ghidra has analyzed `Darkest Hour_original.exe` and `Darkest Hour_modified.exe`. The following facts were verified in the modified executable:
+### 8.2 Lightmap format and codec (verified)
 
-1. `FUN_004d7400` at `0x004D7400` initializes the map. It references `%s\\tiles.bmp` at `0x008477E4`, `%s\\index.tbl` at `0x008477C8`, `%s\\boundbox.tbl` at `0x0084781C`, `%s\\idgrid.tbl` at `0x00847888`, and `palette.act` at `0x0083B438`, then invokes the lightmap loader.
-2. `FUN_004d8f50` at `0x004D8F50` opens `%s\\lightmap%d.tbl` at `0x00847874` for zoom indices 1 through 4. For each file it reads the zoom grid's 32-bit offset table, a following 32-bit data-block length, and the data block itself.
-3. The full-resolution atlas lookup is loaded into `DAT_008f00d4` from `index.tbl` as 0x149100 bytes. `FUN_004df7a0` uses this lookup to choose an atlas cell for each world tile, samples the selected 32 × 32 region of the `tiles.bmp` surface, skips zero-valued atlas pixels, and uses nonzero pixel values as indices into render-color tables. This confirms `tiles.bmp` is an atlas of indexed patterns, not a pre-colored world image. The visible RGB palette stored in the indexed BMP is not itself the in-game color ramp.
-4. `FUN_004dafb0` at `0x004DAFB0` decodes an individual lightmap tile. It reads a 16-bit header sequence through the high-bit terminator, resolves province/boundary references, then unpacks compact per-tile pixel/index streams. `FUN_004dc9d0` at `0x004DC9D0` is a cached tile accessor that calls this decoder; `FUN_004df7a0` at `0x004DF7A0` consumes decoded tile data while drawing.
-5. The BMP atlas, atlas lookup, lightmaps, and the map renderer are directly coupled. An art rebuild must preserve/rebuild the atlas lookup and account for per-zoom lightmap color/boundary data; changing `tiles.bmp` alone may alter patterns but will not independently provide accurate elevation shading.
+Each `map/Map_3/lightmapN.tbl` contains, in order:
 
-Compare the original executable for version differences before relying on modified-build behavior. The facts above do not establish undocumented details such as full atlas semantics or exact channel meanings in the lightmap payload.
+```
+uint32 offsets[num_tiles]        per-tile offset from data-block start
+uint32 data_size                 byte length of the data block
+data block                       concatenated tile records
+(trailing bytes may follow; lightmap4.tbl has 108,374 bytes after the block)
+```
 
-### 8.3 Remaining reverse-engineering work
+Zoom mapping and grid sizes are listed in section 2. A single tile record is:
 
-1. Fully document the post-header lightmap bit/run grammar, including selector-width rules, boundary classes/flags, end conditions, and interactions with hidden/sea/impassable provinces. Validate a parser against multiple real tiles at all zooms.
-2. Trace how the per-zoom render-color tables are initialized and how `tile.bmp` (a referenced resource/key string, not a file found in the mod tree) participates. Determine which operations recolor land, water, relief, and boundary pixels.
-3. Establish the exact packed `index.tbl` atlas-coordinate convention and find or recreate the tool that builds both atlas and lookup. Keep source pixel indices, atlas cell capacity (256 × 59), padding, and palette-index constraints intact.
-4. Trace the draw order of base land/water, atlas patterns, lightmap-derived colors, province borders, rivers, and political overlays. This determines which layer can improve elevation while preserving water and river alignment.
-5. Identify any map coordinate transform used by the engine or source map. Validate it against known cities/control points before registering external DEM or river data.
+1. **Header words**: `uint16` little-endian words until a word with bit 15 (`0x8000`) set; the stored entry is `word & 0x7FFF`. Entries up to `MaxProvinces` (8021) are province IDs; values above that are boundary/pseudo entries. The header-entry limit of 60 rows per tile is documented in sections 3-6.
+2. **Quadtree bitmap**: starts at the next byte, LSB-first. One bit per node: `0` = leaf, `1` = split. Splits recurse in order **BR, BL, TR, TL**. A split at size 2 emits four 1x1 leaves in that same order. Leaf tiles carry their last bit position; the stream starts at the next byte boundary (`br.pos + 1` if the bit counter is not zero).
+3. **Leaf index stream**: each leaf stores an index into the tile header list, with a bit width chosen from the header entry count `N`:
 
-Record function names/addresses, file references, and decoded tile examples here as they are verified. Do not treat unknown behavior as established just because the relevant program is open in Ghidra.
+   | `N` | bits per leaf |
+   |---|---|
+   | 1 | 0 |
+   | 2 | 1 |
+   | 3-4 | 2 |
+   | 5-16 | 4 |
+   | >= 17 | 8 |
 
-### 8.4 Recommended relief-image workflow
+   Values are packed LSB-first. Byte count is `ceil(L * width / 8)` for `L` leaves.
+4. **Leaf shade stream**: 6 bits per leaf, 4 values packed into 3 bytes (`byte0 = v0 | ((v1 & 3) << 6)`, `byte1 = (v1 >> 2) | ((v2 & 15) << 4)`, `byte2 = (v2 >> 4) | (v3 << 2)`). The tail length is `ceil(L / 4) * 3`; unused padding slots keep their original bits. This is the last stream in the record.
 
-1. Obtain a suitable elevation DEM and a geographically accurate map outline. Register the DEM to the E3 map using multiple known locations and the actual projection/transform; do not stretch a world DEM to the screenshot dimensions.
-2. Generate a land-only elevation design from the DEM: a clear hypsometric base plus directional or multidirectional hillshade/local relief. Give mountain belts stronger luminance and hue separation than forests; forest texture should remain a subtle, independent surface treatment. Mask water separately so its present relief/color can be retained.
-3. Keep river centerlines as a distinct overlay or map-boundary layer. Validate the Dnieper, Volga, and Amur against the in-game draw at multiple zooms before any route adjustment; do not change gameplay adjacency to correct visual placement.
-4. Build a DEM-derived raster at the map's native pixel dimensions, then test whether it can be represented as the existing atlas pattern/index system or whether the renderer requires a separate color/lightmap asset. Rebuild dependent `index.tbl` and zoom-specific lightmaps only after their formats are understood.
-5. Build and test in a separate mod copy. Verify map seams, coastlines, rivers, borders, and zoom transitions at all four active zooms. Keep untouched copies and hashes of the original map assets.
+Record size check: `header_bytes + ceil(L * index_width / 8) + ceil(L / 4) * 3 == tile record length`. The codec in `tools/map_topo/lightmap_codec.py` decodes all four active lightmaps (336,960 + 84,240 + 21,060 + 5,265 tiles) and re-encodes every tile byte-identically (`tools/map_topo/validate_codec.py` passes with zero mismatches and zero invalid leaf indices).
 
-### 8.5 What can and cannot currently be concluded
+The shade-only editor (`encode_tile_with_shade`) copies the header, quadtree bits, and index stream verbatim and rewrites only the shade tail. On `lightmap4.tbl` the rebuilt file keeps the same offset table and size (3,973,231 bytes = 21,064-byte header + 3,843,793-byte data block + 108,374 trailing bytes). `tools/map_topo/experiment1.py:write_lightmap_zoom3` asserts both invariants.
 
-Generating a convincing relief map is feasible once a DEM and correct map registration are available. Ghidra confirms `tiles.bmp` is sampled by the map renderer through `index.tbl`, while the four lightmap files carry zoom-dependent tile records consumed by that renderer. Integrating relief artwork is technically possible, but a safe rebuild still requires the source/atlas builder, exact atlas-coordinate semantics, color-table behavior, and complete lightmap codec. The current evidence is insufficient to safely rewrite `tiles.bmp`, `index.tbl`, or any `lightmap*.tbl`; changing `adj-defs.csv` is not a substitute. The next implementation gate is to finish those format details and identify the original E3 source map or recreate a validated georeferencing transform.
+### 8.3 Shade rendering and colour lookup (verified)
 
+- The renderer (`FUN_004df7a0`) draws lightmap tiles, then samples the `tiles.bmp` overlay atlas (section 8.4). It does not draw river or border line primitives itself.
+- Shade is evaluated per quadtree leaf from corner samples, interpolated bilinearly across the leaf (`FUN_004dc010`). A leaf stores its sample at its top-left corner, so a tile-local corner `(x, y)` maps to global pixel `(tx * 32 + x, ty * 32 + y)` at zoom 3. Higher shade values are darker.
+- Tile-edge corners: the renderer (`FUN_004df7a0`) loads neighbouring tile records before calling the shade recursion, so edge interpolation continues across tile boundaries. An offline decoder that fills missing corners per tile with the last value in the same row/column (the old `preview.tile_shade_grid`) creates visible seams every 32 px. Use `tools/map_topo/decode_global.py:decode_world_shade()` instead: it builds one global corner grid and fills gaps from the 4-neighbourhood. With it, tile-edge row/column difference drops to the normal level (about 1.7 vs 1.7 instead of 3.4 vs 1.6).
+- Province record stride is `0x4B2`; base pointer `*(uint32*)0x00AB27B4`; `MaxProvinces` at `0x00877690` = 8021. Live reads identified these fields: `+0x13E` base shade, `+0x142` colour/ramp index, `+0x254` terrain index, `+0x46E` flag byte, `+0x3D8` owner pointer. Pseudo-province IDs 8021-8024 were read with ramp indexes `0x18` (border), `0x19` (border outline), `0x38`, `0x39`.
+- `map/Map_3/colorscales.csv` parses into **32 physical ramps** in file order. The "dark brown" block contains two inline ramps, so the numeric ramp index is not always the visual block order. Parse result:
+
+  `0 Black, 1 Green, 2 Orange, 3 light blue, 4 light grey, 5 light brown, 6 dark yellow, 7 yellow, 8 dark grey, 9 light yellow, 10 grey, 11 dark green, 12 blue, 13 light red, 14 white, 15 dark brown, 16 (unnamed), 17 light green, 18 light orange, 19 brown, 20 dark blue, 21 dark red, 22 dark orange, 23 water, 24 border, 25 border outline, 26-31 UserColor1-6.`
+
+- Each ramp has up to four stops `(index, r, g, b)` with index 0..64. Each channel is transformed on load: `t = (v * 0.00234375 + 0.5) * v * 0.9`, clamped to 0..255. Stops are linearly interpolated into a 65-entry RGB table.
+- The engine colour table at `0x00A44C34` holds 64 columns x 128 rows of `uint16` RGB565. Ramp colours live at rows 32..96 (`row = 32 + ramp_index`). The runtime lookup table at `0x00AA41CB` maps the shaded value with `clamp(k + 47, 4, 127)`; the colour-table row for a pixel is `clamp(shade - province_base + 47, 4, 127)`. Default province base shade is 15 (`FUN_004e89a0(0x0f)`), so neutral land uses `row = 32 + shade` and ramp position equals the 6-bit shade value.
+- Diplomatic map mode with a neutral country observed: sea/ocean pixels use colour ramp 23 ("water"), neutral owned land uses ramp 2 ("Orange") with base shade 15. A selected country is drawn with its own ramp, which is why the same shade field looks beige for neutrals and green for a selected country (for example the USSR in Diplomatic mode).
+- Weather mode showed the same beige land at zoom 0 on 1 Jan 1936, but grey land at zoom 3 on the same date; the exact weather-mode colour-state rules were not traced.
+
+### 8.4 Overlay atlas: `tiles.bmp` and `index.tbl` (verified)
+
+- `tiles.bmp` is an 8192 x 1888, 8-bit indexed (`P`) BMP. Both dimensions are divisible by 32, giving a **256 x 59** grid of 32 x 32 cells. The stored palette is not the final in-game colour.
+- Only six pixel values occur: index 0 (about 12.8M pixels), 17 (641), 55 (4,681), 100 (about 250k), 141 (about 617k), 188 (about 1.77M). Zero pixels are skipped by the draw path; nonzero values are used as lookup indices for render colours.
+- `index.tbl` holds 336,960 `uint32` values = 936 x 360, one per full-resolution map tile (0x149100 bytes). Exactly 14,920 entries are nonzero. The table is **column-major**: `idx[tx * 360 + ty]`. A value `v` selects atlas cell `(cx = v % 256, cy = v // 256)`.
+- Rebuilding the world from this column-major mapping (`tools/map_topo/out/ov_world_small.jpg`) shows the overlay is the **global river network only**. It contains no province borders. Earlier row-major attempts produced meaningless dashes.
+- Remaining uncertainty: in offline previews the overlay cells appear as dotted/dashed strokes, while the live game draws continuous river lines. Either the atlas cell placement/sampling differs subtly from the preview, or the engine also blends/connects these marks in a way not yet traced. Border line rendering was not found in `FUN_004df7a0`; it is probably derived from province changes in the tile index stream / pseudo-province entries, but that path is not yet traced.
+
+### 8.5 Georeferencing sources and E3 map geometry (updated)
+
+- `map/Map_3/Province.csv` (UTF-8 with BOM, `;` separated) has `City XPos` and `City YPos` in full-resolution map pixels (map 29,952 x 11,520), plus `City`, `Terrain`, and other fields. Comparing several capitals with the decoded zoom-3 province mask shows these coordinates match province centroids (for example London city (14795, 2327) vs mask centroid (14811, 2335)).
+- `map/Map_3/distances.csv` (Latin-1) has per-province `Latitude;Longitude` in its first two columns and a `PROVn` ID in column 3; 8,020 rows have usable coordinates. These are real-world coordinates of the city (for example PROV19 London: 51.50015278, -0.12623611).
+- The E3 map layout is **not a single standard world projection**. Global land-mask fit tests against an equirectangular reference gave only about 81% agreement for equirectangular, Mercator and Miller projections, versus about 97% for a free smooth warp. Do not stretch a standard Mercator map linearly to fit the E3 map.
+- **Seam and axis convention**: the E3 map seam is near longitude -173 deg (not -180 deg); longitudes run roughly -173 to +187 deg. Control points near the right map edge can have raw longitudes -174 to -179 deg and must be unwrapped by +360 deg.
+- **Bad control rows**: some `distances.csv` rows (mostly sea zones) have wrong coordinates and polluted earlier warps. Examples: PROV2233 "West Aleutian Basin" (lat -7.04, lon 174.30) at x=28008, y=1630; PROV2492 "Central Black Sea" at x=16357, y=1095 (near Finland); PROV2239 "East New Hebrides" at x=28930, y=534. Filter controls against a smooth prior warp (sigma 900 full-res px) and drop rows with residual > 8 deg: 123 of 7,533 controls are removed (7,410 kept).
+- **Control warp** (`tools/map_topo/warp_e3.py`): unwrap longitudes (seam -173 deg), clean outliers, then fit a smooth warp at node spacing 384 full-res px with sigma 300 full-res px (79 x 31 nodes). This reaches 97.23% land-mask agreement at zoom 3 (up from about 96.4% with the old LOESS warp).
+- **Coastline refinement** (`tools/map_topo/coast_refine.py`): compare game land (plus inland water) with the reference land mask; match game coast points to the nearest reference coast point; estimate robust block-median displacement fields (blocks 96/64/48 px, max shift 10 px per iteration, 3 iterations); smooth and add to the warp. Final agreement is **97.71%** (game land plus inland water vs reference land). Regional agreement after refinement: Iceland 84.3%, Greenland 83.1%, Scandinavia 95.4%, Britain 89.3%, Japan 95.5%. Remaining mismatches are mostly thin coastal generalization, lakes, and a few small islands.
+- **Elevation reference (current)**: NOAA ETOPO1 ice-surface grid (`etopo1_ice_g_i2.bin`, 21,601 x 10,801 int16, 1 arcmin, row 0 = +90 N, lon -180..180) downloaded to `tools/map_topo/out/ref/`. Cached copies: `etopo_4320.npy` (5x stride) and `etopo_2arcmin.npy` (2x stride, 5,401 x 10,801, used by the renderer).
+- **Legacy reference**: Natural Earth `HYP_HR_SR_W` (21,600 x 10,800) is still used only for the aridity/warmth mask (`R - B` at 4,320 x 2,160, `hyp_4320.npy`) because ETOPO1 is elevation-only. The Natural Earth shaded-relief layer is no longer used as relief because it looked low-resolution with dotted/blurry mountain texture.
+
+### 8.6 Topographic relief editing workflow and tools (updated)
+
+Working directory: `tools/map_topo/` (experimental work is not committed; `.gitignore` contains `tools/map_topo`).
+
+| File | Purpose |
+|---|---|
+| `lightmap_codec.py` | Quadtree/index/shade decoder and encoder for all four lightmaps |
+| `validate_codec.py` | Whole-file record-length validation (all zooms, byte-exact roundtrip) |
+| `preview.py` | Parses `colorscales.csv` into ramps, loads `Province.csv` terrain, renders zoom-3 Diplomatic-mode look (ramp 2 land, ramp 23 sea) or shade/terrain views |
+| `experiment1.py` | Builds terrain-class relief variants, writes shade-only `lightmap4` files, renders previews; `write_lightmap_zoom3()` is the generic shade-only writer |
+| `decode_global.py` | Neighbour-aware whole-map zoom-3 decoder (`decode_world_shade`) matching the engine's cross-tile corner handling |
+| `requadtree_write.py` | Rebuilds the zoom-3 quadtree, index stream, offsets and data size for a new shade target (`write_lightmap_zoom3_full`) |
+| `render_dec_previews.py` | Renders `decg_*` previews of lightmap variants with the neighbour-aware decoder |
+| `write_lower_lightmaps.py` | Builds zoom-2/zoom-1 ETOPO shadows and writes `lightmap3_etopo.tbl` / `lightmap2_etopo.tbl` with borders, sea, and names preserved |
+| `warp_e3.py` | Clean control-point warp: lon unwrap (seam -173 deg), outlier filter, smooth warp grid, sampling helpers |
+| `coast_refine.py` | Coastline-aware refinement of the warp; saves `out/ref/warp_lon_z3.npy`, `warp_lat_z3.npy` |
+| `etopo_cache.py` | Reads ETOPO1 binary and saves downsampled caches |
+| `build_etopo_relief.py` | Samples ETOPO1 through the refined warp, computes exaggerated hillshade + aridity/elevation terms, writes previews and `out/ref/shade_et_*_z3.npy` |
+| `ref_relief.py`, `loess_warp.py`, `register_ref.py`, `build_ref_relief.py` | Earlier Natural Earth pipeline (legacy; `register_ref.py` still exports `game_land_mask`, `box_blur`) |
+| `out/z3_cache.npz` | Cached zoom-3 `shade` (1440 x 3744 float) and `prov` (int32) arrays decoded from `lightmap4.tbl` |
+| `out/ref/` | ETOPO1 source and caches, cleaned warp grids and shift fields, diagnostic images, target shade arrays, previews |
+| `out/variants/` | Shade-only `lightmap4` variants |
+
+Verified zoom-3 shade statistics by province terrain class: Plains 23.44 (std 5.75), Forest 27.93 (3.99), Mountain 23.83 (5.25), Desert 16.03 (2.58), Marsh 28.74 (3.93), Hills 23.48 (5.25), Jungle 27.94 (3.91), Urban 25.27 (5.39), Ocean 24.38 (5.36). Higher shade is darker; Desert is the brightest class (the visible Central Asia "glow" in Diplomatic mode), and Forest/Jungle/Marsh are darkened by terrain styling.
+
+The terrain-class de-biasing approach (`experiment1.py`, `out/variants/lightmap4_v{1..4}.tbl`) looked artificial because province-level terrain flags create blocky patches. The Natural Earth height-shading pipeline (`build_ref_relief.py`, `out/variants/lightmap4_ref_{a,b,c}.tbl`) is superseded by the ETOPO1 pipeline below.
+
+ETOPO1 relief pipeline (`warp_e3.py` -> `coast_refine.py` -> `build_etopo_relief.py`):
+
+1. Sample the ETOPO1 elevation grid at each zoom-3 pixel's refined longitude/latitude (`warp_lon_z3.npy`, `warp_lat_z3.npy`). Reference land is `E > 0`; inland lakes count as land like in the game. Sea pixels are never changed.
+2. Compute a hillshade from the elevation grid using local metric pixel spacing from the warp derivatives and masked land-only central differences (so coastlines do not create artificial cliff shadows). Slope is multiplied by a vertical exaggeration factor `ve`; light is from the northwest (azimuth 315 deg) at altitude 38-50 deg. Normalised so flat terrain = 1.0: `shade = base + k_rel * (1 - hs)` (higher shade is darker).
+3. Subtract elevation tint `k_elev * clip(E / 3500, 0, 1.3)` to give highlands more weight, and subtract aridity from Natural Earth warmth `R - B` (land-only blur radius 4): `arid = clip((warm_s - 5) / 25, 0, 1.3)`, `shade -= k_arid * arid`.
+4. Keep sea pixels at the original shade. For game-land pixels where ETOPO1 is water (thin coastal mismatch), fill target shade from neighbouring land pixels; fall back to original shade if still unfilled. Clip shade to 3..55.
+5. Write only the shade stream (header, quadtree, index stream, offset table identical) with `experiment1.write_lightmap_zoom3()` and verify the file size stays 3,973,231 bytes. The quadtree stores shade at leaf corners and interpolates across pixel centres, so decoded contrast is lower than the target array (decoded whole-map std about 0.87x target, mostly because 1-px target noise is averaged).
+6. Three ready zoom-3 test files exist (all 3,973,231 bytes): `out/variants/lightmap4_etopo_soft.tbl` (ve=12, subtle), `lightmap4_etopo_medium.tbl` (ve=32, balanced), `lightmap4_etopo_bold.tbl` (ve=48, dramatic). Parameter sets are in `build_etopo_relief.py` (`et_b`, `et_d`, `et_e`) plus the sweep used to create them. Decoded previews must use `decode_global.py` (`decg_*` images); the earlier `dec_*` images used the tile-local decoder and show false 32-px tile seams.
+7. Optional fidelity improvement: `requadtree_write.py` rebuilds each tile quadtree for the new shade (tol=0). Test result `out/variants/lightmap4_etopo_bold_rq0.tbl` is 5,297,344 bytes (offset table and data size updated, trailing 108,374 bytes preserved, all 5,265 records format-valid). It slightly raises decoded relief detail, but changing the data-block size has not been tested in the live game yet; prefer the fixed-size shade-only files until then.
+8. Zoom-2/zoom-1 variants (`write_lower_lightmaps.py`): zoom 2 (lightmap3) uses a direct ETOPO hillshade target at zoom-2 resolution (`ve=32`, `base=19`, `k_rel=16`, softer than the bold zoom-3 target). Pseudo-province leaves (borders), sea leaves, and coast ink (land within 2 px of sea with original shade >= 35) keep their original shade. Zoom 1 (lightmap2) derives its target by bilinear 2x upsampling of the zoom-2 relief field with reduced contrast (`base=6`, `scale=0.55`); pseudo borders and sea leaves keep their original shade, and dark original ink (shade >= 10) is added on land leaves to preserve province names and coastline outlines. `lightmap1.tbl` (zoom 0) is untouched. Installed files: `map/Map_3/lightmap4.tbl` = bold variant, `lightmap3.tbl` = zoom-2 variant, `lightmap2.tbl` = zoom-1 variant.
+
+Preview caveats: offline previews render the Diplomatic-mode neutral look (Orange land / water ramps) and are not in-game verified. Selected-country tinting and live river overlay are not previewed. Original water shade is preserved, including its small bright sea dashes. Use previews to judge relief, and the live game for final acceptance.
+
+### 8.7 Validation and safety
+
+- Never overwrite an original asset without a backup. Originals of `lightmap2.tbl`, `lightmap3.tbl`, and `lightmap4.tbl` are saved in `tools/map_topo/out/backup/` (and tracked in git); the installed ETOPO variants have not yet been verified in the live game.
+- A replacement lightmap must keep the offset table and data-block size unchanged for the shade-only edit. Assertions in `write_lightmap_zoom3` enforce this.
+- The game loads these assets at scenario load; the running process must reload the scenario (or restart) to pick up a changed lightmap.
+- Keep scenario/event/localization files in Latin-1 (`cp1252`); the map tools only read `Province.csv` (UTF-8 BOM) and `distances.csv` (Latin-1).
+
+### 8.8 Open questions
+
+1. Exact border-line drawing path (tile index boundaries vs pseudo-provinces vs another overlay layer).
+2. Why the `tiles.bmp` river overlay previews as dotted strokes while the game draws continuous lines.
+3. Weather-mode shade/colour rules at higher zooms.
+4. Live-game verification of the installed zoom-3 (bold), zoom-2 (medium), and zoom-1 (soft) variants, including ink/border/name preservation and visible seams. Remaining coast mismatches are localized (Iceland/Greenland/Britain, small islands).
+5. Whether zoom 0/1 lightmaps contain text/border ink that must be masked out of shade edits; zoom-1 ink preservation is handled by additive shade for original ink >= 10, and zoom-0 (lightmap1) is left unchanged for now. Also whether the engine accepts a rebuilt lightmap with a changed data-block size (only fixed-size shade-only files are confirmed so far).
+6. River alignment is deliberately deferred: the drawn river network is tied to province boundaries, so changing river positions would require changing province geometry.

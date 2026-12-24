@@ -57,6 +57,10 @@ This reference library is divided into specialized modular guides:
 * Binary archive layout, 16-bit header word packing, and 6-bit province reference bitfield.
 * Root cause specification of the 60-entry tile header limit and access violation crash at `0x004DB0DF`.
 * Complete mod audit of 17 failing tiles in `lightmap3.tbl`.
+* Complete tile record grammar (LSB-first quadtree, leaf index bit widths, 6-bit shade stream) with a whole-file byte-exact codec for all four lightmaps.
+* Shade interpolation (`FUN_004dc010`), colour-table/ramp lookup (`colorscales.csv` 32 ramps, transform formula, `0x00A44C34` RGB565 table, `0x00AA41CB` LUT), and live map-mode globals/buttons.
+* `tiles.bmp` / `index.tbl` overlay atlas semantics: 256 x 59 cells of 32 x 32, column-major tile lookup, river-only network.
+* Georeferencing sources (`Province.csv`, `distances.csv`), topographic relief editing workflow, tools in `tools/map_topo/`, validation rules, and open questions.
 
 ### 9. [Naval AI Architecture & Base Fallbacks](naval_ai.md)
 * Base fleet construction pipeline (`0x00663BA0`) and empty fleet pruning exemption.
