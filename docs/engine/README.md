@@ -88,6 +88,7 @@ This reference library is divided into specialized modular guides:
 * Multi-tiered movement pipeline connecting `CAI` (`0x006AAFF0`), `CAI::ProcessOrderMove` (`0x006AABA0`), `CArmy::CanMove` (`0x0051A4C0`), `COrderMove` (`0x00431220`), and the discrete event scheduler (`0x00893768`).
 * Memory layout and field offsets: `CLandArmy` (`0x007E85C0`), `CDivision` (`+0xF0` Strength, `+0xF4` Organization), `CMissionController` (`0x007E8754`), `CPathList` (`+0x232` head / `+0x236` tail), and `CProvince` array (stride `0x4B2`, base `*(DWORD*)0x00AB27B4`).
 * Movement and combat retreat routines: `CLandCombatSide::OrderRetreat` (`0x004BE920`), `CLandArmy::OrderRetreat` (`0x00522930`), `CLandArmy::StartMoving` (`0x00523250`), `CLandArmy::StopMovement` (`0x0050BCA0`), `CLandArmy::ShowMovementArrows` (`0x00522680`).
+* Savegame reload AI mission lifecycle (`CMilitaryAI::Activate` `0x0068FCA0`, initial `CFrontAI`/`CGarrisonAI` adoption, Hook 22B dual-caller invariant, Patch 52).
 
 ### 13. [Front AI Architecture & Evaluation Engine](front_ai.md)
 * True retail `CFrontAI` operational architecture (`vtable: 0x007F3868`, list at `pCountry + 0xE86E`): `CFrontAI::Execute` (`0x006811B0`), `CFrontAI::MoveUnitsToFront` (`0x006829B0`), `CFrontAI::ManageSalientUnits` (`0x00681CD0`), and `CFrontAI::ExecuteTactical` (`0x006853C0`).

@@ -1324,9 +1324,47 @@ $PATCH51_CHUNKS = @(
     @{ Offset = 0x004A3D00; Data = 'YJyD7AShAIzeAIX/dQWhBIzeAIXAdAqD+AF0GIP4AnRD2QXkdYcA2EwkVNhMJGDpgAAAANsFCIzeANgNzEZ+ALisGNwAhf91BbioGNwA2QDYjvg6AADYDeR1hwDYTCRg3snrUNkF5HWHANhMJFTYTCRg2Rwk2wUIjN4A2A3MRn4AuKwY3ACF/3UFuKgY3ADZANiO+DoAANgN5HWHANhMJGDeydkEJNjZ3+D2xAF1Bd3Y2QQkg8QEnWHD' }
 )
 
+# Patch 52: Persist AI Unit Missions Across Savegame Reload ([AI] PersistAIMissionsOnReload)
+# Stops CMilitaryAI::Activate, CInvasionAI::AddLandArmy/AddNavy, and initial
+# CMilitaryAI -> CFrontAI/CGarrisonAI adoption from cancelling saved AI land and
+# naval-transport missions and movement paths on savegame reload.
+$SIG52_OFFSET  = 0x00297CCC
+$ORIG52_SIG    = [byte[]]@(0xE8, 0xCF, 0x3F, 0xE7, 0xFF)
+$PATCH52_SIG   = [byte[]]@(0xE8, 0x4F, 0x11, 0x75, 0x00)
+
+$PATCH52_CHUNKS = @(
+    # Data_P52 (VA 0x00DE8DC0 / fo 0x004A3DC0, 33 bytes: PersistAIMissionsOnReload=1, "AI", "PersistAIMissionsOnReload")
+    @{ Offset = 0x004A3DC0; Data = 'AQAAAEFJAFBlcnNpc3RBSU1pc3Npb25zT25SZWxvYWQA' },
+    # Loader_P52_ReadConfig (VA 0x00DE8DF0 / fo 0x004A3DF0)
+    @{ Offset = 0x004A3DF0; Data = 'YJxoMAiIAGoBaMeN3gBoxI3eAP/ThcAPlcAPtsCjwI3eAJ1h6dco/v8=' },
+    # Cave_P52A_MilitaryAddLand (VA 0x00DE8E20 / fo 0x004A3E20)
+    @{ Offset = 0x004A3E20; Data = 'gz3Ajd4AAHQJgH8OAHUDwgQA6Wkucv8=' },
+    # Cave_P52B_InvasionAddLand (VA 0x00DE8E40 / fo 0x004A3E40)
+    @{ Offset = 0x004A3E40; Data = 'gz3Ajd4AAHQQi0c8hcB0CYB4DgB1A8IEAOlCLnL/' },
+    # Cave_P52C_InvasionAddNavy (VA 0x00DE8E60 / fo 0x004A3E60)
+    @{ Offset = 0x004A3E60; Data = 'gz3Ajd4AAHQYi0QkGIXAdBCLQDyFwHQJgHgOAHUDwgQA6Roucv8=' },
+    # Cave_P52D_FrontAddLand (VA 0x00DE8E90 / fo 0x004A3E90)
+    @{ Offset = 0x004A3E90; Data = 'gz3Ajd4AAHQmgTwkuppoAHUdi0QkBIXAdBWLgPQBAACFwHQLgThUPX8AdQPCBADp3C1y/w==' },
+    # Cave_P52E_GarrisonAddLand (VA 0x00DE8ED0 / fo 0x004A3ED0)
+    @{ Offset = 0x004A3ED0; Data = 'gz3Ajd4AAHQai4b0AQAAhcB0EIE4VD1/AHUIg8QE6Tpfiv/oqC1y/4sGifH/UHTpKV+K/w==' },
+    # Hook_P52_LoaderChain (VA 0x00DE8CEE / fo 0x004A3CEE, 5 bytes: Loader_P51 tail JMP -> Loader_P52)
+    @{ Offset = 0x004A3CEE; Data = '6f0AAAA=' },
+    # Hook_P52A_MilitaryAddLand (VA 0x00697CCC / fo 0x00297CCC, 5 bytes)
+    @{ Offset = 0x00297CCC; Data = '6E8RdQA=' },
+    # Hook_P52B_InvasionAddLand (VA 0x006A1025 / fo 0x002A1025, 5 bytes)
+    @{ Offset = 0x002A1025; Data = '6BZ+dAA=' },
+    # Hook_P52C_InvasionAddNavy (VA 0x006A10A9 / fo 0x002A10A9, 5 bytes)
+    @{ Offset = 0x002A10A9; Data = '6LJ9dAA=' },
+    # Hook_P52D_FrontAddLand (VA 0x00DD3D9E / fo 0x0048ED9E, 7 bytes: Hook 22B tail JMP -> Cave_P52D)
+    @{ Offset = 0x0048ED9E; Data = '6e1QAQCQkA==' },
+    # Hook_P52E_GarrisonAddLand (VA 0x0068EE21 / fo 0x0028EE21, 12 bytes)
+    @{ Offset = 0x0028EE21; Data = '6aqgdQCQkJCQkJCQ' }
+)
+
 # Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
-$PATCH_SHA256     = "8D2440A06535F7FD953F07E6322015CA00AA7A3F805D742AFDB87E6B67E1E02C"
+$PATCH_SHA256     = "7FE76199D5228FC03C03F5122DAC944EC2637F0260A3E1158930096F4341850D"
+$PREV_V126_SHA256 = "8D2440A06535F7FD953F07E6322015CA00AA7A3F805D742AFDB87E6B67E1E02C"
 $PREV_V125_SHA256 = "ADE80C6A179C5A701C4B26F7D5EB485B5E135492678D2410B1E857967F65D18A"
 $PREV_V124_SHA256 = "2BA48746B2385C454FF2536DA0E27D2184B8B71C03F2A883751854AC629BEE8E"
 $PREV_V123_SHA256 = "B924C83E467036D3229A28E65389E37BE97EAFC8EA7ED33D20E58732345818CC"
@@ -1456,7 +1494,7 @@ function Show-Header {
     Write-Host "===============================================================================" -ForegroundColor Cyan
     Write-Host " Darkest Hour v1.05.2 - Unified Engine Patcher" -ForegroundColor Yellow
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Patches 1-51. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
+    Write-Host " Patches 1-52. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
 }
 
 function Show-Help {
@@ -1926,13 +1964,21 @@ function Check-FileState([string]$path) {
             $sig51Orig = ((Compare-Object $buf51 $ORIG51_SIG) -eq $null)
             $sig51Patch = ((Compare-Object $buf51 $PATCH51_SIG) -eq $null)
         }
+        $sig52Orig = $true; $sig52Patch = $false
+        if ($fs.Length -ge ($SIG52_OFFSET + 5)) {
+            $null = $fs.Seek($SIG52_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf52 = New-Object byte[] 5
+            $null = $fs.Read($buf52, 0, 5)
+            $sig52Orig = ((Compare-Object $buf52 $ORIG52_SIG) -eq $null)
+            $sig52Patch = ((Compare-Object $buf52 $PATCH52_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -1953,6 +1999,9 @@ function Check-FileState([string]$path) {
         }
         if ($sig51Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Supplies/Oil IC Stockpile Limit Floor)"
+        }
+        if ($sig52Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Persist AI Missions on Reload)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2152,6 +2201,8 @@ function Check-FileState([string]$path) {
         Sig50Patch  = $sig50Patch
         Sig51Orig   = $sig51Orig
         Sig51Patch  = $sig51Patch
+        Sig52Orig   = $sig52Orig
+        Sig52Patch  = $sig52Patch
     }
 }
 
@@ -2351,6 +2402,9 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
         # Patch 51: Supplies & Oil IC-Based Stockpile Limit Floor (must run after Patch 50: retargets its loader tail JMP)
         Write-Chunks $fs $PATCH51_CHUNKS
 
+        # Patch 52: Persist AI Unit Missions Across Savegame Reload (must run after Patch 18 Hook 22B and Patch 51 Loader_P51)
+        Write-Chunks $fs $PATCH52_CHUNKS
+
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x20000 = 0x004A4000)
         if ($fs.Length -lt 0x004A4000) {
@@ -2447,10 +2501,16 @@ GameVersion = 1
             if ($aiBody -notmatch '(?im)^[ \t]*RoundUpSmallGarrisonRelease[ \t]*=') {
                 $roundUpSetting = "`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n"
                 $curIniText = $curIniText.Insert($aiBodyEnd, $roundUpSetting)
+                $aiBodyEnd += $roundUpSetting.Length
+                [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+            }
+            if ($aiBody -notmatch '(?im)^[ \t]*PersistAIMissionsOnReload[ \t]*=') {
+                $persistMissionSetting = "`r`n; Persist AI unit missions and movement across savegame reload (Patch 52, 0 = vanilla, 1 = persist, default = 1)`r`nPersistAIMissionsOnReload = 1`r`n"
+                $curIniText = $curIniText.Insert($aiBodyEnd, $persistMissionSetting)
                 [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
             }
         } else {
-            $roundUpSetting = "`r`n[AI]`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n"
+            $roundUpSetting = "`r`n[AI]`r`n; Round positive fractional garrison release amounts below one up to one (default = 0)`r`nRoundUpSmallGarrisonRelease = 0`r`n; Persist AI unit missions and movement across savegame reload (Patch 52, 0 = vanilla, 1 = persist, default = 1)`r`nPersistAIMissionsOnReload = 1`r`n"
             [System.IO.File]::AppendAllText($dstIni, $roundUpSetting, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
         }
 
@@ -2604,6 +2664,7 @@ GameVersion = 1
     if (-not $dstState.Sig49Patch)  { $failedSigs += "Patch 49 (Stationary Instant-Join Support Defense & Reserves)" }
     if (-not $dstState.Sig50Patch)  { $failedSigs += "Patch 50 (Air AI Fixes & @AIR_* Priorities)" }
     if (-not $dstState.Sig51Patch)  { $failedSigs += "Patch 51 (Supplies & Oil IC Stockpile Limit Floor)" }
+    if (-not $dstState.Sig52Patch)  { $failedSigs += "Patch 52 (Persist AI Missions on Reload)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

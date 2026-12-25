@@ -144,7 +144,7 @@ All provinces are stored in a contiguous array in the engine heap.
 | `CLandCombatSide::OrderRetreat` | `0x004BE920` | `__thiscall` | `(pArmy, targetProvId)` (`ecx = pCombatSide`) | Validates retreat target (`0x005091C0`), sets `m_bRetreating = 1` (`+0x17B`), calls `0x00522930`, and calls `[vtable + 0x5C]` (`0x004BE280` `RetreatUnit`) to detach army from combat. |
 | `CLandArmy::OrderRetreat` | `0x00522930` | `__thiscall` | `(uint32_t targetProvId)` (`ecx = pArmy`) | Sets retreat destination and movement path on `pArmy` (must be called via `0x004BE920` if in active combat). |
 | `CLandArmy::SelectRetreatProvince` | `0x00508E10` | `__thiscall` | *(See `CLandArmy` vtable `+0x40`)* (`ecx = pArmy`) | Universal combat defeat/retreat destination selector (used by `0x00686010` and `CLandCombat` defeat handling). Hooked by Patch 18 Stage 5 (`0x00508FBB`, `0x0050908C`, `0x005090E2`) for load-balanced outward STEM retreat scoring and safe-exit bypass. |
-| `CLandArmy::StopMovement` | `0x0050BCA0` | `__thiscall` | `(CLandArmy* pArmy)` (`ecx = pArmy + 0x260`) | Cancels active movement mission and clears path queue. |
+| `CLandArmy::StopMovement` | `0x0050BCA0` | `__thiscall` | `(CLandArmy* pArmy)` (`ecx = pArmy + 0x260`) | Cancels active movement mission and clears path queue (fires packet `0x86` -> `mission = 0`, and packet `0x34` if path non-empty). Guarded on savegame reload by Patch 52 (see Section 5). |
 | `CMission::OrderMission` | `0x0050B600` | `__thiscall` | `(pArmy, mission_type, target_prov, speed, ...)` (`0x44` stack bytes, `ecx = pArmy + 0x260`) | Issues persistent mission (`4 = Support Attack`, `5 = Support Defence` from `CFrontAI::Defend` @ `0x00685BD6`). Note: `mission_type = 5` initializes `[pArmy + 0x264] = 5` without moving immediately until combat starts. |
 | `CMission::Update` | `0x0050C590` | `__thiscall` | `(pArmy)` (`ecx = pArmy + 0x260`, jump table `0x0050CEDC`) | Hourly mission controller tick. For `case 5` (`Support Defence` @ `0x0050CBB2`): scans `[GetProvince(target_prov) + 0x1AA]` for allied defender combat (`[pCombat + 0x74] == 1`, `[pCombat + 0x84]`) and starts accelerated move via `0x00512660` (`cmd 0x85` + `cmd 0x34`); if combat ends mid-march (`[pProv + 0x1AA] == 0`), vanilla `0x0050CD64 -> 0x005127F0` cancels movement (`cmd 0x85` + `cmd 0x30 MoveCancelEvent` -> `0x0051BE90`). **Hooked by Patch 18 Stage 6 (`Hook 13` @ `0x0050CD64` -> `Cave_STEM_SupportDefBattleEndHook` @ `0x00DD26C2`)**: suppresses `0x005127F0` (`ret 4`) for STEM-evacuating armies whose `target_prov` remains own/allied-controlled (not war-enemy controlled), preserving march progress across battle win or defeat; still delegates to `0x005127F0` if `target_prov` falls to an enemy at war. |
 | `CLandArmy::CanMoveTo` | `0x005091C0` | `__thiscall` | `(uint32_t targetProvId)` (`ecx = pArmy`) | Fast adjacency query. Returns `1` if target province is a legal neighbor. |
@@ -267,3 +267,25 @@ After executing the injection, verify the following fields in memory:
 | `m_missionType` | `[pArmy + 0x264]` | `1` or `0` | Controller mission state (`1` = explicit move/attack) |
 | `m_targetProv` | `[pArmy + 0x268]` | `<targetProvId>` | Target province recorded in controller |
 | Hourly Tick | `[0x00893530] + 0x14` | Date advances | Time step decrements travel distance |
+
+---
+
+## 5. Savegame Reload AI Mission Lifecycle (`CMilitaryAI::Activate` & Initial Adoption)
+
+Although `CMission::Read` (`0x00514620`) loads saved `mission = { ... }` and `movement = { ... }` blocks accurately for both human and AI countries, retail Darkest Hour v1.05.2 wipes AI land and naval-transport missions in two phases upon reload:
+
+1. **Phase A — `CMilitaryAI::Activate` (`0x0068FCA0`, before Hour 1 while `byte [CMilitaryAI + 0x0E] == 0`):**
+   - `CMilitaryAI::AddLandArmy` (`0x00697CA0`) calls `0x0050BCA0` at **`0x00697CCC`** for every AI land army not under human military control (`FUN_006A8720 == 0`), then sets `[pArmy + 0x1F4] = CMilitaryAI*` (`vtable 0x007F3D54`).
+   - `CInvasionAI::AddLandArmy` (`0x006A0FF0`) calls `0x0050BCA0` at **`0x006A1025`** for land armies with a saved sea-transport target (`[pArmy + 0x298] > 0`).
+   - `CInvasionAI::AddNavy` (`0x006A1080`) calls `0x0050BCA0` at **`0x006A10A9`** for every AI transport fleet (`GetTransportCapacity >= 1`).
+   - Air units (`CAirMarshalAI::AddAirUnit` @ `0x0066C630`) and combat fleets (`CAdmiralAI::AddNavy` @ `0x006619C0`) do **not** call `0x0050BCA0`, so their saved missions survive reload natively.
+2. **Phase B — First `CMilitaryAI::Update` Adoption Tick (`CMilitaryAI` -> `CFrontAI` / `CGarrisonAI`):**
+   - `CFrontAI::AddLandArmy` (`0x00689A90`) calls `0x0050BCA0` at `0x00689AB5` (redirected in the patched binary to Patch 18 Hook 22B `0x00DD3D92`, fallback tail `0x00DD3D9E`).
+   - `CGarrisonAI::AddLandArmy` (`0x0068EE00`) calls `0x0050BCA0` at **`0x0068EE21`** and `pArmy->vtable[+0x74]()` (`CancelMovement`) at **`0x0068EE2A`**.
+
+### Key Structural & Hook Invariants
+- **`CMilitaryAI` vtable**: `0x007F3D54`; `m_bActive` flag is at `+0x0E` (remains `0` throughout the unit-adoption loop in `CMilitaryAI::Activate`).
+- **`CInvasionAI` parent pointer**: `CInvasionAI + 0x3C` holds the parent `CMilitaryAI*` (set in `FUN_006A2880`). Inside `CInvasionAI::AddNavy` at `0x006A10A9`, `CInvasionAI*` sits at `[esp + 0x18]` after `push ebx` and the `call` return address.
+- **Patch 18 Hook 22B dual-caller pitfall (`0x00DD3D92`)**: Hook 22B is shared by **both** `CFrontAI::AddLandArmy` (`0x00689AB5`, return address `0x00689ABA`, `ESI = pArmy`) and `CFrontAI::RemoveLandArmy` (`0x00689B17`, return address `0x00689B1C`, `ESI = CFrontAI* + 0x12`, `EDI = pArmy`). Any code chaining off Hook 22B must validate `[esp] == 0x00689ABA` and read `pArmy` from `[esp + 4]`, never `ESI`.
+
+See **[Patch 52: Persist AI Unit Missions Across Savegame Reload](../plans/implemented/patch52_persist_ai_missions_on_reload.md)** (`[AI] PersistAIMissionsOnReload = 1` in `db/mod_settings.ini`) for the full hook map and caves.

@@ -1,6 +1,6 @@
 # Patch 47: Garrison AI Reserve Mission Assignment
 
-**Status**: Implemented in patcher; patched copy generated (`Darkest Hour_modified.exe`, SHA256 `52F3AD4F2554E68C7B1AD88E3AB637E92CA6C647C5239AC96127E8356033495C`). Active `Darkest Hour.exe` was left unchanged because the running game holds it locked. The first play-test exposed a cave 1 register bug (the `0x004E9370` lookup clobbers `EDX`, so non-reserve provinces stored a garbage mission type and became `none`); fixed by reloading `EDX = 7` after the call. Runtime switch added: `[GarrisonAI] EnableGarrisonReserveMission = 1/0` in `db\mod_settings.ini`. Play-test verified reserve mission assignment. Open issue: AI land missions are cleared on reload until the next AI update; see Section 9.
+**Status**: Implemented in patcher; patched copy generated (`Darkest Hour_modified.exe`, SHA256 `52F3AD4F2554E68C7B1AD88E3AB637E92CA6C647C5239AC96127E8356033495C`). Active `Darkest Hour.exe` was left unchanged because the running game holds it locked. The first play-test exposed a cave 1 register bug (the `0x004E9370` lookup clobbers `EDX`, so non-reserve provinces stored a garbage mission type and became `none`); fixed by reloading `EDX = 7` after the call. Runtime switch added: `[GarrisonAI] EnableGarrisonReserveMission = 1/0` in `db\mod_settings.ini`. Play-test verified reserve mission assignment. Resolved follow-up: the Section 9 save/reload AI mission reset has been resolved by Patch 52.
 **Target**: Darkest Hour v1.05.2 (`TENE`), Retail `Darkest Hour.exe`
 **Related**: [Garrison AI architecture](../../engine/garrison_ai.md), [AI Files Modifiers](../../AI%20Files%20Modifiers.txt), [Plan 46 (reserved Patch 46 slot)](patch46_front_ai_support_defense_fix.md)
 **Patch Slot**: **Patch 47** (Patch 46 is reserved for `patch46_front_ai_support_defense_fix.md`)
@@ -495,10 +495,16 @@ game and applying/replacing with the newly generated `Darkest Hour_modified.exe`
 
 ---
 
-## 9. Save/Reload Mission Reset Observation (Open Investigation)
+## 9. Save/Reload Mission Reset Observation (Resolved by Patch 52)
 
-**Status**: Behavior verified; exact engine routine that clears AI missions
-has NOT been identified yet.
+**Status**: **Resolved** by **Patch 52** ([`patch52_persist_ai_missions_on_reload.md`](patch52_persist_ai_missions_on_reload.md)),
+controlled by `[AI] PersistAIMissionsOnReload = 1` (default) in `db/mod_settings.ini`.
+Root cause was unconditional `CMission::StopMovement` (`0x0050BCA0`) / `CLandArmy::CancelMovement`
+calls in `CMilitaryAI::AddLandArmy` (`0x00697CCC`), `CInvasionAI::AddLandArmy` (`0x006A1025`), and
+`CInvasionAI::AddNavy` (`0x006A10A9`) during `CMilitaryAI::Activate` (`0x0068FCA0`), followed by
+`CFrontAI::AddLandArmy` (`0x00DD3D9E`, Patch 18 Hook 22B tail) and `CGarrisonAI::AddLandArmy`
+(`0x0068EE21`) on the first post-reload AI update tick.
+*(Historical investigation notes preserved below.)*
 
 ### 9.1 Observed save difference
 
