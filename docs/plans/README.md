@@ -6,7 +6,7 @@ This directory contains architectural documentation, reverse engineering specifi
 
 | Folder | Contents |
 |---|---|
-| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-52). |
+| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-53). |
 | [`pending/`](pending/) | Planned or proposed changes that are **not** implemented yet. |
 | [`archive/`](archive/) | Shelved plans and historical feasibility studies (not part of the patcher). |
 
@@ -18,7 +18,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 
 ---
 
-## Implemented Patch Catalog (Patches 1-52)
+## Implemented Patch Catalog (Patches 1-53)
 
 | Patch # | Feature Name | Configuration / Trigger | Plan Document |
 |---|---|---|---|
@@ -76,6 +76,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 50** | Air AI Deadlock, Target Filtering, Intel Sampling, `@AIR_*` Priorities & Unsafe Airbase Evacuation | `[AirAI] EnableAirAIFixes` and related keys | [`implemented/patch50_air_ai_fixes.md`](implemented/patch50_air_ai_fixes.md) |
 | **Patch 51** | Supplies & Oil IC-Based Stockpile Limit Floor | `[Economy] StockpileLimitModeSupplies`, `StockpileLimitModeOil`, `StockpileLimitICMultiplier` | [`implemented/patch51_stockpile_limit_ic_floor.md`](implemented/patch51_stockpile_limit_ic_floor.md) |
 | **Patch 52** | Persist AI Unit Missions Across Savegame Reload | `[AI] PersistAIMissionsOnReload` | [`implemented/patch52_persist_ai_missions_on_reload.md`](implemented/patch52_persist_ai_missions_on_reload.md) |
+| **Patch 53** | Neighbor-Province Defense Odds & Stationary `mission = 5/6` Accounting (`.mod` 128 KB -> 192 KB) | `[FrontAI] EnableNeighborDefenseOdds`, `NeighborOdds*` | [`implemented/patch53_front_ai_neighbor_odds_and_stay_accounting.md`](implemented/patch53_front_ai_neighbor_odds_and_stay_accounting.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 
@@ -90,7 +91,6 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 
 | Plan | Summary |
 |---|---|
-| [`pending/plan_front_ai_neighbor_odds_weighting.md`](pending/plan_front_ai_neighbor_odds_weighting.md) | FrontAI odds would count eligible stationary defenders in neighboring provinces (committed and Patch 49 instant-join units). Status: Proposed. |
 | [`pending/plan_invasion_ai_rework.md`](pending/plan_invasion_ai_rework.md) | Invasion AI rework: target-aware embarkation port selection that re-checks `max_staging_distance` and staging ports. Status: Planned / Not Implemented. |
 | [`pending/plan_mp_experience_anti_grind.md`](pending/plan_mp_experience_anti_grind.md) | MP experience-grinding countermeasures: REB and port-strike XP multipliers, land-battle balance scaling, air-defence bombing scaling, plus review of the war-exhaustion events. Status: Proposed / Not Implemented. |
 
