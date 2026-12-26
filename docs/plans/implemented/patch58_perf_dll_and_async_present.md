@@ -1,0 +1,84 @@
+# Patch 58 — Zero-Dependency `dh_perf.dll` Sidecar (Graceful Fallback), Async 32-bit GDI Present & Tier 1 Simulation Optimizations
+
+- **Status**: Implemented & Verified (`run_07_patch58_v2`, 2026-12-26)
+- **Target**: Darkest Hour v1.05.2 (checksum `TENE`, Patches 1–57 + Patch 58)
+- **Delivery**:
+  - Tiny 58-byte `.mod` bootstrap cave (`0x00DF3300`, chained from `Loader_P57_ReadConfig` exit @ `0x00DF2590`) bundled in [`tools/patch_darkest_hour.bat`](../../../tools/patch_darkest_hour.bat)
+  - Optional 32-bit x86 static C++ helper DLL: [`tools/dh_perf/dh_perf.dll`](../../../tools/dh_perf/dh_perf.dll) (source: [`tools/dh_perf/dh_perf.cpp`](../../../tools/dh_perf/dh_perf.cpp), build: [`tools/dh_perf/build_dh_perf.bat`](../../../tools/dh_perf/build_dh_perf.bat), PE audit: [`tools/dh_perf/audit_dll.py`](../../../tools/dh_perf/audit_dll.py))
+- **Guarantee**: Strictly **zero** gameplay, AI, RNG, `g_pGraphTable`, or multiplayer lockstep behavior changes. **If `dh_perf.dll` is removed from the game root, Darkest Hour falls back cleanly to Patch 57 with zero dialogs or errors.**
+
+---
+
+## 1. Benchmark Progression (`SPEEDTEST`, April 1 → June 1, 1942, 1,438 ticks)
+
+| Run | Configuration | Wall Time | vs Clean Baseline | Speedup | Load Time | DH ETW Samples |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `run_00_with_logs` | Patch 56 + debug loggers ON | `145.660 s` | `+9.06 s` | `0.94×` | `6.01 s` | `140,058` |
+| `run_01_clean_baseline` | Patch 56 + debug loggers OFF | `136.603 s` | `baseline` | `1.00×` | `7.51 s` | `137,469` |
+| `run_02_patch57a` | Patch 57A (incremental map redraw) | `92.787 s` | `−43.82 s (−32.1%)` | `1.47×` | `6.01 s` | `93,998` |
+| `run_03_patch57ab` | Patch 57AB (0 skipped frames) | `87.352 s` | `−49.25 s (−36.1%)` | `1.56×` | `5.01 s` | `87,761` |
+| `run_04_patch57c_100ms` | Patch 57ABC (10 FPS idle cap) | `81.297 s` | `−55.31 s (−40.5%)` | `1.68×` | — | `82,611` |
+| `run_06_patch58_dll` | Patch 58 v1 (`MaxSpeedRenderIntervalMs = 0`, R1 fallback bug) | `78.719 s` | `−57.88 s (−42.4%)` | `1.74×` | `5.01 s` | `80,265` |
+| **`run_07_patch58_v2`** | **Patch 58.1 (`MaxSpeedRenderIntervalMs = 0`, Async Present live!)** | **`73.780 s`** | **`−62.82 s (−46.0%)`** | **`1.85×`** | **`5.00 s`** | **`76,784`** |
+
+With **zero skipped frames** and smooth live rendering (`MaxSpeedRenderIntervalMs = 0`), Patch 58.1 is **`13.57 s` (−15.5%) faster** than Patch 57AB (`87.352 s`), **`7.52 s` faster** than Patch 57C's choppy 10 FPS cap (`81.297 s`), and **`1.97×` faster** than `run_00_with_logs` (`145.660 s`).
+
+---
+
+## 2. Architecture & Graceful Fallback
+
+### `.mod` Bootstrap Cave (`speedtest_bench/gen_patch58.py`)
+- `Str_P58` @ `0x00DF3290` (`fo 0x004AE290`): `"dh_perf.dll\0DHPerf_Init\0"` (24 bytes)
+- `Code_P58` @ `0x00DF3300` (`fo 0x004AE300`): 58-byte once-guarded loader:
+  - Preserves all registers & flags (`pushad; pushfd`).
+  - Calls `KERNEL32.dll!LoadLibraryA("dh_perf.dll")` via IAT `0x007E3054`.
+  - If `NULL` (DLL absent/removed), skips straight to `popfd; popad; jmp 0x00DCB6F0` (100% Patch 57 fallback).
+  - Resolves `DHPerf_Init` via `GetProcAddress` (`0x007E3080`) and calls it once.
+- `Hook_P58_LoaderChain` @ `0x00DF2590` (`fo 0x004AD590`): 5-byte `jmp 0x00DF3300` replacing Patch 57's exit `jmp 0x00DCB6F0`.
+
+### Zero-Dependency PE Audit (`tools/dh_perf/audit_dll.py`)
+Compiled with MSVC 2022 x86 (`/std:c++17 /O2 /Oi /Ot /GL /arch:SSE2 /MT /GS- /GR- /EHs-c- /W4`, `/LTCG /OPT:REF /OPT:ICF`):
+- Machine: **`0x14C` (32-bit x86)**
+- Size: **`126,976` bytes** (0 compiler warnings, 0 errors)
+- Imports: **`['GDI32.DLL', 'KERNEL32.DLL', 'USER32.DLL']`** (no VC++ redistributable, no UCRT DLLs; Win7–Win11 compatible)
+- Exports: **`['DHPerf_Init']`**
+
+---
+
+## 3. Modules Implemented in `dh_perf.dll`
+
+| Module | Hook Target(s) | Optimization | Config Toggle (`[Engine]`) |
+| :--- | :--- | :--- | :--- |
+| **R1 — Async 32-bit GDI Present** | `FUN_00583F10` | Triple-buffered handoff (`CRITICAL_SECTION` only across 3 index ints) to an `AboveNormal` worker thread. Converts 16-bit RGB565/555 → BGRX32 via SSE2 into a top-down 32-bit `CreateDIBSection`, composites DH's custom 40×40 cursor sprite (colorkey sampled from bottom-right corner `(cw-1, ch-1)`), and presents via `BitBlt` — completely bypassing DirectDraw primary-surface `Unlock` and Windows' `apphelp.dll` 16-bit DWM compatibility shim. Preserves `DAT_00BD1530..153C` for mouse coordinate transforms. Falls back to vanilla DirectDraw in fullscreen / minimized / non-16-bit modes. | `EnableAsyncPresent = 1` |
+| **R2 — Idle Hover Hit-Test Cache** | `0x006521C5` (`call FUN_00652570`) | Caches empty hover results (`r ∉ {1, 2, 3, 4, 13}`) for 150 ms while `(self, mx, my, cam_x, cam_y, zoom)` are unchanged. Zero dangling-pointer risk; mouse clicks still call `FUN_00652570` directly. | `EnableFastHitTest = 1` |
+| **R4 — Fast 8→16-bit Sprite Blitter** | `FUN_00406C00` | Eliminates inner-loop memory store-forwarding stalls on `lut[0]`/`lut[1]` and skips transparent 2-pixel pairs (`*(uint16_t*)s == 0`). Identical clipping, wraparound, and RGB555/565 shadow masks. | `EnableFastSpriteBlit = 1` |
+| **Sim #1 — Self-Validating O(1) List Shadow Cache** | `0x00417580`, `0x00459ED0`, `0x004175C0`, `0x00459F10` | 128-slot direct-mapped cache with exact + incremental `PushBack` validation (`(list_ptr, head, tail, count, head_val, tail_val)`). `INT` lists use a dirty-word-cleared 8,192-bit bitset (+ overflow open-addressed hash); `PTR` lists use a 512-slot open-addressed hash. `FindFrom` (`0x00459F10`/`0x004175C0`) short-circuits misses in O(1) and devirtualizes walks. Guarded on vtable comparator (`0x004173D0`/`0x00457E50`); non-matching lists tail-jump to Patch 57B's virtual fallback. | `EnableFastListLookup = 1`, `VerifyShadowLists = 0` |
+| **Sim #2 — Patch 18 STEM CSR Land-Adjacency** | `0x00DD010C`, `0x00DD0152` (in-place) | Lazy CSR table (`uint32_t off[8022]`, `uint16_t dst[131072]`) containing non-type-4 land edges `1..8020`. `0x00DD0152` is patched **in-place** (23 bytes inside its 46-byte cave) with zero cross-module jump across all 11 Patch 18 callers. | `EnableFastStemGraph = 1` |
+| **Sim #3 — Full-String ASCII `_stricmp` + Scoped Unit-Name Hash Set** | `0x007A8730`, `0x005BF525`, `0x005BEAED` | Full-string inline ASCII case-insensitive loop (falling back to CRT only on bytes `>= 0x80` or active locale). Scoped `__thiscall` hash set inside `FUN_005BF525` (`ret 4`) / `FUN_005BEAED` (`ret 0xC`) built lazily on the 2nd check for the same `(country, type)`. | `EnableFastStricmpAndNames = 1` |
+| **Sim #4 — `CIdManager` 65,536-Bucket Po2 Hash + A\* Inline** | `0x00429490`, `0x004293B0`, `0x00429410`, `0x00428742/49/A4`, `FUN_00431220` | Expands `CIdManager` tables from `0x1FFF` to `0x10000` power-of-2 buckets (`& 0xFFFF` instead of ~30-cycle `DIV`), with Mersenne-prime fast-mod fallback if unresized. Inlines A\* binary heap comparator (`a->f < b->f`, exact NaN/tie match of `0x00430C40`) and edge province lookup (`0x004313E5`). | `EnableFastAStarAndIdHash = 1` |
+
+---
+
+## 4. ETW Hotspot Impact (`run_03_patch57ab` → `run_07_patch58_v2`)
+
+- **`FUN_0057ae50` / `apphelp.dll` (16-bit DWM primary-surface stall)**: `4,239` incl → **gone from Daily & Normal Top 25** (`wow64cpu.dll`: `201 → 23`, `user32.dll`: `110 → 13`, `win32u.dll`: `45 → 2`, `gdi32.dll`: `3 → 1`)
+- **`FUN_00417580` (`CList<int>::Contains`)**: `4,212+` excl → **gone (`3` calls)**
+- **`FUN_00459ed0` / `0x00459F10` (`CList<void*>` lookup)**: `1,451+` excl → **gone from Top 25**
+- **`FUN_007a8730` (`_stricmp`) / `FUN_005BF525`**: `1,234+` excl → **gone (`31` calls)**
+- **`FUN_00429490` (`CIdManager::Find`)**: `1,421+` excl → **gone from Top 25**
+- **`FUN_00406c00` (8→16-bit Sprite Blitter)**: `654` excl → **gone from Top 25**
+- **`FUN_00652570` (`CMap::HitTestEntities`)**: `1,007+` excl → `710` (−29.5%)
+- **`dh_perf.dll` total** (running all hooked fast paths + parallel R1 worker thread): `6,413` (`8.35%`)
+
+---
+
+## 5. Verification Performed
+
+1. **PE Zero-Dependency Audit**: `PE_MACHINE: 0x14c`, `SIZE: 126976`, `IMPORTS: ['GDI32.DLL', 'KERNEL32.DLL', 'USER32.DLL']`, `EXPORTS: ['DHPerf_Init']`, `PE_AUDIT: PASS`.
+2. **Graceful Fallback Test (Stage V2, `dh_perf.dll` removed)**: DH loaded main menu in `4.04 s`, loaded `SPEEDTEST`, verified `dh_perf.dll` was **not** in process modules, and advanced `0:00 → 4:00 April 1, 1942` cleanly with zero dialogs or errors.
+3. **Shadow-List Soundness Proof (`VerifyShadowLists = 1`)**:
+   - Initial pass (v1): `INT` **`21,299,200`** hits + **`60,729`** inc (`21,366` misses, **99.90%** hit rate), `PTR` **`99,716`** hits + **`145`** inc (`1,233` misses, **98.78%** hit rate) → **`MISMATCH_LINES=0`**.
+   - Patch 58.1 (`FindFrom` hooks + dirty-word clear): `INT` **`2,818,048`** hits + **`66,787`** inc, `PTR` **`229,692`** hits + **`1,015`** inc → **`MISMATCH_LINES=0`**.
+4. **R1 Worker Thread Live Proof**: Thread ID `74708` (`AboveNormal` priority) recorded **`1,078.1 ms` CPU** alongside main thread `16612` (`15,296.9 ms` CPU) during Stage V3v2.
+5. **Visual & UI Verification**: Inspected `speedtest_bench/verify_p58v2_cursor_fixed.png` — crisp true-color map, borders, counters, movement arrows, portraits, custom cursor (green colorkey box fix verified!), province selection (Andorra → Saint Nazaire), and hover tooltip with zero artifacts.
+6. **Full 2-Month ETW Benchmark (`run_07_patch58_v2`)**: Reached `1942-06-01 00:00` (`1,438` ticks) cleanly in **`73.780 s`**.

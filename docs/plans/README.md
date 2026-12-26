@@ -6,7 +6,7 @@ This directory contains architectural documentation, reverse engineering specifi
 
 | Folder | Contents |
 |---|---|
-| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-56). |
+| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-58). |
 | [`pending/`](pending/) | Planned or proposed changes that are **not** implemented yet. |
 | [`archive/`](archive/) | Shelved plans and historical feasibility studies (not part of the patcher). |
 
@@ -18,7 +18,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 
 ---
 
-## Implemented Patch Catalog (Patches 1-56)
+## Implemented Patch Catalog (Patches 1-58)
 
 | Patch # | Feature Name | Configuration / Trigger | Plan Document |
 |---|---|---|---|
@@ -80,6 +80,8 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 54** | FrontAI Support-Attack Preservation, Spearhead Allocation & Hour-0 Instant-Join | `[Engine] SupportAttackInstantJoin`; `[FrontAI] EnableSmartSupportAttack`, `SupportAttack*` | [`implemented/patch54_front_ai_smart_support_attack.md`](implemented/patch54_front_ai_smart_support_attack.md) |
 | **Patch 55** | FrontAI Shared-Enemy Front Merge, Odds Fixes, Fort Modifiers & Shoulder Auto-Retreat Fix | `[FrontAI] MergeFrontsAcrossSharedEnemy`, `FixLowMaxOrgAttackPenalty`, `FixMultiDirFlankOdds`, `ClearStaleSupportDefense`, `EnableFortOddsModifiers`, `FixRetailShoulderAutoRetreat`; `[Debug] CombatDurationLog` | [`implemented/patch55_front_ai_odds_and_front_merge_fixes.md`](implemented/patch55_front_ai_odds_and_front_merge_fixes.md) |
 | **Patch 56** | Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode | `[Engine] OverrunAirUnitMode`; `[AirAI] AirbaseUnsafeCombatProgress`, `FrontlineAirbaseScoreMult`; `@NUKE_PROV:` / `@NUKE_AREA:` / `@NUKE_REG:` | [`implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md`](implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md) |
+| **Patch 57** | Engine Hour-Tick & Render Performance Optimizations (Incremental Map Redraw, P25 345-Slot Cache, GDE `pow()` Cache, List Devirt, `IsNight` Cache, Flat A* Cleanup, `_stricmp` ASCII Fast-Path, Idle-Mouse Render Throttle) | `[Engine] EnableIncrementalMapRedraw`, `MaxSpeedRenderIntervalMs` | [`implemented/patch57_hour_tick_and_render_performance.md`](implemented/patch57_hour_tick_and_render_performance.md) |
+| **Patch 58** | Optional Zero-Dependency `dh_perf.dll` Sidecar (Graceful Fallback to Patch 57), Async 32-bit GDI Present (SSE2 RGB565/555?BGRX32 + Cursor Composite), Idle Hover Hit-Test Cache, Fast 8?16 Sprite Blitter, O(1) Shadow List/FindFrom Caches, STEM CSR Adjacency, Full ASCII `_stricmp` + Scoped Unit-Name Set, `CIdManager` 65k Po2 Hash & A\* Inline Comparator | `[Engine] EnablePerfDll`, `EnableAsyncPresent`, `EnableFastHitTest`, `EnableFastSpriteBlit`, `EnableFastListLookup`, `EnableFastStemGraph`, `EnableFastStricmpAndNames`, `EnableFastAStarAndIdHash`, `VerifyShadowLists` | [`implemented/patch58_perf_dll_and_async_present.md`](implemented/patch58_perf_dll_and_async_present.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 
