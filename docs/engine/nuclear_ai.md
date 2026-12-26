@@ -328,3 +328,4 @@ If an island like Okinawa (`1193`) has **zero** stationed land, naval, or air un
 
 For the custom binary modifications that externalize the retail targeting weights and multipliers into `db\mod_settings.ini` (`[NuclearAI]`) and introduce puppet controller penalties, linear/super-linear controller IC scaling, installation and resource weights, and the minimum target score falloff gate (`MinTargetScoreThreshold`), see:
 * **[Patch 17: Enhanced AI Nuclear Strike Targeting & Falloff Gate System](../plans/implemented/patch17_nuclear_strike_targeting.md)**
+* **[Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode](../plans/implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md)** — adds retail-safe `@NUKE_PROV:` / `@NUKE_AREA:` / `@NUKE_REG:` target multipliers/vetoes, fixes scenario/save load (`FUN_0066a980`), and forces exhaustive scanning (`stride = 1`) for countries with active rules.

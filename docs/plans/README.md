@@ -6,7 +6,7 @@ This directory contains architectural documentation, reverse engineering specifi
 
 | Folder | Contents |
 |---|---|
-| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-53). |
+| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-56). |
 | [`pending/`](pending/) | Planned or proposed changes that are **not** implemented yet. |
 | [`archive/`](archive/) | Shelved plans and historical feasibility studies (not part of the patcher). |
 
@@ -18,7 +18,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 
 ---
 
-## Implemented Patch Catalog (Patches 1-53)
+## Implemented Patch Catalog (Patches 1-56)
 
 | Patch # | Feature Name | Configuration / Trigger | Plan Document |
 |---|---|---|---|
@@ -77,6 +77,9 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 51** | Supplies & Oil IC-Based Stockpile Limit Floor | `[Economy] StockpileLimitModeSupplies`, `StockpileLimitModeOil`, `StockpileLimitICMultiplier` | [`implemented/patch51_stockpile_limit_ic_floor.md`](implemented/patch51_stockpile_limit_ic_floor.md) |
 | **Patch 52** | Persist AI Unit Missions Across Savegame Reload | `[AI] PersistAIMissionsOnReload` | [`implemented/patch52_persist_ai_missions_on_reload.md`](implemented/patch52_persist_ai_missions_on_reload.md) |
 | **Patch 53** | Neighbor-Province Defense Odds & Stationary `mission = 5/6` Accounting (`.mod` 128 KB -> 192 KB) | `[FrontAI] EnableNeighborDefenseOdds`, `NeighborOdds*` | [`implemented/patch53_front_ai_neighbor_odds_and_stay_accounting.md`](implemented/patch53_front_ai_neighbor_odds_and_stay_accounting.md) |
+| **Patch 54** | FrontAI Support-Attack Preservation, Spearhead Allocation & Hour-0 Instant-Join | `[Engine] SupportAttackInstantJoin`; `[FrontAI] EnableSmartSupportAttack`, `SupportAttack*` | [`implemented/patch54_front_ai_smart_support_attack.md`](implemented/patch54_front_ai_smart_support_attack.md) |
+| **Patch 55** | FrontAI Shared-Enemy Front Merge, Odds Fixes, Fort Modifiers & Shoulder Auto-Retreat Fix | `[FrontAI] MergeFrontsAcrossSharedEnemy`, `FixLowMaxOrgAttackPenalty`, `FixMultiDirFlankOdds`, `ClearStaleSupportDefense`, `EnableFortOddsModifiers`, `FixRetailShoulderAutoRetreat`; `[Debug] CombatDurationLog` | [`implemented/patch55_front_ai_odds_and_front_merge_fixes.md`](implemented/patch55_front_ai_odds_and_front_merge_fixes.md) |
+| **Patch 56** | Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode | `[Engine] OverrunAirUnitMode`; `[AirAI] AirbaseUnsafeCombatProgress`, `FrontlineAirbaseScoreMult`; `@NUKE_PROV:` / `@NUKE_AREA:` / `@NUKE_REG:` | [`implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md`](implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 

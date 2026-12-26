@@ -198,7 +198,7 @@ Where:
 
 **Yes.** Vanilla AI automatically upgrades `MISSION_AIR_SUPERIORITY (0x09)` to `MISSION_AIR_SCRAMBLE (0x16)` inside `CAirSupremacyPlan::IssueMission` (`0x00672530`, specifically `0x00672579..0x006725AB`), **if and only if BOTH conditions hold**:
 
-1. `*(byte*)(CCountry + 0x37B6) != 0` â€” the `air_scramble` mission is unlocked by technology or `db/misc.txt` `_MISSION_AIR_SCRAMBLE_` (note: E3mapToDHFull starts with `_MISSION_AIR_SCRAMBLE_ = 0` until unlocked).
+1. `*(byte*)(CCountry + 0x37B6) != 0` — the `air_scramble` mission is unlocked by technology or `db/misc.txt` `_MISSION_AIR_SCRAMBLE_` (note: E3mapToDHFull starts with `_MISSION_AIR_SCRAMBLE_ = 0` until unlocked).
 2. The chosen target province equals the air wing's current home base (`*(int*)(unit + 0x212) == target`) **OR** is directly adjacent to it (checked via `FUN_004e7940`).
 
 When both conditions are met, the engine sets mission ID `0x16` (`EDI = 0x16`) with the area flag byte (`[ESP + 0x10] = 1`).
@@ -216,7 +216,7 @@ Evaluated in `FUN_0066e560` (non-combat plans). An airborne assault is generated
 3. A same-country paratrooper division (`FUN_0051a430`) fits and is available at the airbase.
 4. An unassigned paradrop request exists in `CAirMarshalAI + 0x30D9E`.
 
-**Crucial Limitation:** The **only** external caller of `FUN_0066d0c0` (which pushes requests into `+0x30D9E`) is `FUN_0069db50` (called by `FUN_0069e8d0` inside `CInvasionAI` amphibious invasion planning). **Vanilla AI never launches standalone land-front paradrops** â€” it only drops paratroopers in conjunction with amphibious invasions. When eligible, `AirborneAssault` returns a desirability of **`100,000.0`** (rising to **`110,000.0`** once loaded/active), overriding all competing missions.
+**Crucial Limitation:** The **only** external caller of `FUN_0066d0c0` (which pushes requests into `+0x30D9E`) is `FUN_0069db50` (called by `FUN_0069e8d0` inside `CInvasionAI` amphibious invasion planning). **Vanilla AI never launches standalone land-front paradrops** — it only drops paratroopers in conjunction with amphibious invasions. When eligible, `AirborneAssault` returns a desirability of **`100,000.0`** (rising to **`110,000.0`** once loaded/active), overriding all competing missions.
 
 ### 6.2 `air_supply` (`0x53`, `0x004A58A0`)
 Evaluated in `FUN_0066da10` during **both peacetime and wartime**. Targets a province only when:
@@ -230,7 +230,7 @@ Evaluated in `FUN_0066da10` during **both peacetime and wartime**. Targets a pro
 
 ## 7. Catalog of Vanilla Air AI Bugs & Pathologies
 
-### Bug 1 â€” State-3 Expired-Mission Deadlock (`0x006723AB`)
+### Bug 1 — State-3 Expired-Mission Deadlock (`0x006723AB`)
 * `CAirSupremacyPlan::IssueMission` (`0x00672543`) issues a fixed **60-day** (`PUSH 0x3C`) mission and transitions the plan to `m_nState = 3` (`0x00672392`).
 * In `CAirMissionPlan::Execute` (`0x006723AB..0x006723CF`), State 3 only checks mission completion and calls `FinishPlan()` (`CALL [EDX + 0xCC]`) when **`plan_id == 0x4D` (`NUKE_STRIKE`)**:
   ```asm
@@ -243,27 +243,27 @@ Evaluated in `FUN_0066da10` during **both peacetime and wartime**. Targets a pro
   * *1948 Arab-Israeli War (`AutoSave_Vatican_1948_September_1.eug` -> `October_1.eug`):* Israel's `Heil HaAvir HaYisraeli 1` (`loc=404`, full strength & org, `min_mission_strength_org=0.1`) stayed grounded for 28+ days after its 60-day `air_superiority -> 4163 (Iraq)` expired on Sept 3, holding a blank `mission = { task = 1 location = 1798 }`.
   * *Spanish Civil War:* Republican (`SPR`) fighter wings idle at `356` while Nationalist bombers freely struck Madrid and frontline troops.
 
-### Bug 2 â€” Neutral Airspace & Empty Sea-Zone `air_superiority` (`0x004A4C10`)
+### Bug 2 — Neutral Airspace & Empty Sea-Zone `air_superiority` (`0x004A4C10`)
 * Zero check for neutral controller or sea/river terrain.
 * Fighters waste 60-day patrol slots over empty oceans or get grounded targeting neutral airspace they cannot enter (observed in `scenarios/save games/autosave.eug`, Aug 13, 1948: `Heil HaAvir HaYisraeli 1` assigned to neutral `TUR` province `448` Central Turkey while `IRQ` and `EGY` bombed `404`).
 
-### Bug 3 â€” 1% Air-Intel Sampling Blindness (`0x006ACD6A..0x006ACD7B`)
+### Bug 3 — 1% Air-Intel Sampling Blindness (`0x006ACD6A..0x006ACD7B`)
 * `FUN_006acce0` rolls `rand() * 3.051851e-05 < 0.01f` per recorded air/combat entry per sample.
 * Yields only `~9.6%` sighting probability over 10 samples (`AirSupremacy`) and `1%` for 1-sample missions, causing interceptors to miss active enemy bombers operating directly over friendly cities.
 
-### Bug 4 â€” Random Province Stride Skipping (`0x0066E3FB`)
+### Bug 4 — Random Province Stride Skipping (`0x0066E3FB`)
 * `FUN_0066da10` increments the candidate province index by `1 + (rand() % 10)`, skipping ~82% of in-range provinces on every planning pass. (See Patch 17 in [`nuclear_ai.md`](nuclear_ai.md) for the nuclear strike context.)
 
-### Bug 5 â€” Overseas Airbase Supply Catch-22 (`0x0066D190`)
+### Bug 5 — Overseas Airbase Supply Catch-22 (`0x0066D190`)
 * Non-capital supply depots with `< 10.0` supplies or `< 10.0` oil disable their airbase (`CAirbase + 0x45 = 1`), completely preventing staging or rebasing until manually supplied. Documented in detail in [Nuclear Strike AI](nuclear_ai.md).
 
-### Bug 6 â€” Unsafe Airbase Evacuation Deadlock (`0x0066C690` & `0x0066D190`)
+### Bug 6 — Unsafe Airbase Evacuation Deadlock (`0x0066C690` & `0x0066D190`)
 Aircraft stationed at an endangered airfield routinely fail to evacuate in time due to three compounding defects in `FUN_0066c690` and `FUN_0066d190`:
 1. **`+1.0f` Hysteresis Still Blocks Evacuation (`0x0066CBB2..0x0066CBC1`):** When a wing's current airbase becomes unsafe (`CAirbase + 0x45 != 0`, setting `BL = 1`), `FUN_0066c690` immediately evaluates a replacement plan at a safe rear base via `FUN_0066e990`, **but still enforces `new_des > old_des + 1.0f`**. Because a safe rear base is further away (rebase distance attenuation `10000 / (dist + 10000)`) or only offers `Idle (0x44)` (`<= 0.2`), the evacuation plan almost always loses to `old_des + 1.0f` and is **deleted** (`0x0066CBE0`), stranding the wing on the doomed airfield.
-2. **Pending-Plan Stalemate with Bug 1 (`0x0066CBC3..0x0066CBDE`):** Even when an evacuation plan *does* beat `old_des + 1.0f`, `FUN_0066cb0c` only stores it in the **pending** plan slot (`FUN_004ef7f0`) without aborting the active plan (`EDI`). The pending plan is only adopted in the upper loop when `current_plan->IsFinished()` returns true â€” which never occurs for conventional State-3 plans because of [Bug 1](#bug-1--state-3-expired-mission-deadlock-0x006723ab) (`0x006723B5`).
+2. **Pending-Plan Stalemate with Bug 1 (`0x0066CBC3..0x0066CBDE`):** Even when an evacuation plan *does* beat `old_des + 1.0f`, `FUN_0066cb0c` only stores it in the **pending** plan slot (`FUN_004ef7f0`) without aborting the active plan (`EDI`). The pending plan is only adopted in the upper loop when `current_plan->IsFinished()` returns true — which never occurs for conventional State-3 plans because of [Bug 1](#bug-1--state-3-expired-mission-deadlock-0x006723ab) (`0x006723B5`).
 3. **24-Hour Adoption Delay (`0x0066C890`) & Land-Unit Presence Blind Spot (`0x0066D217`):**
    * Even after an active plan finishes, the upper loop of `FUN_0066c690` only adopts a pending plan when `(unit_id + total_hours) % 24 == 0` (`0x18`), adding up to a 24-hour delay while enemy troops advance into the province.
-   * Inside `FUN_0066d190` (`0x0066D217`), the adjacent-enemy-moving-in check (`0x0066D254`) is **skipped completely** if *any* friendly land unit is present in the airbase province â€” even a single low-org division about to lose; in that case the airbase is only flagged unsafe once land combat progress exceeds `0.8` (`FUN_004bebe0() > 0.8`).
+   * Inside `FUN_0066d190` (`0x0066D217`), the adjacent-enemy-moving-in check (`0x0066D254`) is **skipped completely** if *any* friendly land unit is present in the airbase province — even a single low-org division about to lose; in that case the airbase is only flagged unsafe once land combat progress exceeds `0.8` (`FUN_004bebe0() > 0.8`).
 
 ---
 
@@ -271,3 +271,4 @@ Aircraft stationed at an endangered airfield routinely fail to evacuate in time 
 * [Nuclear Strike AI Architecture & Targeting Engine](nuclear_ai.md)
 * [Front AI Architecture & Evaluation Engine](front_ai.md)
 * [Patch 50 Plan: Air AI Deadlock, Target Filtering & Intel Sampling Fixes](../plans/implemented/patch50_air_ai_fixes.md)
+* [Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode](../plans/implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md)

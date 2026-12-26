@@ -44,7 +44,7 @@ This revision completely replaces the earlier Patch 51 draft after verifying eve
 | **2** | **Wrong `mission = 5` target rule** | In `CMission::Update` (`0x0050C590`), `case 5` (`support_defense`) **only** checks and joins its own mission target `[u + 0x268]`. Only `case 6` (`reserves`) uses `[u + 0x268]` as its home station and reacts to *any* adjacent land combat whose friendly battle bar (`FUN_004bebe0`) drops below `0.4`. | Dropping the `target == P` check for `mission = 5` wrongly counts support-defense units already committed to defending some other province `Q != P`. |
 | **3** | **Broken Loop 2 (`ManageSupportDefense`) feedback loop** | Prior draft applied `NeighborOddsWeightBaseAttack = 0.50` to Loop 2 (both vanilla Sites #2/#3 and Patch 46 cave calls). | Counting uncommitted adjacent donors as if they were already defending `P` artificially lowers `init_odds` below `SupportDefenseStopOdds (0.50)`, tricking Patch 46 into **refusing to dispatch** the very units that were counted. |
 | **4** | **Broken empty-province handling (`NeighborOddsPresence = 1` + unconditional potential)** | Under Patch 49 (Hook P49-1 and Hook P49-4B `Cave_P49_DefSideOrgCheck`), off-province `mission = 5/6` units **cannot** initiate combat in or hold an empty province (`0` local defenders). | Adding potential neighbor strength when `DefStr_base == 0` turns free empty tiles (`Odds = 1e6`) into "defended" tiles, paralyzing AI advances into undefended provinces and enabling spurious `MISSION_SUPPORT_ATTACK` passes. |
-| **5** | **Over-filtered committed defenders & wrong active-combat potential defaults** | Units already inside `combat->def_side` are physically fighting right now regardless of mission/lock/garrison type. Also, Site #4 (`0x00685EF0`) is NOT generic "ManageCombat auto-retreat" â€” it is the narrow-salient (`[fp + 0x40] != 0`) adjacent-shoulder collapse check (`0x00685CA6..0x00685F76`). | Applying eligibility gates to committed units risks omitting real defenders; giving uncommitted neighbors `0.50` weight during Loop 1 (`withdraw_odds`) and Site #4 causes phantom confidence from neighbors that never joined. |
+| **5** | **Over-filtered committed defenders & wrong active-combat potential defaults** | Units already inside `combat->def_side` are physically fighting right now regardless of mission/lock/garrison type. Also, Site #4 (`0x00685EF0`) is NOT generic "ManageCombat auto-retreat" — it is the narrow-salient (`[fp + 0x40] != 0`) adjacent-shoulder collapse check (`0x00685CA6..0x00685F76`). | Applying eligibility gates to committed units risks omitting real defenders; giving uncommitted neighbors `0.50` weight during Loop 1 (`withdraw_odds`) and Site #4 causes phantom confidence from neighbors that never joined. |
 | **6** | **Fragile 13-site hooking, bypassed `local_30`, and incomplete cache key** | Hooking 13 call sites (including hardcoded Patch 46 `.mod` addresses `0x00DDCB3F` / `0x00DDD5D2`) breaks whenever Patch 46 is rebuilt. Adding neighbor strength *after* `FUN_006afaf0` returns bypasses its `local_30` flanking/encirclement multiplier (`[esp + 0x14]`). Worse, the prior cache key omitted `param_2` (`bApplyLowOrgCurve`, `[esp + 0x48]`) and `combat->def_side` count. | `FUN_005005b0` scales low-org units by up to **50x** depending on `param_2` (`0` vs `1`), so omitting `param_2` from the cache key corrupts strength values across call sites in the same hour. |
 | **7** | **Stale patch slot & `.mod` memory collision** | Patch 51 (Stockpile Limit IC Floor) and Patch 52 (Persist AI Missions) are already implemented. Actual `.mod` occupancy is: Patch 50 `0x00DE0000..0x00DE8900` (`Data_P50_AirPrioCache`), Patch 11 Cave V `0x00DE8A00..0x00DE8B70`, Patch 51 `0x00DE8C00..0x00DE8DBA`, Patch 52 `0x00DE8DC0..0x00DE8F04`. | Treating `0x00DE0F16..0x00DE9000` as free would overwrite Patch 50's air priority cache, Patch 11, Patch 51, and Patch 52, crashing the executable. Only `252` bytes remain free at the tail (`0x00DE8F04..0x00DE9000`). |
 
@@ -94,9 +94,9 @@ When `param_2 != 0`, `FUN_005005b0` multiplies low-organization divisions by a s
 
 ### 2.4 `MoveUnitsToFront` (`0x006829B0`) Friendly `mission = 5` Accounting Quirk
 
-In `0x006829B0` lines 287â€“322, when tallying friendly armies for province `B`:
+In `0x006829B0` lines 287–322, when tallying friendly armies for province `B`:
 - If a friendly army in `B` is **not idle** (`vtable[+0x08]() == 0`) and has `mission == 0` or `mission == 5`, retail credits that army to its movement destination `A`'s `fp + 0x48` / `fp + 0x0c` and omits it from `B`'s `fp + 0x48` / `fp + 0x0c`.
-- Under Patch 49, a stationary `mission = 5` unit physically stays in `B` while retaining a movement queue toward `A`. If `B` itself is attacked, `DefStr(B)` misses that unit unless Layer 1 (`combat->def_side`) is active â€” which heals `DefStr(B)` automatically during combat. The separate Loop B `+0x0c` distribution count quirk is noted as out of scope in Section 6.
+- Under Patch 49, a stationary `mission = 5` unit physically stays in `B` while retaining a movement queue toward `A`. If `B` itself is attacked, `DefStr(B)` misses that unit unless Layer 1 (`combat->def_side`) is active — which heals `DefStr(B)` automatically during combat. The separate Loop B `+0x0c` distribution count quirk is noted as out of scope in Section 6.
 
 ### 2.5 Complete Table of All 13 `FUN_006afaf0` Call Sites
 
@@ -148,10 +148,10 @@ Caller classification inside `Cave_P53_DefStr` checks `[esp + 0x44]` (`ret_addr`
 | **Attack Planner (Go/No-Go)** | `0x00687ED6`, `0x00687FC8` | Yes (`NeighborOddsCommittedWeight`) | **`NeighborOddsGoNoGoScale`** (only if `local_34 > 0`) |
 | **Loop 1 Withdraw (#1)** | `0x0068569C` | Yes (`NeighborOddsWithdrawCommittedWeight`) | **`NeighborOddsActiveCombatPotentialScale`** (default `0.00`) |
 | **Shoulder Auto-Retreat (#4)** | `0x00685EF5` | Yes (`NeighborOddsCommittedWeight`) | **`NeighborOddsActiveCombatPotentialScale`** (default `0.00`) |
-| **Loop 2 (`ManageSupportDefense`)** | `0x00685AC9`, `0x00685BE9`, or any `.mod` caller (`ret_addr >= 0x00DC9000`) | Yes (`NeighborOddsCommittedWeight`) | **`0.0`** (unconditional â€” prevents self-suppression) |
+| **Loop 2 (`ManageSupportDefense`)** | `0x00685AC9`, `0x00685BE9`, or any `.mod` caller (`ret_addr >= 0x00DC9000`) | Yes (`NeighborOddsCommittedWeight`) | **`0.0`** (unconditional — prevents self-suppression) |
 | **Presence & Unknown** | `0x006874CE`, `0x006886EF`, `0x00688F25`, anything else | Yes (`NeighborOddsCommittedWeight`) | **`0.0`** (respects empty-province invariant) |
 
-### 3.2 Layer 1 â€” Committed Off-Province Defenders (`combat->def_side`)
+### 3.2 Layer 1 — Committed Off-Province Defenders (`combat->def_side`)
 
 Active when `EnableNeighborDefenseOdds != 0` and any of the four Patch 49 switches (`SupportDefenseInstantJoin`, `ReservesInstantJoin`, `SupportDefenseStayInPlace`, `ReservesStayInPlace`) is non-zero.
 
@@ -164,14 +164,14 @@ Active when `EnableNeighborDefenseOdds != 0` and any of the four Patch 49 switch
      - Not retreating (`[unit + 0x17b] == 0`).
      - Not already present in `fp + 0x48` (dedupe by `CLandArmy*` pointer).
      - Dedupe across multiple combats in `P` (e.g., small stack-local visited array).
-   - **Do NOT** filter by mission, lock flag, or Garrison type â€” if a unit is physically on `combat->def_side`, it is defending right now.
+   - **Do NOT** filter by mission, lock flag, or Garrison type — if a unit is physically on `combat->def_side`, it is defending right now.
 4. For each unique committed unit:
    - Score with `FUN_0051c3a0(unit, param_2, 1, [fp + 0x04], 0)` (exact same `param_2`!).
    - Accumulate `committed_raw`.
    - Update `committed_divs` (`GetDivCount()`), `committed_cap` (`FUN_0050a580(FUN_0051c480(unit))`), and `committed_hq` (`FUN_0051cb20(unit)`).
 5. Multiply `committed_raw` by `NeighborOddsCommittedWeight` (default `1.00`), add to `local_34`, and add `committed_divs` / `committed_cap` / `committed_hq` to `ebp` / `ebx` / `[esp + 0x1c]`.
 
-### 3.3 Layer 2 â€” Pre-Combat Potential Instant-Join Forecast (3 Pools)
+### 3.3 Layer 2 — Pre-Combat Potential Instant-Join Forecast (3 Pools)
 
 Skipped completely if `site_potential_scale == 0.0` or if both `SupportDefenseInstantJoin == 0` and `ReservesInstantJoin == 0`.
 
@@ -200,13 +200,13 @@ Skipped completely if `site_potential_scale == 0.0` or if both `SupportDefenseIn
      - Reject if any division in `U` (`[U + 0x26]`) has `CDivision + 0x157 != 0` (locked) or `CDivision + 0x134 == 9` (Garrison). Militia (`11`) and `CGarrisonAI`-tagged mobile divisions remain eligible.
      - For Pools 2 and 3 (and recommended for Pool 1): reject if `FUN_0051a2f0(U) <= 0.1f` (immobile, matching Patch 46).
    - **Mutually exclusive 3-pool classification:**
-     - **Pool 1 â€” Active `support_defense` targeting `P`:**
+     - **Pool 1 — Active `support_defense` targeting `P`:**
        - Requires `SupportDefenseInstantJoin != 0`, `[U + 0x264] == 5`, AND `[U + 0x268] == P->prov_id`.
        - Add `FUN_0051c3a0(U, param_2, 1, P->prov_id, 0)` to `pot_m5_raw`.
-     - **Pool 2 â€” Standing `reserves` (`mission = 6`):**
+     - **Pool 2 — Standing `reserves` (`mission = 6`):**
        - Requires `ReservesInstantJoin != 0` and `[U + 0x264] == 6` (any `[U + 0x268]` home target, matching `CMission::Update` case 6).
        - Add `FUN_0051c3a0(U, param_2, 1, P->prov_id, 0)` to `pot_m6_raw`.
-     - **Pool 3 â€” Idle mobile donor (`mission = 0`):**
+     - **Pool 3 — Idle mobile donor (`mission = 0`):**
        - Requires `SupportDefenseInstantJoin != 0`, `[U + 0x264] == 0`, idle (`[U + 0x22e]->vtable[+0x08]() != 0`), `attack_delay ([U + 0x176]) == 0`, and unit average org ratio >= Patch 46's `SupportDefenseMinOrgRatio` (`0x00DDA154`).
        - Accumulate per-province `idle_divs_N += U->GetDivCount()` and `idle_str_N += FUN_0051c3a0(U, param_2, 1, P->prov_id, 0)`.
 5. **Donor Retention Guardrail for Pool 3 (per province `N`):**
@@ -244,7 +244,7 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 |---|---|---|---|---|
 | `EnableNeighborDefenseOdds` | int `0/1` | `1` | `0/1` | Master switch for Patch 53 |
 | `NeighborOddsCommittedWeight` | float | `1.00` | `[0.0, 5.0]` | Weight for Layer 1 off-province units already fighting on `combat->def_side` (Loop 2, Attack Planner, Site #4) |
-| `NeighborOddsWithdrawCommittedWeight` | float | `0.75` | `[0.0, 5.0]` | Weight for Layer 1 committed defenders at Loop 1 `withdraw_odds` (Site #1 â€” keeps close attritional fights going while still aborting lopsided traps like `3187`) |
+| `NeighborOddsWithdrawCommittedWeight` | float | `0.75` | `[0.0, 5.0]` | Weight for Layer 1 committed defenders at Loop 1 `withdraw_odds` (Site #1 — keeps close attritional fights going while still aborting lopsided traps like `3187`) |
 | `NeighborOddsWeightSupportDef` | float | `0.50` | `[0.0, 5.0]` | Pool 1: adjacent `mission = 5` units specifically targeting `P` |
 | `NeighborOddsWeightReserves` | float | `0.25` | `[0.0, 5.0]` | Pool 2: adjacent `mission = 6` reserves (any home target) |
 | `NeighborOddsWeightIdleFront` | float | `0.15` | `[0.0, 5.0]` | Pool 3 (frontline `N`): surplus idle `mission = 0` mobile divs above `SupportDefenseMinDonorDivs` |
@@ -263,7 +263,7 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 **Default rationale (preserving pre-Patch-49 aggressiveness & attritional combat):**
 - Committed units (`1.00`) are already dealing real combat damage; Loop 1 withdraw uses `0.75` so close/attritional fights (fort grinding, pinning neighbor `B` to drop its dug-in/org, favorable combat events/weather shifts, asymmetric reorg) are not aborted prematurely while lopsided traps like `3187` (1 vs 19) still withdraw.
 - Lighter Layer 2 defaults (`SupportDef=0.50`, `Reserves=0.25`, `IdleFront=0.15`, `IdleRear=0.25`) plus `GoNoGoScale=0.50` keep initial attack tempo near existing `.ai` calibration while letting force-sizing Sites #5/#6 commit more troops against instant-join support.
-- Active-combat potential scale (`0.00`) avoids phantom confidence in ongoing fights â€” once battle begins, Patch 46 dispatches reinforcements on Hour 1 and Layer 1 counts them immediately.
+- Active-combat potential scale (`0.00`) avoids phantom confidence in ongoing fights — once battle begins, Patch 46 dispatches reinforcements on Hour 1 and Layer 1 counts them immediately.
 
 ---
 
@@ -281,15 +281,15 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 | `0x00DD3ECF..0x00DD4640` | Unused zero gap | `1,905` B (`0x771`) |
 | `0x00DDD6AE..0x00DDE000` | Unused zero gap (after Patch 46 code end `0x00DDD6AF`) | `2,386` B (`0x952`) |
 | `0x00DDE690..0x00DDEC00` | Unused zero gap (Patch 49 strings end -> Patch 49 code) | `1,392` B (`0x570`) |
-| `0x00DE0000..0x00DE8900` | **OCCUPIED â€” Patch 50** (code, config, `Data_P50_AirPrioCache`) | `35,072` B |
-| `0x00DE8A00..0x00DE8B70` | **OCCUPIED â€” Patch 11 Cave V** | `368` B |
-| `0x00DE8C00..0x00DE8DBA` | **OCCUPIED â€” Patch 51** (Stockpile Limit IC Floor) | `442` B |
-| `0x00DE8DC0..0x00DE8F04` | **OCCUPIED â€” Patch 52** (Persist AI Missions on Reload) | `324` B |
+| `0x00DE0000..0x00DE8900` | **OCCUPIED — Patch 50** (code, config, `Data_P50_AirPrioCache`) | `35,072` B |
+| `0x00DE8A00..0x00DE8B70` | **OCCUPIED — Patch 11 Cave V** | `368` B |
+| `0x00DE8C00..0x00DE8DBA` | **OCCUPIED — Patch 51** (Stockpile Limit IC Floor) | `442` B |
+| `0x00DE8DC0..0x00DE8F04` | **OCCUPIED — Patch 52** (Persist AI Missions on Reload) | `324` B |
 | `0x00DE8F04..0x00DE9000` | Unused tail | `252` B |
 
-*(Note: Patch 49 scratch at `0x00DE4000` already overlaps Patch 50's `Data_P50_AirPrioCache` â€” pre-existing issue documented in Patch 46ext; do not touch `0x00DE0000..0x00DE8900`.)*
+*(Note: Patch 49 scratch at `0x00DE4000` already overlaps Patch 50's `Data_P50_AirPrioCache` — pre-existing issue documented in Patch 46ext; do not touch `0x00DE0000..0x00DE8900`.)*
 
-### 5.3 Approved Allocation â€” Option B (Extend `.mod` 128 KB -> 192 KB)
+### 5.3 Approved Allocation — Option B (Extend `.mod` 128 KB -> 192 KB)
 
 - Extend `.mod` (last PE section) by +64 KB:
   - `SizeOfImage` @ fo `0x00000150`: `0x009E9000` -> `0x009F9000`
@@ -317,7 +317,7 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 
 ## 6. Included `MoveUnitsToFront` Fix & Out-of-Scope Items
 
-1. **Included in Patch 53 â€” `MoveUnitsToFront` (`0x006829B0`) stationary `mission = 5` accounting fix:**
+1. **Included in Patch 53 — `MoveUnitsToFront` (`0x006829B0`) stationary `mission = 5` accounting fix:**
    - `Hook_P53_MoveStayA` @ `0x00682DEF` (9B `83 f8 05 0f 85 b6 00 00 00`): when `SupportDefenseStayInPlace != 0`, do NOT move non-idle `mission = 5` units from origin `B`'s `+0x48`/`+0x0c` into destination `A`.
    - `Hook_P53_MoveStayB` @ `0x00683051` (9B `83 bf 64 02 00 00 04 75 0e`): when `SupportDefenseStayInPlace != 0` / `ReservesStayInPlace != 0`, include `mission = 5` / `mission = 6` in origin `B`'s `stationary_divs` (`+0x10`), matching `mission = 4` (`support_attack`).
 2. **STEM (`Patch 18`):** `NeckCollapsingOrgThreshold` already checks `combat->def_side`; STEM static `FrStr` calculation is unaffected and out of scope unless false evacuations are observed after Patch 53.
@@ -328,12 +328,12 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 
 ## 7. Staged Implementation & TDD Verification Plan
 
-### Stage 0 â€” Pre-Assembly Runtime Verification (Read-Only)
+### Stage 0 — Pre-Assembly Runtime Verification (Read-Only)
 1. Confirm `CProvince + 0x1aa` combat list layout and `CLandCombatSide` (`+0x84`) list enumeration on live `3187` combat.
 2. Confirm `CLandArmy + 0x11c` combat count (`vtable[+4]`) and `CDivision` org/speed helpers (`FUN_004fd510`, `FUN_0051a2f0`) are safe to call inside `FUN_006afaf0` with no side effects.
 3. Confirm `ebx` at Site #1 (`0x00685697`) and verify chosen `.mod` allocation (Option A vs Option B).
 
-### Stage 1 â€” Generator, Patcher & Config
+### Stage 1 — Generator, Patcher & Config
 1. Create `scw_tuning/scripts/gen_patch53.py` using Keystone + Capstone:
    - Single hook at `0x006AFD33` (7B signature check: `d9 44 24 10 0f af c3`).
    - Chain `Loader_P53` from `0x00DE8E14` (5B signature check: `e9 d7 28 fe ff`).
@@ -342,7 +342,7 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 3. Add `[FrontAI]` keys from Section 4 to `db/mod_settings.ini`.
 4. Close any running `Darkest Hour.exe`, apply, and verify identical SHA256.
 
-### Stage 2 â€” Verification Matrix
+### Stage 2 — Verification Matrix
 1. **Live `3187` repro (Layer 1 committed-only):** With all potential weights at `0.0`, confirm the 5 off-province SPA units (18 divisions) are counted once each, total matches the 19 divisions on `combat->def_side`, and SPR withdraws under `withdraw_odds = 1.1`.
 2. **Empty-province invariant:** Target `P` with `0` local/committed defenders and `10` adjacent enemy divisions must still yield `DefStr = 0`, `Odds = 1e6`, and normal unopposed advance.
 3. **Thin 1-div frontline test:** Adjacent frontline `N` with `1` idle division (`<= SupportDefenseMinDonorDivs`) must contribute `0.0` to Pool 3 (no AI paralysis on thin fronts).
@@ -363,10 +363,10 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 
 ## 8. Approved Decisions
 
-1. **`.mod` allocation â€” Approved: Option B** (extend `.mod` from 128 KB to 192 KB, `0x00DC9000..0x00DF9000`).
-2. **Default pool weights â€” Approved starting values:** `Committed = 1.00`, `WithdrawCommitted = 0.75`, `SupportDef = 0.50`, `Reserves = 0.25`, `IdleFront = 0.15`, `IdleRear = 0.25`, `GoNoGoScale = 0.50`, `ActiveCombatPotentialScale = 0.00`, `IncludeBusy = 0`, `DebugLog = 0` â€” subject to SCW benchmark calibration.
-3. **`MoveUnitsToFront` friendly `mission = 5` accounting fix â€” Approved & included** in Patch 53 (`Hook_P53_MoveStayA` + `Hook_P53_MoveStayB`).
-4. **`reinforce_odds` â€” Approved:** leave untouched (verified dead in retail v1.05.2).
+1. **`.mod` allocation — Approved: Option B** (extend `.mod` from 128 KB to 192 KB, `0x00DC9000..0x00DF9000`).
+2. **Default pool weights — Approved starting values:** `Committed = 1.00`, `WithdrawCommitted = 0.75`, `SupportDef = 0.50`, `Reserves = 0.25`, `IdleFront = 0.15`, `IdleRear = 0.25`, `GoNoGoScale = 0.50`, `ActiveCombatPotentialScale = 0.00`, `IncludeBusy = 0`, `DebugLog = 0` — subject to SCW benchmark calibration.
+3. **`MoveUnitsToFront` friendly `mission = 5` accounting fix — Approved & included** in Patch 53 (`Hook_P53_MoveStayA` + `Hook_P53_MoveStayB`).
+4. **`reinforce_odds` — Approved:** leave untouched (verified dead in retail v1.05.2).
 
 ---
 
@@ -396,14 +396,16 @@ Add all 11 keys under `[FrontAI]`. Existing Patch 49 switches remain in `[Engine
 
 | Group | Runs | SPA Wins | End Dates | Score (all / non-May-Days) | SCW Combats/mo | SPA / SPR `att+sa`/mo | ProvFlips/yr | PingPong/yr | Transit% | EmptyFront% | DigIn | Relocs/DivYr |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `iter_19_p49_scw_tweaks` (pre-P53) | 5 | 5/5 | `1938_12`â€“`1939_08` | `95.20` / `95.20` | `1.54` | `7.67` / `4.91` (`12.58`) | `34.11` | `9.42` | `12.51%` | `4.17%` | `13.85` | `4.03` |
-| **`iter_20_p53_default + confirm` (FINAL)** | **5** | **5/5** | **`1939_01`â€“`1939_08`** (`1938_01*`) | `88.95` / **`95.19`** | **`1.19`** | `6.41` / `2.22` (`8.63`) | **`26.12`** | **`2.92`** (`-69%`) | **`9.97%`** (`-20%`) | **`2.48%`** (`-41%`) | **`16.74`** (`+21%`) | **`3.14`** (`-22%`) |
+| `iter_19_p49_scw_tweaks` (pre-P53) | 5 | 5/5 | `1938_12`–`1939_08` | `95.20` / `95.20` | `1.54` | `7.67` / `4.91` (`12.58`) | `34.11` | `9.42` | `12.51%` | `4.17%` | `13.85` | `4.03` |
+| **`iter_20_p53_default + confirm` (FINAL)** | **5** | **5/5** | **`1939_01`–`1939_08`** (`1938_01*`) | `88.95` / **`95.19`** | **`1.19`** | `6.41` / `2.22` (`8.63`) | **`26.12`** | **`2.92`** (`-69%`) | **`9.97%`** (`-20%`) | **`2.48%`** (`-41%`) | **`16.74`** (`+21%`) | **`3.14`** (`-22%`) |
 | `iter_21_p53_tuned` (rejected) | 3 | 2/3 | `1939_04`, `1939_07`, `ONGOING` | `86.98` / `86.98` | `1.06` | `6.55` / `2.32` (`8.87`) | `23.10` | `4.20` | `9.85%` | `3.08%` | `15.00` | `3.41` |
 
 `*` `iter_20_p53_default_r2` annexed SPR on `1937-12-24` (`1938_01`, `1.47` combats/mo) after the rare `1937-04-26` May Days AI choice detached Catalonia with white peace (leaving neutral Catalonia's provinces untouched through `1939_09`).
 
 **Final calibrated defaults retained (`iter_20`):**
 `EnableNeighborDefenseOdds=1`, `NeighborOddsCommittedWeight=1.00`, `NeighborOddsWithdrawCommittedWeight=0.75`, `NeighborOddsWeightSupportDef=0.50`, `NeighborOddsWeightReserves=0.25`, `NeighborOddsWeightIdleFront=0.15`, `NeighborOddsWeightIdleRear=0.25`, `NeighborOddsGoNoGoScale=0.50`, `NeighborOddsActiveCombatPotentialScale=0.00`, `NeighborOddsIncludeBusy=0`, `NeighborOddsDebugLog=0`.
+
+*(Post-Patch-54/55 calibration note in `db/mod_settings.ini`: raised `NeighborOddsWeightSupportDef = 1.00` and `NeighborOddsGoNoGoScale = 0.65` to reduce `0–1h` instant-cancel aborts from `48–52%` in `iter_23` down to `20.6–23.2%` in `iter_24`/`iter_25`.)*
 
 Why `iter_20` beat `iter_21` (`WithdrawComm=0.55, GoNoGo=0.20, IdleF=0.10, IdleR=0.20`):
 - Higher SPA win rate (`5/5` vs `2/3`), higher non-May-Days score (`95.19` vs `86.98`, matching pre-P53 `95.20`), and higher active-war combat rate (`1.19` vs `1.06`/mo).

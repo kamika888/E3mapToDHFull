@@ -1391,6 +1391,118 @@ $PATCH53_CHUNKS = @(
     @{ Offset = 0x00283051; Data = '6bljdgCQkJCQ' }
 )
 
+# Patch 54: FrontAI Support-Attack Preservation, Spearhead Allocation, Loop 1 Visibility & Instant-Join
+$SIG54_OFFSET  = 0x00286E42
+$ORIG54_SIG    = [byte[]]@(0x8B, 0x8F, 0x68, 0x02, 0x00, 0x00, 0x3B, 0x48, 0x04)
+$PATCH54_SIG   = [byte[]]@(0xE9, 0x61, 0x4C, 0x76, 0x00, 0x90, 0x90, 0x90, 0x90)
+
+$PATCH54_CHUNKS = @(
+    # Data_P54 (fo 0x004A6000, 112 bytes)
+    @{ Offset = 0x004A6000; Data = 'AQAAAAEAAAABAAAAAQAAAAMAAAABAAAAAAAAPwMAAAAIAAAAAQAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAzcxMPgAAAD8AAEA/AAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' },
+    # Str_P54 (fo 0x004A6100, 341 bytes)
+    @{ Offset = 0x004A6100; Data = 'AEVuZ2luZQBGcm9udEFJAFN1cHBvcnRBdHRhY2tJbnN0YW50Sm9pbgBFbmFibGVTbWFydFN1cHBvcnRBdHRhY2sAU3VwcG9ydEF0dGFja1ByZXZlbnRPdmVyd3JpdGUAU3VwcG9ydEF0dGFja0xvb3AxVmlzaWJpbGl0eQBTdXBwb3J0QXR0YWNrQmFzZVNwZWFyaGVhZABTdXBwb3J0QXR0YWNrUGVyVGFyZ2V0RW5lbXkAU3VwcG9ydEF0dGFja0RlZkRpdlJhdGlvAFN1cHBvcnRBdHRhY2tNaW5TcGVhcmhlYWQAU3VwcG9ydEF0dGFja01heFNwZWFyaGVhZABTdXBwb3J0QXR0YWNrTWluS2VlcEZyb250RGl2cwBTdXBwb3J0QXR0YWNrTWluS2VlcEV4cG9zZWREaXZzAFN1cHBvcnRBdHRhY2tEZWJ1Z0xvZwA=' },
+    # Code_P54 (fo 0x004A6400, 3395 bytes)
+    @{ Offset = 0x004A6400; Data = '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' },
+    # Hook_P54_LoaderChain (fo 0x004A45BE, 5 bytes)
+    @{ Offset = 0x004A45BE; Data = '6RMfAAA=' },
+    # Hook_P54_ScanFilter (fo 0x00286E42, 9 bytes)
+    @{ Offset = 0x00286E42; Data = '6WFMdgCQkJCQ' },
+    # Hook_P54_DirectCheck (fo 0x00287F68, 7 bytes)
+    @{ Offset = 0x00287F68; Data = '6Wk7dgCQkA==' },
+    # Hook_P54_OrderPreserve (fo 0x002881C8, 6 bytes)
+    @{ Offset = 0x002881C8; Data = '6T45dgCQ' },
+    # Hook_P54_Loop1SupportAtt (fo 0x002856BB, 5 bytes)
+    @{ Offset = 0x002856BB; Data = '6H9kdgA=' },
+    # Hook_P54_SpearheadPolicy (fo 0x00287553, 10 bytes)
+    @{ Offset = 0x00287553; Data = '6fFHdgCQkJCQkA==' },
+    # Hook_P54_FailedSplit (fo 0x00287711, 6 bytes)
+    @{ Offset = 0x00287711; Data = '6Y9HdgCQ' },
+    # Hook_P54_SAInstantOnCombat (fo 0x001AF698, 5 bytes)
+    @{ Offset = 0x001AF698; Data = '6FbIgwA=' },
+    # Hook_P54_OrderCapture (fo 0x0010B64B, 9 bytes)
+    @{ Offset = 0x0010B64B; Data = '6fsIjgCQkJCQ' },
+    # Hook_P54_SAInstantOnOrder (fo 0x0010BB3E, 7 bytes)
+    @{ Offset = 0x0010BB3E; Data = '6S0EjgCQkA==' }
+)
+
+# ============================================================================
+# Patch 55: FrontAI Shared-Enemy Front Merge, Odds Fixes, Stale SD Cleanup,
+#           Fort Modifiers & Combat Duration Logger
+# ============================================================================
+$SIG55_OFFSET  = 0x00294BC8
+$ORIG55_SIG    = [byte[]]@(0x8B, 0x4C, 0x24, 0x54, 0x5F, 0x5E, 0x5D, 0x5B)
+$PATCH55_SIG   = [byte[]]@(0xE9, 0x50, 0x84, 0x75, 0x00, 0x90, 0x90, 0x90)
+
+$PATCH55_CHUNKS = @(
+    # Data_P55 (fo 0x004A7800, 88 bytes)
+    @{ Offset = 0x004A7800; Data = 'AQAAAAEAAAABAAAAzcxMPQAAAD8BAAAAAQAAAAAAAAAAAAAAAAAAAM3MzD0AAAA/AACAPwAAwEAAAEhCAQAAAAAAAD8AAEBAAAAAAAAAAAAAAMA/AAAgQQ==' },
+    # Str_P55 (fo 0x004A7900, 399 bytes)
+    @{ Offset = 0x004A7900; Data = 'AEZyb250QUkARGVidWcATWVyZ2VGcm9udHNBY3Jvc3NTaGFyZWRFbmVteQBGaXhMb3dNYXhPcmdBdHRhY2tQZW5hbHR5AEZpeE11bHRpRGlyRmxhbmtPZGRzAEZsYW5rT2Rkc0JvbnVzUGVyRGlyAEZsYW5rT2Rkc01pbkRlZk11bHQAQ2xlYXJTdGFsZVN1cHBvcnREZWZlbnNlAEVuYWJsZUZvcnRPZGRzTW9kaWZpZXJzAENvbWJhdER1cmF0aW9uTG9nAGNvbWJhdF9kdXJhdGlvbi5jc3YAYQB5ZWFyO21vbnRoO2RheTtob3VyO3Byb3ZfaWQ7YXR0X3RhZztkZWZfdGFnO2R1cmF0aW9uX2hvdXJzO291dGNvbWUKACVkOyVkOyVkOyVkOyVkOyVkOyVkOyVkOyVkCgBGaXhSZXRhaWxTaG91bGRlckF1dG9SZXRyZWF0AFNob3VsZGVyUmV0cmVhdE5lY2tPcmdSYXRpbwBTaG91bGRlclJldHJlYXRGb3JjZU9kZHMA' },
+    # Code_P55 (fo 0x004A7C00, 2492 bytes)
+    @{ Offset = 0x004A7C00; Data = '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' },
+    # Hook_P55_LoaderChain (fo 0x004A66A8, 5 bytes)
+    @{ Offset = 0x004A66A8; Data = '6S0WAAA=' },
+    # Hook_P55_MergeSharedEnemyFronts (fo 0x00294BC8, 8 bytes)
+    @{ Offset = 0x00294BC8; Data = '6VCEdQCQkJA=' },
+    # Hook_P55_LowMaxOrgCliff (fo 0x001005DE, 6 bytes)
+    @{ Offset = 0x001005DE; Data = '6VrKjgCQ' },
+    # Hook_P55_FlankSite1 (fo 0x00286F69, 10 bytes)
+    @{ Offset = 0x00286F69; Data = '6TRidgCQkJCQkA==' },
+    # Hook_P55_FlankSite2 (fo 0x00287914, 6 bytes)
+    @{ Offset = 0x00287914; Data = '6Z5YdgCQ' },
+    # Hook_P55_FlankSite3 (fo 0x00287ED6, 6 bytes)
+    @{ Offset = 0x00287ED6; Data = '6fFSdgCQ' },
+    # Hook_P55_FlankSite4 (fo 0x00287FC8, 6 bytes)
+    @{ Offset = 0x00287FC8; Data = '6RRSdgCQ' },
+    # Hook_P55_ClearStaleSD (fo 0x0010CCB1, 6 bytes)
+    @{ Offset = 0x0010CCB1; Data = '6UAFjgCQ' },
+    # Hook_P55_FortOddsModifiers (fo 0x002892ED, 6 bytes)
+    @{ Offset = 0x002892ED; Data = '6Vc/dgCQ' },
+    # Hook_P55_CombatDurationLog (fo 0x000BD4A0, 5 bytes)
+    @{ Offset = 0x000BD4A0; Data = '6S/+kgA=' },
+    # Hook_P55_ShoulderEntry (fo 0x00285CAB, 11 bytes)
+    @{ Offset = 0x00285CAB; Data = '6Zd3dgCQkJCQkJA=' },
+    # Hook_P55_ShoulderEval (fo 0x00285F0F, 6 bytes)
+    @{ Offset = 0x00285F0F; Data = '6aF1dgCQ' }
+)
+
+# ============================================================================
+# Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance &
+#           Configurable Overrun Air Unit Mode
+# ============================================================================
+$SIG56_OFFSET  = 0x000E909E
+$ORIG56_SIG    = [byte[]]@(0x8B, 0x45, 0x06, 0x8B, 0xCF, 0x50)
+$PATCH56_SIG   = [byte[]]@(0xE9, 0x91, 0x74, 0x90, 0x00, 0x90)
+
+$PATCH56_CHUNKS = @(
+    # Data_P56 (fo 0x004AB000, 28 bytes)
+    @{ Offset = 0x004AB000; Data = 'AAAAAAAAgD4zM7M+AAAAAAAAgD8Xt9E4KGtuTg==' },
+    # Str_P56 (fo 0x004AB100, 122 bytes)
+    @{ Offset = 0x004AB100; Data = 'AEVuZ2luZQBBaXJBSQBPdmVycnVuQWlyVW5pdE1vZGUAQWlyYmFzZVVuc2FmZUNvbWJhdFByb2dyZXNzAEZyb250bGluZUFpcmJhc2VTY29yZU11bHQAQE5VS0VfQVJFQToAQE5VS0VfUFJPVjoAQE5VS0VfUkVHOgA=' },
+    # Code_P56 (fo 0x004AB400, 987 bytes)
+    @{ Offset = 0x004AB400; Data = '6csAAADpKgEAAOlgAQAA6YMBAADpxwEAAOn/AQAA6RUCAADpsAIAAOkoAwAA6V4DAABVieVTVldRaDAIiABqGGjwqtwAaAAB3wBSUP8V7KrcAL7wqtwAhcB0bYoGPCB0BDwJdQNG6/OEwHRcMf88LXUIRr8BAAAA6wU8K3UBRooGPC50BiwwPAl3Pei5qv3/2NDf4PbEBHUthf90Atngi00I2BHf4PbEAXQG3djZAesQi00M2BHf4PbEQXUE3djZAVrZGusD3dhaX15bXcIIAGCcaDAIiABqAGgOAd8AaAEB3wD/04P4AnYCMcCjAADfAGgQAN8AaAwA3wC4CAHfALohAd8AuQQA3wDoI////2gQAN8AaAwA3wC4CAHfALo9Ad8AuQgA3wDoBf///51h6byx/f+hAADfAIP4AXQQg/gCdBCLRQaJ+VDpVotv/+kSjG//i0UGi49IAgAAUOguoWX/hMAPhdyNb//pSYtv/4M9AADeAAB0FIM9FADeAAB0C9gdBADfAOlszIf/2B34Dn8A6WHMh/+LCFGLEf9SKFmEwHQzgz0AAN4AAHQhgz0UAN4AAHQYgLl7AQAAAHUYjYkuAgAAixH/UgiEwHQJsAGEwOlbzIf/MMCEwOlSzIf/gz0AAN4AAHQcgz0UAN4AAHQTi4eMAAAAhcAPhGHFh//pP8WH/4sHifn/kOgBAACD+EQPhUnFh//pIcWH/4TbD4QFBv//hf90CosXifn/kswAAADpi8WH/1HojwAAAFmDPQAA3gAAD4SAAAAA2QUIAN8A2B0QAN8A3+D2xAF0bYXJdGmLgYwAAACFwHRfi1AMhdJ+WIH6ECcAAHNQi0EKhcB0SYuAhDwBAIXAdD+LQGqFwHQ4g7yQWnECAAB0LtkFCADfANgdFADfAN/g9sRBdRPYBeRnfgDYNQgA3wDYJeRnfgDD3djZBRgA3wDDUaFsGdwA6c7nh/+Ncyy/VwHfALkLAAAA6LcC//+FwL0CAAAAdUGNcyy/YwHfALkLAAAA6JwC//+FwL0BAAAAdSaNcyy/bwHfALkKAAAA6IEC//+FwL0DAAAAdQthaLoAAADpZaqH/8HlDrpAAAAAMcmAfAt/AHQDD6vKQYP5DXzwCdXpcgH//4M9AADeAAB0J4M9EADeAAB0HlCJ2ejhqYf/idhfXluLTCQMZIkNAAAAAIPEGMIEAIu6zAIAAOmMoof/gz0AAN4AAHQ3gz0QAN4AAHQui0QkSIXAdCaLAIXAdCCLQAqFwHQZi1AGgfqAAQAAcw6AugAO3gAAdAXpe7D9/4sNGLXcAOlbsP3/' },
+    # Hook_P56_LoaderChain (fo 0x004A7E36, 5 bytes)
+    @{ Offset = 0x004A7E36; Data = '6ZU2AAA=' },
+    # Hook_P56_OverrunAirMode (fo 0x000E909E, 6 bytes)
+    @{ Offset = 0x000E909E; Data = '6ZF0kACQ' },
+    # Hook_P56_AirbaseCombat (fo 0x0026D1F2, 6 bytes)
+    @{ Offset = 0x0026D1F2; Data = '6XgzeACQ' },
+    # Hook_P56_AirbaseGarrison (fo 0x0026D229, 9 bytes)
+    @{ Offset = 0x0026D229; Data = '6WkzeACQkJCQ' },
+    # Hook_P56_EvacGuardAny (fo 0x0026CB2F, 15 bytes)
+    @{ Offset = 0x0026CB2F; Data = '6aw6eACQkJCQkJCQkJCQ' },
+    # Hook_P56_EvacFinishPlan (fo 0x0049BC22, 8 bytes)
+    @{ Offset = 0x0049BC22; Data = '6fb5AACQkJA=' },
+    # Hook_P56_FrontlineBase (fo 0x0026EEA0, 6 bytes)
+    @{ Offset = 0x0026EEA0; Data = '6ZMXeACQ' },
+    # Hook_P56_NukeAirPrio (fo 0x0049B8A3, 6 bytes)
+    @{ Offset = 0x0049B8A3; Data = '6TD+AACQ' },
+    # Hook_P56_InitTaskForces (fo 0x0026AA16, 6 bytes)
+    @{ Offset = 0x0026AA16; Data = '6TpdeACQ' },
+    # Hook_P56_AirPrioStride (fo 0x00486830, 6 bytes)
+    @{ Offset = 0x00486830; Data = '6VtPAgCQ' }
+)
+
 # Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256     = "7FE76199D5228FC03C03F5122DAC944EC2637F0260A3E1158930096F4341850D"
@@ -1524,7 +1636,7 @@ function Show-Header {
     Write-Host "===============================================================================" -ForegroundColor Cyan
     Write-Host " Darkest Hour v1.05.2 - Unified Engine Patcher" -ForegroundColor Yellow
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Patches 1-52. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
+    Write-Host " Patches 1-56. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
 }
 
 function Show-Help {
@@ -2010,13 +2122,37 @@ function Check-FileState([string]$path) {
             $sig53Orig = ((Compare-Object $buf53 $ORIG53_SIG) -eq $null)
             $sig53Patch = ((Compare-Object $buf53 $PATCH53_SIG) -eq $null)
         }
+        $sig54Orig = $true; $sig54Patch = $false
+        if ($fs.Length -ge ($SIG54_OFFSET + 9)) {
+            $null = $fs.Seek($SIG54_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf54 = New-Object byte[] 9
+            $null = $fs.Read($buf54, 0, 9)
+            $sig54Orig = ((Compare-Object $buf54 $ORIG54_SIG) -eq $null)
+            $sig54Patch = ((Compare-Object $buf54 $PATCH54_SIG) -eq $null)
+        }
+        $sig55Orig = $true; $sig55Patch = $false
+        if ($fs.Length -ge ($SIG55_OFFSET + 8)) {
+            $null = $fs.Seek($SIG55_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf55 = New-Object byte[] 8
+            $null = $fs.Read($buf55, 0, 8)
+            $sig55Orig = ((Compare-Object $buf55 $ORIG55_SIG) -eq $null)
+            $sig55Patch = ((Compare-Object $buf55 $PATCH55_SIG) -eq $null)
+        }
+        $sig56Orig = $true; $sig56Patch = $false
+        if ($fs.Length -ge ($SIG56_OFFSET + 6)) {
+            $null = $fs.Seek($SIG56_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf56 = New-Object byte[] 6
+            $null = $fs.Read($buf56, 0, 6)
+            $sig56Orig = ((Compare-Object $buf56 $ORIG56_SIG) -eq $null)
+            $sig56Patch = ((Compare-Object $buf56 $PATCH56_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2043,6 +2179,15 @@ function Check-FileState([string]$path) {
         }
         if ($sig53Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Neighbor Defense Odds & Stay Accounting)"
+        }
+        if ($sig54Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Support-Attack Preservation, Spearhead & Instant-Join)"
+        }
+        if ($sig55Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Shared-Enemy Front Merge, Odds Fixes & Fort Mods)"
+        }
+        if ($sig56Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Airbase Evac Fixes, Frontline Base Avoid & Overrun Air Mode)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2450,6 +2595,15 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
         # Patch 53: Neighbor-Province Defense Odds & Stationary mission 5/6 Fix (extends .mod 128 KB -> 192 KB; must run after Patch 52 Loader_P52)
         Write-Chunks $fs $PATCH53_CHUNKS
+
+        # Patch 54: FrontAI Support-Attack Preservation, Spearhead, Loop 1 Visibility & Instant-Join (must run after Patch 53 Loader_P53)
+        Write-Chunks $fs $PATCH54_CHUNKS
+
+        # Patch 55: FrontAI Shared-Enemy Front Merge, Odds Fixes, Stale SD Cleanup, Fort Mods & Combat Duration Log (must run after Patch 54 Loader_P54)
+        Write-Chunks $fs $PATCH55_CHUNKS
+
+        # Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance & Configurable Overrun Air Unit Mode (must run after Patch 50 Cave_P50E and Patch 55 Loader_P55)
+        Write-Chunks $fs $PATCH56_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)

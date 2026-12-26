@@ -80,7 +80,7 @@ FixUnsafeAirbaseEvacuation = 1
 ## 3. Hook Sites, Collision Audit & `.mod` Memory Map
 
 ### 3.1 Zero-Collision Verification
-* **Patches 1â€”49 highest `.mod` allocation:** Patch 49 occupies `fo 0x00499400..0x0049AEB6` (`VA 0x00DDE400..0x00DDFEB6`; `.mod` VA-to-file-offset delta = `+0x00945000`).
+* **Patches 1—49 highest `.mod` allocation:** Patch 49 occupies `fo 0x00499400..0x0049AEB6` (`VA 0x00DDE400..0x00DDFEB6`; `.mod` VA-to-file-offset delta = `+0x00945000`).
 * **`.mod` section end:** `fo 0x004A4000` (`VA 0x00DE9000`).
 * **Patch 17 hooks (untouched by Patch 50):** `0x004A52E0`, `0x0066E270`, `0x0066E3FB`.
 * **Patch 50 hooks (zero prior patches):** `0x00DDEE7D` (INI chain from Patch 49 tail), `0x006723B5` (Hook 50A), `0x006A9655` (Hook 50B), `0x006ACD72` (Hook 50C), `0x0066B17B` (Hook 50D-1), `0x0066B194` (Hook 50D-2), `0x006720C8` (Hook 50D-3), `0x0066CBBE` (Hook 50E-1), `0x0066C888` (Hook 50E-2).
@@ -103,7 +103,7 @@ FixUnsafeAirbaseEvacuation = 1
 
 ---
 
-### 3.3 Hook 50A â€” Expire Finished Air Missions in State 3 (`0x006723B5`, 5 bytes)
+### 3.3 Hook 50A — Expire Finished Air Missions in State 3 (`0x006723B5`, 5 bytes)
 
 **Original bytes (`0x006723B5..0x006723B9`):**
 ```asm
@@ -133,7 +133,7 @@ FixUnsafeAirbaseEvacuation = 1
 
 ---
 
-### 3.4 Hook 50B â€” `AirSupremacy` Target Filter & Priority Weighting (`0x006A9655`, 5 bytes)
+### 3.4 Hook 50B — `AirSupremacy` Target Filter & Priority Weighting (`0x006A9655`, 5 bytes)
 
 **Original bytes (`0x006A9655..0x006A9659`, inside `CAICountry::GetAirSuperiorityDesirability` `0x006A9640`):**
 ```asm
@@ -173,7 +173,7 @@ FixUnsafeAirbaseEvacuation = 1
 
 ---
 
-### 3.5 Hook 50C â€” Enemy Air-Intel Sampling Probability (`0x006ACD72`, 4 bytes)
+### 3.5 Hook 50C — Enemy Air-Intel Sampling Probability (`0x006ACD72`, 4 bytes)
 
 **Original instruction (`0x006ACD70..0x006ACD75`, inside `FUN_006acce0`):**
 ```asm
@@ -185,7 +185,7 @@ FixUnsafeAirbaseEvacuation = 1
 
 ---
 
-### 3.6 Hook 50D â€” Per-Country Air Priorities via Hijacked `taskforcetype` Entries (`0x0066B17B`, `0x0066B194` & `0x006720C8`)
+### 3.6 Hook 50D — Per-Country Air Priorities via Hijacked `taskforcetype` Entries (`0x0066B17B`, `0x0066B194` & `0x006720C8`)
 
 #### Retail-Compatible `.ai` / `.eug` Syntax (Option 1)
 ```text
@@ -223,13 +223,15 @@ taskforcetype = {
   * For `AirSupremacy (0x47)` when `AirSupHomeBaseBonus > 0.0f` and `CCountry + 0x37B6 != 0` (`air_scramble` unlocked), adds `AirSupHomeBaseBonus` if the target is the staging airbase (`[[EBX + 0x8C] + 0x0C]`) or adjacent (`FUN_004e7940`).
   * Applies all matching `@AIR_PROV:` / `@AIR_AREA:` / `@AIR_REG:` rules for the plan's country and mission type when the base score is `> 0.0f`.
 
+> **Follow-up ([Patch 56](patch56_airbase_evac_nuke_prio_and_overrun_mode.md)):** Extends Hook 50D with `@NUKE_PROV:` / `@NUKE_AREA:` / `@NUKE_REG:` rules (`0x00DE08A3`), delegates `FUN_0066a980` -> `FUN_0066b150` (`0x0066AA16`) so rules load on scenario start and savegame load, and forces `stride = 1` (`0x00DCB830`) for countries with active rules.
+
 ---
 
-### 3.7 Hook 50E â€” Emergency Airbase Evacuation Fix (`0x0066CBBE` & `0x0066C888`)
+### 3.7 Hook 50E — Emergency Airbase Evacuation Fix (`0x0066CBBE` & `0x0066C888`)
 
 Fixes [Bug 6](../../engine/air_ai.md#bug-6--unsafe-airbase-evacuation-deadlock-0x0066c690--0x0066d190) so wings stationed on an endangered airfield (`CAirbase + 0x45 != 0`) immediately evacuate instead of waiting for `+1.0f` hysteresis, plan expiry, or a 24-hour modulo tick.
 
-#### Hook 50E-1 â€” Bypass `+1.0f` Hysteresis & Retire Active Plan (`0x0066CBBE`, 5 bytes)
+#### Hook 50E-1 — Bypass `+1.0f` Hysteresis & Retire Active Plan (`0x0066CBBE`, 5 bytes)
 **Original bytes (`0x0066CBBE..0x0066CBC2`, inside `FUN_0066c690`):**
 ```asm
 0066cbbe: F6 C4 01    TEST AH, 0x1
@@ -246,7 +248,7 @@ Fixes [Bug 6](../../engine/air_ai.md#bug-6--unsafe-airbase-evacuation-deadlock-0
    * Jump to `0x0066CBC3` (store `new_plan` in pending slot).
 2. Otherwise execute `TEST AH, 0x1; JZ 0x0066CBE0` and resume at `0x0066CBC3`.
 
-#### Hook 50E-2 â€” Skip 24-Hour Pending-Plan Adoption Delay (`0x0066C888`, 8 bytes)
+#### Hook 50E-2 — Skip 24-Hour Pending-Plan Adoption Delay (`0x0066C888`, 8 bytes)
 **Original bytes (`0x0066C888..0x0066C88F`, inside `FUN_0066c690`):**
 ```asm
 0066c888: 8A 44 24 13    MOV AL, byte ptr [ESP + 0x13]
@@ -262,6 +264,8 @@ Fixes [Bug 6](../../engine/air_ai.md#bug-6--unsafe-airbase-evacuation-deadlock-0
 3. Otherwise resume at `0x0066C890`.
 
 > **Note:** Hook 50E does not alter `FUN_0066d190`'s land-unit presence check (`0x0066D217`), keeping airbases active during minor border skirmishes while guaranteeing immediate evacuation once combat progress crosses `0.8` or an empty airbase is threatened.
+>
+> **Follow-up ([Patch 56](patch56_airbase_evac_nuke_prio_and_overrun_mode.md)):** Replaces the `0.80f` threshold with `[AirAI] AirbaseUnsafeCombatProgress` (`0.25`), filters out retreating/moving-out garrisons in `FUN_0066d190` (`0x0066D229`), removes the `IDLE`-only restriction on the safe-base evacuation guard (`0x0066CB2F`), and adds the missing `current_plan->FinishPlan()` call inside `Cave_P50E_UnsafeEvac` (`0x00DE0C22`).
 
 ---
 
@@ -286,10 +290,10 @@ Patch 17 already replaces `CALL rand()` / `% 10 + 1` at `0x0066E3FB` using `[Nuc
 | Test | Scenario / Save | Status | Result / Pass Criteria |
 |---|---|---|---|
 | **Patcher Integrity & Parity** | Both `tools/patch_darkest_hour.bat` and `patch_darkest_hour.bat` (`-Apply` + `-Verify`) | **PASS** | Both patchers identical (`9CC1D700...`); `original`/`modified`/`active` all verified (`2BA48746...`); checksum `IXLU` with default `[AirAI]`. |
-| **Test 1 â€” Neutral Target Recovery** | 1948 Israel `scenarios/save games/autosave.eug` (`Aug 14, 1948` -> `Aug 22, 1948`) | **PASS** | `Heil HaAvir HaYisraeli 1` (id `2363206`) cleared neutral `TUR 448` and was live-verified at `mission_type = 22 (AIR_SCRAMBLE)`, `target = 1797 (Jerusalem)`, `home = 1798`, zero crashes over 8 game days. |
-| **Test 2 â€” 60-Day Expiry Recovery** | 1948 Israel `AutoSave_Vatican_1948_September_1.eug`, advance past Sept 3 through Oct 1 | Ready for test | Once the 60-day `air_superiority -> 4163` expires, the 3h grace table retires State 3 and assigns a fresh mission instead of sitting grounded for 28+ days. |
-| **Test 3 â€” Spanish Civil War** | SCW save with active `SPA` bombing | Ready for test | `SPR` fighters at `356` actively contest Madrid/frontline skies; neither side patrols neutral `POR`/`FRA` or empty Atlantic tiles. |
-| **Test 4 â€” Toggle-Off Parity** | `EnableAirAIFixes = 0` live memory check | **PASS** | `ReadProcessMemory` @ `0x00DE0000` confirmed `Flags = (0,1,1,1,1,1)` and `AirIntelSampleChance` forced to `0.01f`; INI restored cleanly afterwards. |
-| **Test 5 â€” Amphibious Invasion Safety** | Any save with an active amphibious invasion (`add[prov] > 0`) | Ready for test | Hook 50B checks `[pAirMarshal + prov_id*8 + 0x138C4] <= 0.0f` before rejecting sea/river tiles. |
-| **Test 6 â€” Per-Country `@AIR_*` Priorities** | `ISRARA.ai` with `@AIR_AREA:` / `@AIR_PROV:` / `@AIR_REG:` appended *after* real `taskforcetype` blocks (`desiredratio = 0`, all weights omitted) | Ready for test | Patched binary skips dummy block from active taskforces and multiplies matching mission scores; retail binary stays 100% inert with zero errors. |
-| **Test 7 â€” Endangered Airbase Evacuation** | Any save where an enemy army breaks through (`combat > 0.8`) or approaches an undefended airbase holding AI wings | Ready for test | Hook 50E bypasses `+1.0f` hysteresis and 24h pending-adoption wait so wings evacuate immediately once `CAirbase + 0x45 != 0`. |
+| **Test 1 — Neutral Target Recovery** | 1948 Israel `scenarios/save games/autosave.eug` (`Aug 14, 1948` -> `Aug 22, 1948`) | **PASS** | `Heil HaAvir HaYisraeli 1` (id `2363206`) cleared neutral `TUR 448` and was live-verified at `mission_type = 22 (AIR_SCRAMBLE)`, `target = 1797 (Jerusalem)`, `home = 1798`, zero crashes over 8 game days. |
+| **Test 2 — 60-Day Expiry Recovery** | 1948 Israel `AutoSave_Vatican_1948_September_1.eug`, advance past Sept 3 through Oct 1 | Ready for test | Once the 60-day `air_superiority -> 4163` expires, the 3h grace table retires State 3 and assigns a fresh mission instead of sitting grounded for 28+ days. |
+| **Test 3 — Spanish Civil War** | SCW save with active `SPA` bombing | Ready for test | `SPR` fighters at `356` actively contest Madrid/frontline skies; neither side patrols neutral `POR`/`FRA` or empty Atlantic tiles. |
+| **Test 4 — Toggle-Off Parity** | `EnableAirAIFixes = 0` live memory check | **PASS** | `ReadProcessMemory` @ `0x00DE0000` confirmed `Flags = (0,1,1,1,1,1)` and `AirIntelSampleChance` forced to `0.01f`; INI restored cleanly afterwards. |
+| **Test 5 — Amphibious Invasion Safety** | Any save with an active amphibious invasion (`add[prov] > 0`) | Ready for test | Hook 50B checks `[pAirMarshal + prov_id*8 + 0x138C4] <= 0.0f` before rejecting sea/river tiles. |
+| **Test 6 — Per-Country `@AIR_*` Priorities** | `ISRARA.ai` with `@AIR_AREA:` / `@AIR_PROV:` / `@AIR_REG:` appended *after* real `taskforcetype` blocks (`desiredratio = 0`, all weights omitted) | Ready for test | Patched binary skips dummy block from active taskforces and multiplies matching mission scores; retail binary stays 100% inert with zero errors. |
+| **Test 7 — Endangered Airbase Evacuation** | Any save where an enemy army breaks through (`combat > 0.8`) or approaches an undefended airbase holding AI wings | Ready for test | Hook 50E bypasses `+1.0f` hysteresis and 24h pending-adoption wait so wings evacuate immediately once `CAirbase + 0x45 != 0`. |
