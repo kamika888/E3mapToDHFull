@@ -6,7 +6,7 @@ This directory contains architectural documentation, reverse engineering specifi
 
 | Folder | Contents |
 |---|---|
-| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-58). |
+| [`implemented/`](implemented/) | Plans whose binary patches are implemented and bundled in the patcher (Patches 1-59). |
 | [`pending/`](pending/) | Planned or proposed changes that are **not** implemented yet. |
 | [`archive/`](archive/) | Shelved plans and historical feasibility studies (not part of the patcher). |
 
@@ -18,7 +18,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 
 ---
 
-## Implemented Patch Catalog (Patches 1-58)
+## Implemented Patch Catalog (Patches 1-59)
 
 | Patch # | Feature Name | Configuration / Trigger | Plan Document |
 |---|---|---|---|
@@ -82,6 +82,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 56** | Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode | `[Engine] OverrunAirUnitMode`; `[AirAI] AirbaseUnsafeCombatProgress`, `FrontlineAirbaseScoreMult`; `@NUKE_PROV:` / `@NUKE_AREA:` / `@NUKE_REG:` | [`implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md`](implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md) |
 | **Patch 57** | Engine Hour-Tick & Render Performance Optimizations (Incremental Map Redraw, P25 345-Slot Cache, GDE `pow()` Cache, List Devirt, `IsNight` Cache, Flat A* Cleanup, `_stricmp` ASCII Fast-Path, Idle-Mouse Render Throttle) | `[Engine] EnableIncrementalMapRedraw`, `MaxSpeedRenderIntervalMs` | [`implemented/patch57_hour_tick_and_render_performance.md`](implemented/patch57_hour_tick_and_render_performance.md) |
 | **Patch 58** | Optional Zero-Dependency `dh_perf.dll` Sidecar (Graceful Fallback to Patch 57), Async 32-bit GDI Present (SSE2 RGB565/555?BGRX32 + Cursor Composite), Idle Hover Hit-Test Cache, Fast 8?16 Sprite Blitter, O(1) Shadow List/FindFrom Caches, STEM CSR Adjacency, Full ASCII `_stricmp` + Scoped Unit-Name Set, `CIdManager` 65k Po2 Hash & A\* Inline Comparator | `[Engine] EnablePerfDll`, `EnableAsyncPresent`, `EnableFastHitTest`, `EnableFastSpriteBlit`, `EnableFastListLookup`, `EnableFastStemGraph`, `EnableFastStricmpAndNames`, `EnableFastAStarAndIdHash`, `VerifyShadowLists` | [`implemented/patch58_perf_dll_and_async_present.md`](implemented/patch58_perf_dll_and_async_present.md) |
+| **Patch 59** | Multiplayer Experience Grinding Countermeasures (REB XP Mult, Air/Naval Port Strike & Carrier Airbase Strike Mults, Land Battle Balance Scaling, Wing-Normalized Air-Defence Bombing Scaling, Trait-Gain Gate, Mode B Convoy Raiding Pass-Through) | `[Experience]` (`RebelXPMultiplier`, `PortStrikeXPMultiplier`, `NavalAirbaseStrikeXPMultiplier`, `TraitGainMinXPMultiplier`, `EnableCombatBalanceXP`, `EnableAirDefenseXP`, `LogExperienceModifiers`, etc.) | [`implemented/patch59_anti_xp_grind.md`](implemented/patch59_anti_xp_grind.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 
@@ -97,7 +98,6 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | Plan | Summary |
 |---|---|
 | [`pending/plan_invasion_ai_rework.md`](pending/plan_invasion_ai_rework.md) | Invasion AI rework: target-aware embarkation port selection that re-checks `max_staging_distance` and staging ports. Status: Planned / Not Implemented. |
-| [`pending/plan_mp_experience_anti_grind.md`](pending/plan_mp_experience_anti_grind.md) | MP experience-grinding countermeasures: REB and port-strike XP multipliers, land-battle balance scaling, air-defence bombing scaling, plus review of the war-exhaustion events. Status: Proposed / Not Implemented. |
 
 ## Archived Documents (Not Part of the Patcher)
 

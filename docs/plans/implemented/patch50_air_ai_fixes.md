@@ -182,6 +182,7 @@ FixUnsafeAirbaseEvacuation = 1
 **Patched bytes (`0x006ACD72..0x006ACD75`):** Replace the 4-byte operand pointer with `Data_P50_AirIntelSampleChance` (initialized to `0.01f`; overwritten by INI `AirIntelSampleChance` when `EnableAirAIFixes == 1`).
 
 * Zero code cave, zero register/flag impact, zero side effects on other callers referencing the shared `0.01f` constant at `0x007E46CC`.
+* **Follow-up fix (Patch 59 v2, `Hook_P59_AirIntelNorm` @ `0x006ACDC5`):** Because `0x006AC630` *sums* attack floats (`+0x08..+0x1C`) while averaging vulnerability, raising `AirIntelSampleChance` above vanilla `0.01f` inflated `E_atk` by `AirIntelSampleChance / 0.01f` (35x at `0.35`). `Hook_P59_AirIntelNorm` scales sampled air-intel attack sums (`+0x08..+0x1C`) and nonzero counts (`+0x38/+0x3C/+0x40`, clamped `>= 1`) by `0.01f / AirIntelSampleChance` right before the un-sampled ground-unit merge so `AirIntelSampleChance = 0.35` stays unbiased with 35x lower variance.
 
 ---
 

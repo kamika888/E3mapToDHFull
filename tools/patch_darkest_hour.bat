@@ -1563,6 +1563,30 @@ $PATCH58_CHUNKS = @(
     @{ Offset = 0x004AD590; Data = '6WsNAAA=' }
 )
 
+# Patch 59: Multiplayer experience grinding countermeasures & air-intel sample normalization (must run after Patch 58)
+# Hook_P59_LoaderChain @ 0x00DF3335 (fo 0x004AE335), Hook_P59_XPGateway @ 0x005209B6 (fo 0x001209B6), Hook_P59_TraitGate @ 0x00520AE4 (fo 0x00120AE4), Hook_P59_AirIntelNorm @ 0x006ACDC5 (fo 0x002ACDC5)
+# .mod allocation @ 0x00DF3400..0x00DF40EC (free tail after Patch 58)
+$SIG59_OFFSET  = 0x001209B6
+$ORIG59_SIG    = [byte[]]@(0x8D, 0x45, 0xE4, 0x8B, 0xCB, 0x50)
+$PATCH59_SIG   = [byte[]]@(0xE9, 0xB4, 0x35, 0x8D, 0x00, 0x90)
+
+$PATCH59_CHUNKS = @(
+    # Data_P59 (va 0x00DF3400, fo 0x004AE400, 92 bytes)
+    @{ Offset = 0x004AE400; Data = 'AAAAAAAAAAAAAAAAzczMPQEAAAAAAIA/AAAAAAEAAAAAAIA/AAAAAAAAgD4AAIA/AACAPgAAAAAAAIA/AAAAAAAAAAAK1yM8zczMPQAAgD8AACBBAADIQqzFJzc=' },
+    # Str_P59 (va 0x00DF3500, fo 0x004AE500, 398 bytes)
+    @{ Offset = 0x004AE500; Data = 'AEV4cGVyaWVuY2UAUmViZWxYUE11bHRpcGxpZXIAUG9ydFN0cmlrZVhQTXVsdGlwbGllcgBOYXZhbEFpcmJhc2VTdHJpa2VYUE11bHRpcGxpZXIAVHJhaXRHYWluTWluWFBNdWx0aXBsaWVyAEVuYWJsZUNvbWJhdEJhbGFuY2VYUABDb21iYXRCYWxhbmNlRXhwb25lbnQAQ29tYmF0QmFsYW5jZU1pbkZhY3RvcgBFbmFibGVBaXJEZWZlbnNlWFAAQWlyRGVmZW5zZVhQRXhwb25lbnQAQWlyRGVmZW5zZVhQTWluRmFjdG9yAEFpckRlZmVuc2VYUFJhdGlvAEFpckRlZmVuc2VGbGFrV2VpZ2h0AEFpckRlZmVuc2VVbml0V2VpZ2h0AExvZ0V4cGVyaWVuY2VNb2RpZmllcnMAeHBfbW9kaWZpZXJzLmxvZwBhAHRhZz0lZCBtaXNzaW9uPSVkIGN0eXBlPSVkIHJhdz0lLjRmIG11bHQ9JS40ZiBmaW5hbD0lLjRmCgA=' },
+    # Code_P59 (va 0x00DF3800, fo 0x004AE800, 2284 bytes)
+    @{ Offset = 0x004AE800; Data = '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' },
+    # Hook_P59_LoaderChain (va 0x00DF3335, fo 0x004AE335, 5 bytes)
+    @{ Offset = 0x004AE335; Data = '6XgFAAA=' },
+    # Hook_P59_XPGateway (va 0x005209B6, fo 0x001209B6, 6 bytes)
+    @{ Offset = 0x001209B6; Data = '6bQ1jQCQ' },
+    # Hook_P59_TraitGate (va 0x00520AE4, fo 0x00120AE4, 7 bytes)
+    @{ Offset = 0x00120AE4; Data = '6S41jQCQkA==' },
+    # Hook_P59_AirIntelNorm (va 0x006ACDC5, fo 0x002ACDC5, 7 bytes)
+    @{ Offset = 0x002ACDC5; Data = '6clydACQkA==' }
+)
+
 
 
 # Historical release SHA256 hashes (reference only)
@@ -1698,7 +1722,7 @@ function Show-Header {
     Write-Host "===============================================================================" -ForegroundColor Cyan
     Write-Host " Darkest Hour v1.05.2 - Unified Engine Patcher" -ForegroundColor Yellow
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Patches 1-58. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
+    Write-Host " Patches 1-59. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
 }
 
 function Show-Help {
@@ -2224,13 +2248,21 @@ function Check-FileState([string]$path) {
             $sig58Orig = ((Compare-Object $buf58 $ORIG58_SIG) -eq $null)
             $sig58Patch = ((Compare-Object $buf58 $PATCH58_SIG) -eq $null)
         }
+        $sig59Orig = $true; $sig59Patch = $false
+        if ($fs.Length -ge ($SIG59_OFFSET + 6)) {
+            $null = $fs.Seek($SIG59_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf59 = New-Object byte[] 6
+            $null = $fs.Read($buf59, 0, 6)
+            $sig59Orig = ((Compare-Object $buf59 $ORIG59_SIG) -eq $null)
+            $sig59Patch = ((Compare-Object $buf59 $PATCH59_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2272,6 +2304,9 @@ function Check-FileState([string]$path) {
         }
         if ($sig58Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Optional dh_perf.dll Loader)"
+        }
+        if ($sig59Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + MP XP Anti-Grind)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2479,6 +2514,8 @@ function Check-FileState([string]$path) {
         Sig57Patch  = $sig57Patch
         Sig58Orig   = $sig58Orig
         Sig58Patch  = $sig58Patch
+        Sig59Orig   = $sig59Orig
+        Sig59Patch  = $sig59Patch
     }
 }
 
@@ -2699,6 +2736,9 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
         # Patch 58: Optional zero-dependency dh_perf.dll loader with graceful fallback (must run after Patch 57)
         Write-Chunks $fs $PATCH58_CHUNKS
 
+        # Patch 59: Multiplayer experience grinding countermeasures (must run after Patch 58)
+        Write-Chunks $fs $PATCH59_CHUNKS
+
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)
         if ($fs.Length -lt 0x004B4000) {
@@ -2887,6 +2927,13 @@ GameVersion = 1
                 [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
             }
         }
+
+        $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        if ($curIniText -notmatch '(?im)^[ \t]*\[Experience\][ \t]*\r?$') {
+            $expSection = "`r`n[Experience]`r`n; Multiplier applied to XP gained from fighting or bombing REB (tag 0x157). 0.0 = no XP; 1.0 = vanilla.`r`nRebelXPMultiplier = 0.0`r`n`r`n; Multiplier applied to Air MISSION_PORT_STRIKE (0x11) and Naval MISSION_NAVAL_PORT_STRIKE (0x1E).`r`nPortStrikeXPMultiplier = 0.0`r`n`r`n; Multiplier applied to Naval MISSION_NAVAL_AIRBASE_STRIKE (0x1F). 0.0 = no XP; >0.0 scales by AirDefense.`r`nNavalAirbaseStrikeXPMultiplier = 0.0`r`n`r`n; Suppress leader terrain/event trait gain whenever XP multiplier < threshold (0.0 = disabled).`r`nTraitGainMinXPMultiplier = 0.1`r`n`r`n; Land battle balance scaling (Patch 59)`r`nEnableCombatBalanceXP = 1`r`nCombatBalanceExponent = 1.0`r`nCombatBalanceMinFactor = 0.0`r`n`r`n; Air bombing defence scaling (Patch 59)`r`nEnableAirDefenseXP = 1`r`nAirDefenseXPExponent = 1.0`r`nAirDefenseXPMinFactor = 0.0`r`nAirDefenseXPRatio = 0.25`r`nAirDefenseFlakWeight = 1.0`r`nAirDefenseUnitWeight = 0.25`r`n`r`n; Optional diagnostics (0 = off by default)`r`nLogExperienceModifiers = 0`r`n"
+            $curIniText = $curIniText.TrimEnd() + "`r`n" + $expSection
+            [System.IO.File]::WriteAllText($dstIni, $curIniText, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
+        }
     }
 
     # Ensure Patch 53 [FrontAI] neighbor odds keys exist in existing mod_settings.ini
@@ -3010,6 +3057,7 @@ GameVersion = 1
     if (-not $dstState.Sig53Patch)  { $failedSigs += "Patch 53 (Neighbor Defense Odds & Stay Accounting)" }
     if (-not $dstState.Sig57Patch)  { $failedSigs += "Patch 57 (Hour-Tick & Render Perf Optimizations)" }
     if (-not $dstState.Sig58Patch)  { $failedSigs += "Patch 58 (Optional dh_perf.dll Loader)" }
+    if (-not $dstState.Sig59Patch)  { $failedSigs += "Patch 59 (MP XP Anti-Grind)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }
