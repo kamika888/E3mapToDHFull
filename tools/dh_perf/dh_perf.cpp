@@ -82,17 +82,28 @@ static constexpr uintptr_t ADDR_ASTAR_SIFTDN2     = 0x00431348;
 static constexpr uintptr_t ADDR_ASTAR_SIFTUP2     = 0x004314B6;
 static constexpr uintptr_t ADDR_ASTAR_EDGE_LOOKUP = 0x004313E5;
 
+// Map scroll speed & unfocused cursor freeze sites (Patch 58.2)
+static constexpr uintptr_t FN_MAP_SCROLL          = 0x004D8E20;
+static constexpr uintptr_t CALL_SCROLL_DRAG       = 0x004D7C3F;
+static constexpr uintptr_t CALL_SCROLL_EDGE       = 0x004D7CDD;
+static constexpr uintptr_t CALL_SCROLL_MOUSEMOVE  = 0x004D8347;
+static constexpr uintptr_t FN_MOUSE_UPDATE        = 0x00581AB0;
+static constexpr uintptr_t ADDR_MOUSE_LOCKED_DRAG = 0x00BD13F0;
+static constexpr uintptr_t CALL_SWCUR_GETPOS      = 0x0057A2AB;
+
 // ============================================================================
 // Configuration
 // ============================================================================
-static int g_cfg_async_present   = 1;
-static int g_cfg_fast_hittest    = 1;
-static int g_cfg_fast_blit       = 1;
-static int g_cfg_fast_list       = 1;
-static int g_cfg_fast_stem       = 1;
-static int g_cfg_fast_stricmp    = 1;
-static int g_cfg_fast_astar_id   = 1;
-static int g_cfg_verify_lists    = 0;
+static int g_cfg_async_present    = 1;
+static int g_cfg_fast_hittest     = 1;
+static int g_cfg_fast_blit        = 1;
+static int g_cfg_fast_list        = 1;
+static int g_cfg_fast_stem        = 1;
+static int g_cfg_fast_stricmp     = 1;
+static int g_cfg_fast_astar_id    = 1;
+static int g_cfg_verify_lists     = 0;
+static int g_cfg_scroll_speed     = 100; // 100 = ~30 tile-steps/sec, 0 = uncapped
+static int g_cfg_freeze_unfocused = 1;   // 1 = freeze cursor & scroll when unfocused
 
 // ============================================================================
 // Low-level x86 patching helpers (fail-safe byte validation)
@@ -340,18 +351,26 @@ static DWORD WINAPI PresentWorkerProc(LPVOID) {
 
         // Composite DH's custom 40x40 cursor sprite onto the 32-bit DIB if active
         if (g_cur_active && g_cur_ready) {
-            POINT pt;
-            if (GetCursorPos(&pt) && ScreenToClient(hwnd, &pt)) {
+            static int s_last_cur_x = -1;
+            static int s_last_cur_y = -1;
+            if (!g_cfg_freeze_unfocused || GetForegroundWindow() == hwnd) {
+                POINT pt;
+                if (GetCursorPos(&pt) && ScreenToClient(hwnd, &pt)) {
+                    s_last_cur_x = pt.x;
+                    s_last_cur_y = pt.y;
+                }
+            }
+            if (s_last_cur_x >= 0 && s_last_cur_y >= 0) {
                 int cw = g_cur_w, ch = g_cur_h;
                 uint16_t ckey = g_cur_key;
                 bool is555 = (g_tb_is555 != 0);
                 for (int cy = 0; cy < ch; ++cy) {
-                    int dy = pt.y + cy;
+                    int dy = s_last_cur_y + cy;
                     if (static_cast<unsigned>(dy) >= static_cast<unsigned>(h)) continue;
                     const uint16_t* srow = g_cur_px + cy * cw;
                     uint32_t* drow = g_dib_bits + dy * w;
                     for (int cx = 0; cx < cw; ++cx) {
-                        int dx = pt.x + cx;
+                        int dx = s_last_cur_x + cx;
                         if (static_cast<unsigned>(dx) >= static_cast<unsigned>(w)) continue;
                         uint16_t p = srow[cx];
                         if (p == ckey) continue;
@@ -1516,20 +1535,130 @@ static __declspec(naked) void AStar_EdgeLookup_Inline() {
 }
 
 // ============================================================================
+// Module UX: Frame-Rate-Independent Map Scroll Speed & Unfocused Cursor Freeze
+// ============================================================================
+typedef uint8_t (__cdecl *FnMapScroll)(int dx, int dy);
+typedef void    (__cdecl *FnMouseUpdate)(void);
+
+static FnMapScroll   g_orig_map_scroll   = reinterpret_cast<FnMapScroll>(FN_MAP_SCROLL);
+static FnMouseUpdate g_orig_mouse_update = nullptr;
+
+static LARGE_INTEGER g_qpc_freq          = {};
+static bool          g_scroll_active     = false;
+static LONGLONG      g_scroll_last_qpc   = 0;
+static LONGLONG      g_scroll_last_nz    = 0;
+static double        g_scroll_accum      = 0.0;
+
+static POINT         g_last_screen_pt    = {};
+static bool          g_has_screen_pt     = false;
+
+static uint8_t __cdecl Hook_MouseMapScroll(int dx, int dy) {
+    if (g_cfg_freeze_unfocused) {
+        HWND hwnd = *reinterpret_cast<HWND*>(ADDR_MAIN_HWND);
+        if (hwnd && GetForegroundWindow() != hwnd) {
+            dx = 0;
+            dy = 0;
+        }
+    }
+
+    if (dx == 0 && dy == 0) {
+        if (g_scroll_active && g_qpc_freq.QuadPart > 0) {
+            LARGE_INTEGER now;
+            QueryPerformanceCounter(&now);
+            double idle_s = static_cast<double>(now.QuadPart - g_scroll_last_nz) /
+                            static_cast<double>(g_qpc_freq.QuadPart);
+            if (idle_s > 0.12) {
+                g_scroll_active = false;
+                g_scroll_accum = 0.0;
+            }
+        }
+        return g_orig_map_scroll(0, 0);
+    }
+
+    if (g_cfg_scroll_speed <= 0) {
+        return g_orig_map_scroll(dx, dy);
+    }
+
+    if (g_qpc_freq.QuadPart == 0) {
+        QueryPerformanceFrequency(&g_qpc_freq);
+    }
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+
+    if (!g_scroll_active) {
+        g_scroll_active = true;
+        g_scroll_last_qpc = now.QuadPart;
+        g_scroll_last_nz = now.QuadPart;
+        g_scroll_accum = 0.0;
+        return g_orig_map_scroll(dx, dy);
+    }
+
+    double steps_per_sec = 30.0 * (static_cast<double>(g_cfg_scroll_speed) / 100.0);
+    if (steps_per_sec < 1.0) steps_per_sec = 1.0;
+    if (steps_per_sec > 500.0) steps_per_sec = 500.0;
+
+    double dt = static_cast<double>(now.QuadPart - g_scroll_last_qpc) /
+                static_cast<double>(g_qpc_freq.QuadPart);
+    if (dt < 0.0) dt = 0.0;
+    if (dt > 0.25) dt = 0.25;
+    g_scroll_last_qpc = now.QuadPart;
+    g_scroll_last_nz = now.QuadPart;
+
+    g_scroll_accum += dt * steps_per_sec;
+    if (g_scroll_accum < 1.0) {
+        return g_orig_map_scroll(0, 0);
+    }
+    int n = static_cast<int>(g_scroll_accum);
+    if (n > 4) n = 4;
+    g_scroll_accum -= static_cast<double>(n);
+    return g_orig_map_scroll(dx * n, dy * n);
+}
+
+static void __cdecl Hook_MouseUpdate() {
+    if (g_cfg_freeze_unfocused) {
+        HWND hwnd = *reinterpret_cast<HWND*>(ADDR_MAIN_HWND);
+        if (hwnd && GetForegroundWindow() != hwnd) {
+            *reinterpret_cast<uint8_t*>(ADDR_MOUSE_LOCKED_DRAG) = 0;
+            return;
+        }
+    }
+    g_orig_mouse_update();
+}
+
+static BOOL WINAPI Hook_SwCursor_GetCursorPos(LPPOINT lpPoint) {
+    if (!lpPoint) return FALSE;
+    if (g_cfg_freeze_unfocused) {
+        HWND hwnd = *reinterpret_cast<HWND*>(ADDR_MAIN_HWND);
+        if (hwnd && GetForegroundWindow() != hwnd && g_has_screen_pt) {
+            *lpPoint = g_last_screen_pt;
+            return TRUE;
+        }
+    }
+    BOOL ok = GetCursorPos(lpPoint);
+    if (ok) {
+        g_last_screen_pt = *lpPoint;
+        g_has_screen_pt = true;
+    }
+    return ok;
+}
+
+// ============================================================================
 // Initialization & Shutdown
 // ============================================================================
 static volatile LONG g_initialized = 0;
 
 static void ReadConfig() {
     const char* ini = reinterpret_cast<const char*>(ADDR_INI_PATH);
-    g_cfg_async_present = GetPrivateProfileIntA("Engine", "EnableAsyncPresent", 1, ini);
-    g_cfg_fast_hittest  = GetPrivateProfileIntA("Engine", "EnableFastHitTest", 1, ini);
-    g_cfg_fast_blit     = GetPrivateProfileIntA("Engine", "EnableFastSpriteBlit", 1, ini);
-    g_cfg_fast_list     = GetPrivateProfileIntA("Engine", "EnableFastListLookup", 1, ini);
-    g_cfg_fast_stem     = GetPrivateProfileIntA("Engine", "EnableFastStemGraph", 1, ini);
-    g_cfg_fast_stricmp  = GetPrivateProfileIntA("Engine", "EnableFastStricmpAndNames", 1, ini);
-    g_cfg_fast_astar_id = GetPrivateProfileIntA("Engine", "EnableFastAStarAndIdHash", 1, ini);
-    g_cfg_verify_lists  = GetPrivateProfileIntA("Engine", "VerifyShadowLists", 0, ini);
+    g_cfg_async_present    = GetPrivateProfileIntA("Engine", "EnableAsyncPresent", 1, ini);
+    g_cfg_fast_hittest     = GetPrivateProfileIntA("Engine", "EnableFastHitTest", 1, ini);
+    g_cfg_fast_blit        = GetPrivateProfileIntA("Engine", "EnableFastSpriteBlit", 1, ini);
+    g_cfg_fast_list        = GetPrivateProfileIntA("Engine", "EnableFastListLookup", 1, ini);
+    g_cfg_fast_stem        = GetPrivateProfileIntA("Engine", "EnableFastStemGraph", 1, ini);
+    g_cfg_fast_stricmp     = GetPrivateProfileIntA("Engine", "EnableFastStricmpAndNames", 1, ini);
+    g_cfg_fast_astar_id    = GetPrivateProfileIntA("Engine", "EnableFastAStarAndIdHash", 1, ini);
+    g_cfg_verify_lists     = GetPrivateProfileIntA("Engine", "VerifyShadowLists", 0, ini);
+    g_cfg_scroll_speed     = GetPrivateProfileIntA("Engine", "MouseMapScrollSpeed", 100, ini);
+    g_cfg_freeze_unfocused = GetPrivateProfileIntA("Engine", "FreezeCursorWhenUnfocused", 1, ini);
 }
 
 extern "C" void __cdecl DHPerf_Init() {
@@ -1684,6 +1813,38 @@ extern "C" void __cdecl DHPerf_Init() {
             InstallJmp(ADDR_ASTAR_SIFTUP2, reinterpret_cast<void*>(AStar_SiftUp2_Inline), 5);
         if (MatchBytes(ADDR_ASTAR_EDGE_LOOKUP, sig_el, sizeof(sig_el)))
             InstallJmp(ADDR_ASTAR_EDGE_LOOKUP, reinterpret_cast<void*>(AStar_EdgeLookup_Inline), 6);
+    }
+
+    // UX: Frame-rate-independent map scroll speed (always hooked when > 0 or FreezeCursorWhenUnfocused == 1)
+    if (g_cfg_scroll_speed > 0 || g_cfg_freeze_unfocused) {
+        static const uint8_t sig_s1[] = { 0xE8, 0xDC, 0x11, 0x00, 0x00 };
+        static const uint8_t sig_s2[] = { 0xE8, 0x3E, 0x11, 0x00, 0x00 };
+        static const uint8_t sig_s3[] = { 0xE8, 0xD4, 0x0A, 0x00, 0x00 };
+        if (MatchBytes(CALL_SCROLL_DRAG, sig_s1, sizeof(sig_s1)))
+            InstallCall(CALL_SCROLL_DRAG, reinterpret_cast<void*>(Hook_MouseMapScroll));
+        if (MatchBytes(CALL_SCROLL_EDGE, sig_s2, sizeof(sig_s2)))
+            InstallCall(CALL_SCROLL_EDGE, reinterpret_cast<void*>(Hook_MouseMapScroll));
+        if (MatchBytes(CALL_SCROLL_MOUSEMOVE, sig_s3, sizeof(sig_s3)))
+            InstallCall(CALL_SCROLL_MOUSEMOVE, reinterpret_cast<void*>(Hook_MouseMapScroll));
+    }
+
+    // UX: Freeze in-game cursor when DH window is unfocused
+    if (g_cfg_freeze_unfocused) {
+        static const uint8_t sig_mu[] = { 0x64, 0xA1, 0x00, 0x00, 0x00, 0x00 };
+        InstallJmpHookChecked(FN_MOUSE_UPDATE, sig_mu, sizeof(sig_mu),
+                              reinterpret_cast<void*>(Hook_MouseUpdate),
+                              reinterpret_cast<void**>(&g_orig_mouse_update));
+
+        static const uint8_t sig_gcp[] = { 0xFF, 0x15, 0x34, 0x32, 0x7E, 0x00 };
+        if (MatchBytes(CALL_SWCUR_GETPOS, sig_gcp, sizeof(sig_gcp))) {
+            uint8_t patch[6];
+            patch[0] = 0xE8;
+            int32_t rel = static_cast<int32_t>(
+                reinterpret_cast<uintptr_t>(Hook_SwCursor_GetCursorPos) - (CALL_SWCUR_GETPOS + 5));
+            memcpy(patch + 1, &rel, 4);
+            patch[5] = 0x90;
+            WriteBytes(CALL_SWCUR_GETPOS, patch, sizeof(patch));
+        }
     }
 }
 

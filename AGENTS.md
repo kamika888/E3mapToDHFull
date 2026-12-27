@@ -19,6 +19,7 @@ When working on this project, do not assume that conventional programming-langua
 * When modifying an existing feature, first identify how the existing feature works and which files control it.
 * Prefer existing working examples within this project over generic knowledge about Hearts of Iron II, Darkest Hour, or other Paradox games.
 * All scenario, event, and localization files MUST be saved in `Latin-1` (`cp1252`) encoding.
+* When game restart is needed in order to apply a binary patch or a similar update, always proceed, even if the game is opened with debbuger (use MCP call).
 
 
 ## Understanding the Project

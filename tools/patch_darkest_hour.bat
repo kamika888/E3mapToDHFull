@@ -2871,6 +2871,12 @@ GameVersion = 1
             if ($engBody -notmatch '(?im)^[ \t]*EnablePerfDll[ \t]*=') {
                 $engAdd += "`r`n; Optional zero-dependency dh_perf.dll sidecar (Patch 58, 1 = enabled if DLL present, 0 = disabled)`r`nEnablePerfDll = 1`r`n"
             }
+            if ($engBody -notmatch '(?im)^[ \t]*MouseMapScrollSpeed[ \t]*=') {
+                $engAdd += "`r`n; Frame-rate-independent mouse/edge map scroll speed (Patch 58, 100 = normal ~30 tile-steps/sec, 0 = uncapped)`r`nMouseMapScrollSpeed = 100`r`n"
+            }
+            if ($engBody -notmatch '(?im)^[ \t]*FreezeCursorWhenUnfocused[ \t]*=') {
+                $engAdd += "`r`n; Freeze in-game cursor & stop edge-scrolling when window is unfocused (Patch 58, 1 = enabled, 0 = vanilla)`r`nFreezeCursorWhenUnfocused = 1`r`n"
+            }
             if ($engAdd -ne "") {
                 $curIniText = [System.IO.File]::ReadAllText($dstIni, [System.Text.Encoding]::GetEncoding("ISO-8859-1"))
                 $engHeader2 = [regex]::Match($curIniText, '(?im)^[ \t]*\[Engine\][ \t]*\r?$')
