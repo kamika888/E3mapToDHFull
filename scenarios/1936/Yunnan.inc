@@ -30,7 +30,7 @@ country =
      free_market       = 1
      professional_army = 5 
      defense_lobby     = 4 
-     interventionism   = 5 
+     interventionism   = 3 
   }
   free = { 
 	ic = 2 

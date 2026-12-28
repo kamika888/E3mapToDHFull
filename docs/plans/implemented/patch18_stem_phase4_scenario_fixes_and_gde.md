@@ -71,3 +71,19 @@ Following live testing across the **Bialystok/Grodno (`SOV`)**, **Spanish Civil 
   - Stage 4 of `.hlp_push_div_eff_str_eax` (also reached by unscaled `ecx == 0` idle enemy strength calls) clamps `GDE` to `[0.05, 5.0]` and multiplies division strength by:
     $$\text{GDEFactor} = \left(\frac{\text{GDE}}{0.80}\right)^{\text{GDEWeight}}$$
   - At `GDEWeight = 1.0`, ratios are exact linear GDE ratios; at `GDEWeight = 0.0`, scaling is disabled; default **`GDEWeight = 0.60`** in `db/mod_settings.ini` (`tbl_FrontAIFloatConfigs`, 24 entries).
+
+### 2.5 Evacuation Hash-Table Tombstone Exhaustion Fix (`0x00DD01BA -> 0x00DD3ED0`)
+- **Root Cause**:
+  - STEM stores persistent evacuation orders in a fixed 4,096-slot open-addressing hash table at `g_pGraphTable + 0x34000..+0x3BFFF` (`{uint32 unit_id, uint16 unit_type, uint16 dest_prov}`).
+  - Clearing an evacuation (`0x00DD0428`, `0x00DD0469`, `0x00DD080B`, `0x00DD12B7`) only zeroed `dest_prov` (`[slot + 6] = 0`) without freeing `unit_id` (`[slot + 0]`) or compacting dead entries.
+  - Over ~4.7 game years without a save reload (reloads zero the table in `Cave_PostLoadInit`), newly created/split armies accumulated until zero empty slots remained. In the frozen **September 25, 1940, 06:00** session (`32 KB` live dump), the table contained **28 active entries**, **4,068 dead tombstones** (`dest_prov == 0`), and **0 empty slots**, causing the unbounded linear-probe loop at `0x00DD01CE..0x00DD01E7` to hang forever on lookup miss for army `(0x0005637C, 0x1268)`.
+- **Fix (Self-Contained Inside `$PATCH18_CHUNKS[0]`, Generator: `scw_tuning/scripts/patch_p18_evac_hash_fix.py`)**:
+  - Replaced `0x00DD01BA..0x00DD01ED` (`52 B`) with `jmp 0x00DD3ED0` (`5 B`), `nop` (`1 B`), 8-byte zeroed `g_DummyEvacSlot` at **`0x00DD01C0..0x00DD01C7`**, and `38 B` of NOP padding.
+  - Installed `Cave_STEM_FindEvacSlot_Safe` (`299 / 304 B`, `111` insns, `0` OOB branches) at **`0x00DD3ED0..0x00DD3FFA`** (exact ABI preserved across all 10 callers: `eax = unit_id`, `dx = unit_type`, returns `eax = slot*`; preserves `ebx, esi, edi, ebp, esp, edx`):
+    1. Bounds linear probing to `4,096` iterations (`esi` countdown).
+    2. Records and reuses the first dead tombstone slot (`dest_prov == 0`) on miss.
+    3. Triggers a zero-extra-memory 3-pass in-place rehash/compaction (Pass 1 zeroes empty/tombstone slots; Pass 2 rehashes active entries using bit 15 `0x8000` of `dest_prov` / bit 31 of `[slot + 4]` as placed mark; Pass 3 strips bit 15) whenever a lookup probes `> 64` slots (`esi < 4032`) or exhausts all `4,096` slots, keeping lookups $O(1)$ across multi-year campaigns.
+    4. Returns zeroed `g_DummyEvacSlot` (`0x00DD01C0`) if `g_pGraphTable == 0` or if all `4,096` slots remain simultaneously active after compaction.
+- **Verification**:
+  - All 6 simulation tests passed (including the live 1940 dump: 28 active entries preserved verbatim, 0 tombstones left, `post-compact probes = 1`; 4,096 tombstones; 4,095 active + 1 tombstone; 4,096 all active & NULL `g_pGraphTable`; wraparound chain `4094 -> 4095 -> 0`; 10,000 sequential insert/clear/lookup cycles with `compactions = 2`, `max_post_probes = 1`).
+  - Applied and verified via `tools/patch_darkest_hour.bat -Apply -Auto` and `-Verify` (Patches 1–61 exit `0`; `Darkest Hour.exe == Darkest Hour_modified.exe`, `SHA256 = A2C36A2812E2DB9C74A492ADBBC607E6F487A21F26A8311062CA3234A244324D`).

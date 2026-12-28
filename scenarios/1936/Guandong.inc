@@ -196,7 +196,7 @@ country =
      free_market       = 1
      professional_army = 5 
      defense_lobby     = 5 
-     interventionism   = 6 #Military Academy 
+     interventionism   = 4 #Military Academy 
   }
 
 	# Guangdong 1936

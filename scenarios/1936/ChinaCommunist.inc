@@ -237,7 +237,7 @@ blueprints = {
      freedom           = 2 
      professional_army = 5 
      defense_lobby     = 8
-     interventionism   = 4
+     interventionism   = 3
   }
    headofstate            = {  type = 9 id = 260848  } 
    headofgovernment       = {  type = 9 id = 260858  } 

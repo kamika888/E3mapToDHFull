@@ -197,7 +197,7 @@ country =
      free_market       = 1
      professional_army = 5 
      defense_lobby     = 4 
-     interventionism   = 5 
+     interventionism   = 3 
   }
    landunit = 
    {  location = 1207 # Hohhot 

@@ -196,7 +196,7 @@ country =
      free_market       = 1
      professional_army = 5 
      defense_lobby     = 7 
-     interventionism   = 5 
+     interventionism   = 3 
   }
    # Xikang
    # http://forum.paradoxplaza.com/forum/showthread.php?687389-OOB-and-information-of-China-for-moders&p=15451250&viewfull=1#post15451250

@@ -8943,7 +8943,6 @@ event = {
 }
 
 #Start buildup for the pacific war
-#need to stop coastal invasions at this point, because any new invasion force would quickly get drawn down to bare minimum and become vulnerable
 
 event = {
 	id = 2401310
@@ -8988,14 +8987,79 @@ event = {
 
 	action = {
 		command = { type = ai 				which = "nations\JAP_prep.ai" }
-		command = { type = ai				which = "invasionNo.ai" }
+		#command = { type = ai				which = "invasionNo.ai" }
 		command = { type = local_setflag	which = warPrep }
 		command = { type = local_setflag	which = strict_front_release }
 		
-		command = { type = remove_units which = all where = -3 when = 0 value = 3086 } #just in case
+		command = { type = remove_units which = all where = CHI when = 0 value = 3086 } #just in case
+		command = { type = remove_units which = all where = REB when = 0 value = 3086 } #just in case
 		command = { trigger = { NOT = { control = { province = 3086 } } } type = secedeprovince	which = JAP value = 3086 when = 2 } #just in case
 		
 		command = { type = auto_trade which = oil when = stockpile value = 1 }
+	}
+}
+
+
+event = {
+	id = 2401332
+	random = no 
+	country = JAP
+	persistent = yes
+	
+	trigger = {	
+		local_flag = AllInit
+		ai = yes
+		local_flag = warPrep
+		NOT = { local_flag = warPrep2 }
+		flag = { which = japChi when = 1 value = 45  }
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 15
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		#withdraw more troops from china
+		command = { type = local_setflag 	which = warPrep2 }
+		command = { type = ai which = "nations\JAP_prep2.ai" }
+
+		#Necessary AI cheat - even with AsiaPassive and reduced max_front_ratios, Japan may still be prone to occupying much more of China than it really needs to
+		#It can also be baited by the player into taking even more useless land and overextending itself.
+		#It is next to impossible to prevent this since AI can't be told to stop at an arbitrary line.
+		command = { type = extra_tc			value =   30 }
+		command = { type = free_supplies	value =   30 }
+	}
+}
+
+event = {
+	id = 2401333
+	random = no 
+	country = JAP
+	persistent = yes
+	
+	trigger = {	
+		local_flag = AllInit
+		ai = yes
+		local_flag = warPrep
+		local_flag = warPrep2
+		NOT = { flag = { which = japChi when = 1 value = 45 } }
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 15
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		#commit more troops to china
+		command = { type = local_clrflag 	which = warPrep2 }
+		command = { type = ai  which = "nations\JAP_prep.ai" }
+		
+		command = { type = extra_tc			value =  -30 }
+		command = { type = free_supplies	value =  -30 }
 	}
 }
 
@@ -9213,68 +9277,6 @@ event = {
 	}
 }
 
-event = {
-	id = 2401332
-	random = no 
-	country = JAP
-	persistent = yes
-	
-	trigger = {	
-		local_flag = AllInit
-		ai = yes
-		local_flag = warPrep
-		NOT = { local_flag = warPrep2 }
-		flag = { which = japChi when = 1 value = 45  }
-	}
-
-	name = "AI_EVENT"
-	
-	date = { day = 1 month = january year = 1936 }
-	offset = 15
-	deathdate = { day = 29 month = december year = 1963 }
-
-	action = {
-		#withdraw more troops from china
-		command = { type = local_setflag 	which = warPrep2 }
-		command = { type = ai which = "nations\JAP_prep2.ai" }
-
-		#Necessary AI cheat - even with AsiaPassive and reduced max_front_ratios, Japan may still be prone to occupying much more of China than it really needs to
-		#It can also be baited by the player into taking even more useless land and overextending itself.
-		#It is next to impossible to prevent this since AI can't be told to stop at an arbitrary line.
-		command = { type = extra_tc			value =   30 }
-		command = { type = free_supplies	value =   30 }
-	}
-}
-
-event = {
-	id = 2401333
-	random = no 
-	country = JAP
-	persistent = yes
-	
-	trigger = {	
-		local_flag = AllInit
-		ai = yes
-		local_flag = warPrep
-		local_flag = warPrep2
-		NOT = { flag = { which = japChi when = 1 value = 45 } }
-	}
-
-	name = "AI_EVENT"
-	
-	date = { day = 1 month = january year = 1936 }
-	offset = 15
-	deathdate = { day = 29 month = december year = 1963 }
-
-	action = {
-		#commit more troops to china
-		command = { type = local_clrflag 	which = warPrep2 }
-		command = { type = ai  which = "nations\JAP_prep.ai" }
-		
-		command = { type = extra_tc			value =  -30 }
-		command = { type = free_supplies	value =  -30 }
-	}
-}
 
 #one-time helper if japan is struggling to accumulate enough troops for the pacific war
 

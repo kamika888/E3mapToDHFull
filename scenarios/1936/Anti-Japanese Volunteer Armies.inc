@@ -207,7 +207,7 @@ country =
      free_market       = 1
      professional_army = 9 
      defense_lobby     = 9 
-     interventionism   = 5 
+     interventionism   = 3 
   }
 	landunit = 
 	{  
