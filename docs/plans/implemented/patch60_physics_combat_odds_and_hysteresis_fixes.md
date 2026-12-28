@@ -1,13 +1,13 @@
-# Patch 60 — Physics-Based Combat Odds, CalcOdds Crutch Bypass & Hysteresis Fixes
+# Patch 60 â€” Physics-Based Combat Odds, CalcOdds Crutch Bypass & Hysteresis Fixes
 
 ## Overview
-Patch 60 fixes the root cause behind Communist China (`CHC`) launching repeated suicide attacks (often 1 division vs 4–13 defenders) and cancelling them in 0–5 hours on mountain provinces such as `5572` and `1269`, while preserving full backwards compatibility with legacy binaries by keeping `ai/default.ai` untouched and gating every behavior behind `[FrontAI]` INI toggles in `db/mod_settings.ini`.
+Patch 60 fixes the root cause behind Communist China (`CHC`) launching repeated suicide attacks (often 1 division vs 4â€“13 defenders) and cancelling them in 0â€“5 hours on mountain provinces such as `5572` and `1269`, while preserving full backwards compatibility with legacy binaries by keeping `ai/default.ai` untouched and gating every behavior behind `[FrontAI]` INI toggles in `db/mod_settings.ini`.
 
 ## Root Causes Diagnosed
 1. **Linear combat-strength distortion in `CDivision::GetCombatStrength` (`0x005005b0`):**
    - Vanilla computed strength linearly as `org * E * GDE * (100 - vuln) / 100`.
-   - Doubling division count `N` scales Lanchester combat power as `N²` (`sqrt` ? `N`), whereas doubling efficiency `E` scales firepower linearly without doubling ORG pool (`sqrt` ? `sqrt(E)`). A single CHC division with `+518%` mountain attack (`~5.5×–6.2×` efficiency) was estimated as stronger than 4–6 defenders, tripping `max_attack_odds = 2.00` early-stop after 1 division.
-   - Linear `* GDE` overstated CHC (`0.59`) vs CHI (`0.29`) as `2.03×` instead of actual hit-avoid survivability (`1.28×–1.58×`).
+   - Doubling division count `N` scales Lanchester combat power as `NÂ²` (`sqrt` ? `N`), whereas doubling efficiency `E` scales firepower linearly without doubling ORG pool (`sqrt` ? `sqrt(E)`). A single CHC division with `+518%` mountain attack (`~5.5Ã—â€“6.2Ã—` efficiency) was estimated as stronger than 4â€“6 defenders, tripping `max_attack_odds = 2.00` early-stop after 1 division.
+   - Linear `* GDE` overstated CHC (`0.59`) vs CHI (`0.29`) as `2.03Ã—` instead of actual hit-avoid survivability (`1.28Ã—â€“1.58Ã—`).
    - `(100 - vuln) / 100` erroneously docked firepower; actual combat (`FUN_004ff540`) uses `def`/`tough` only to set the vulnerable-shot threshold `V = vuln / E`.
    - Unit hardness (`softness` at `CDivision + 0x2D4`, `0..100`) was omitted from survivability.
 2. **Out-of-supply / multi-front launch-odds threshold inversion (`FUN_006860f0` @ `0x00686B64`):**
@@ -16,13 +16,13 @@ Patch 60 fixes the root cause behind Communist China (`CHC`) launching repeated 
    - Calling `Cave_P54_Loop1SupportAtt` (`0x00DEBB3F`) with `bCheckOrg = 1` triggered abrupt mid-combat strength drops even though Loop 1 already has a dedicated `avg_org_ratio < 0.20` retreat check.
 
 ## Implementation
-- Generator: [gen_patch60.py](../../../scw_tuning/scripts/gen_patch60.py) (`432` instructions, `1544 B` code, `132 B` data, `245 B` strings, `0` misaligned targets)
+- Generator: [gen_patch60.py](../../../scw_tuning/scripts/gen_patch60.py) (`460` instructions, `1678 B` code, `132 B` data, `245 B` strings, `0` misaligned targets)
 - `.mod` layout (free zeroed space after Patch 59, no PE resize):
   - `Data_P60` @ `0x00DF4400` (`fo 0x004AF400`, 132 bytes)
   - `Str_P60` @ `0x00DF4500` (`fo 0x004AF500`, 245 bytes)
-  - `Code_P60` @ `0x00DF4800..0x00DF4E08` (`fo 0x004AF800`, 1544 bytes)
-- Verified binary SHA256 (`Darkest Hour.exe` == `Darkest Hour_modified.exe`): `C7C6776A9E81DCED571F11E064C7ADC27D03E72C9CBC45FD870F971E63A97B48`
-- Patcher SHA256 (`tools/patch_darkest_hour.bat` == game-root copy): `EB9680B416C2579F7A9220897F53C866F0F9CEB4D786B1D805244CD7EF849107`
+  - `Code_P60` @ `0x00DF4800..0x00DF4E8E` (`fo 0x004AF800`, 1678 bytes)
+- Verified binary SHA256 (`Darkest Hour.exe` == `Darkest Hour_modified.exe`): `C5E7185EBD280A6685C28F0C2939911B8B49EDC69BF5B5427343448FCA64AF49`
+- Patcher SHA256 (`tools/patch_darkest_hour.bat` == game-root copy): `BC8D2B2814DD293967ED87A28A26585F795235062ACE68443719E06379C6F46D`
 
 ### Hooks
 | Hook | VA | Bytes | Effect |
@@ -35,6 +35,8 @@ Patch 60 fixes the root cause behind Communist China (`CHC`) launching repeated 
 | `Hook_P60_ClampLaunchOdds` | `0x00686B64` | 12 | Clamps `[ebp-0x64] >= [ebx+0x80] + LaunchOddsWithdrawMargin` |
 | `Hook_P60_Loop1NoOrgCliff` | `0x006856BB` | 5 | Overrides pushed `bCheckOrg` (`1 ? 0`) into `Cave_P54_Loop1SupportAtt` |
 | `Hook_P60_AttackMinStrGate` | `0x00688F4A` | 7 | Inside `SelectBestAttackingArmy` (`FUN_00688E30`), requires `avg(cur_str / max_str) >= AttackMinStrRatio` with 6 anti-deadlock safety valves |
+| `Hook_P60_FilterLoop1` | `0x00DDA070` | 7 | Patch 45 C1 override (domestic frontline tile): protects `tag == 1` only on reload/SR (`[esi+0x1F4] == 0`) or active reserves (`mission == 6`); live non-reserve border corps fall through to Patch 31 (`0x00DD8C50`) |
+| `Hook_P60_FilterAllied` | `0x00DDA100` | 7 | Patch 45 C4 override (allied frontline tile): same handoff logic falling through to Patch 31/24 (`0x00DD8C80`) |
 
 ### Understrength Attack Gate Safety Valves (`Hook_P60_AttackMinStrGate`)
 Vanilla `FUN_00688E30` checked only `avg_org_ratio >= 0.66` (or `0.20` for empty provinces / multi-front pockets) and had zero strength-readiness check, letting `25%`-strength full-ORG divisions attack endlessly and halt reinforcements. `Hook_P60_AttackMinStrGate` leaves defense strength untouched and includes 6 anti-deadlock valves:
@@ -70,7 +72,7 @@ return   = sqrt(HP * ATK * E * str_eff / p_hit)
 | `LaunchOddsWithdrawMargin` | `0.10` | Safety margin above `withdraw_odds` (clamped `[0.0, 10.0]`) |
 | `DisableLoop1OrgCliff` | `1` | Pass `bCheckOrg = 0` to `Cave_P54_Loop1SupportAtt` |
 | `AttackMinStrRatio` | `0.65` | Min `avg(cur_str / max_str)` for offensive army selection (`0.0` disables) |
-| `AttackMinStrRelaxedRatio` | `0.20` | Relaxed min strength ratio when safety valves 3–5 trigger |
+| `AttackMinStrRelaxedRatio` | `0.20` | Relaxed min strength ratio when safety valves 3â€“5 trigger |
 | `AttackMinStrMinManpower` | `5.0` | Owner manpower threshold below which valve 5 relaxes strength gate |
 | `AttackEffScale` | `1.00` | Optional multiplier on attacker efficiency `E` in `Cave_P60_DivStrPhysics` (clamped `[0.25, 2.0]`) |
 
@@ -84,13 +86,13 @@ To gently dampen marginal attacks that run into instant-join support defense:
 ## Verification Results
 
 ### 1. CHC 3-Way A/B (`AutoSave_Argentina_1936_February_1.eug` ? June 1, 1936, as Argentina)
-| Config | `CHC ? ALL` n | Win % | 0–1h % | 0–5h % | Med dur | `5572` (w / 0–1h) | `1269` (w / 0–1h) | `ALL ? CHC` n |
+| Config | `CHC ? ALL` n | Win % | 0â€“1h % | 0â€“5h % | Med dur | `5572` (w / 0â€“1h) | `1269` (w / 0â€“1h) | `ALL ? CHC` n |
 |---|---:|---:|---:|---:|---:|---|---|---:|
 | `baseline_p60_off` (all `0`) | 231 | 3.5% | 31.2% | 68.8% | 3.0h | 76 (0 / 21) | 2 (2 / 0) | 14 |
-| `post_p60_saves` (`bypass=1`) | 87 | 25.3% | 17.2% | 40.2% | 9.0h | 0 (—) | 7 (3 / 0) | 89 |
+| `post_p60_saves` (`bypass=1`) | 87 | 25.3% | 17.2% | 40.2% | 9.0h | 0 (â€”) | 7 (3 / 0) | 89 |
 | **`p60_keep_crutch` (`bypass=0`, FINAL)** | **76** | **14.5%** | **13.2%** | **28.9%** | **19.0h** | **12 (2 / 2)** | **27 (8 / 0)** | **95** |
 
-- Fixing linear `* GDE` (`2.03×` ? `1.28×–1.58×`) and linear `E` also stopped CHI from being artificially terrified of CHC (`ALL ? CHC`: `14 ? 89–95`).
+- Fixing linear `* GDE` (`2.03Ã—` ? `1.28Ã—â€“1.58Ã—`) and linear `E` also stopped CHI from being artificially terrified of CHC (`ALL ? CHC`: `14 ? 89â€“95`).
 
 ### 2. SCW Benchmark (`Jul 1936 ? Sep 1939`, 0 crashes / 0 `savedebug.txt` errors)
 | Batch / Run | Score | Winner / End | Flips/yr | PingPong/yr | Transit % | SD/Res % | FrontDigIn | EmptyFront % | Relocs/DivYr |
@@ -103,15 +105,15 @@ To gently dampen marginal attacks that run into instant-join support defense:
 | **`iter_32_p60_keep_crutch_r1` (FINAL)** | **98.80** | **SPA / 1939_04** | 40.12 | 13.88 | 13.51% | 5.44% | 5.79 | 6.51% | 4.31 |
 | **`iter_32_p60_keep_crutch_r2` (FINAL)** | **96.05** | **SPA / 1939_03** | 46.45 | 18.97 | 16.14% | 4.95% | 6.19 | 6.28% | 4.73 |
 
-- **`iter_32_p60_keep_crutch` mean score: `97.42 / 100`** (`2/2 SPA` in historical window `1939_03–1939_04`), vs `94.48` for `iter_28` and `88.15` for `iter_31`.
+- **`iter_32_p60_keep_crutch` mean score: `97.42 / 100`** (`2/2 SPA` in historical window `1939_03â€“1939_04`), vs `94.48` for `iter_28` and `88.15` for `iter_31`.
 - Combat duration breakdown (`combat_duration.csv`, 2 runs):
-  - `SPA ? SPR` (`iter_32` vs `iter_28`): `~408/run` vs `~624/run`, win% **`39.3%`** vs `25.1%`, `0–1h` **`13.5%`** vs `22.6%`, median **`33.0h`** vs `12.7h`.
-  - `SPR ? SPA` (`iter_32` vs `iter_28`): `~556/run` vs `~260/run`, win% **`10.5%`** vs `20.2%`, `0–1h` **`28.4%`** vs `32.8%`, median **`4.0h`** vs `2.7h`.
-  - `JAP ? CHI`: win% `47.5%`, `0–1h` `16.4%`, median `23.0h`.
-  - `JAP ? CHC`: win% `63.3%`, `0–1h` `11.2%`, median `50.0h`.
+  - `SPA ? SPR` (`iter_32` vs `iter_28`): `~408/run` vs `~624/run`, win% **`39.3%`** vs `25.1%`, `0â€“1h` **`13.5%`** vs `22.6%`, median **`33.0h`** vs `12.7h`.
+  - `SPR ? SPA` (`iter_32` vs `iter_28`): `~556/run` vs `~260/run`, win% **`10.5%`** vs `20.2%`, `0â€“1h` **`28.4%`** vs `32.8%`, median **`4.0h`** vs `2.7h`.
+  - `JAP ? CHI`: win% `47.5%`, `0â€“1h` `16.4%`, median `23.0h`.
+  - `JAP ? CHC`: win% `63.3%`, `0â€“1h` `11.2%`, median `50.0h`.
 
 ## Decision & Open Follow-Up
-- **Chosen defaults:** `BypassCalcOddsTerrainCrutch = 0` and `BypassCalcOddsWeatherCrutch = 0` (kept toggleable in `db/mod_settings.ini`). `iter_32` beat `iter_31` on both SCW score (`97.42` vs `88.15`) and CHC combat quality (`13.2%` `0–1h` / `28.9%` `0–5h` / `19.0h` median, with real `5572` and `1269` wins).
-- **Known tradeoff:** Under `PhysicsBasedCombatOdds = 1`, `SPR ? SPA` launches `~2.1×` more attacks than pre-Patch 60, raising SCW `PingPong/yr` (`~16.4` vs `~5.9`), `Transit%` (`~14.8%` vs `~7.3%`), and lowering `FrontDigIn` (`~6.0` vs `~18.3`). If desired in a follow-up, natural physics refinements to test are:
+- **Chosen defaults:** `BypassCalcOddsTerrainCrutch = 0` and `BypassCalcOddsWeatherCrutch = 0` (kept toggleable in `db/mod_settings.ini`). `iter_32` beat `iter_31` on both SCW score (`97.42` vs `88.15`) and CHC combat quality (`13.2%` `0â€“1h` / `28.9%` `0â€“5h` / `19.0h` median, with real `5572` and `1269` wins).
+- **Known tradeoff:** Under `PhysicsBasedCombatOdds = 1`, `SPR ? SPA` launches `~2.1Ã—` more attacks than pre-Patch 60, raising SCW `PingPong/yr` (`~16.4` vs `~5.9`), `Transit%` (`~14.8%` vs `~7.3%`), and lowering `FrontDigIn` (`~6.0` vs `~18.3`). If desired in a follow-up, natural physics refinements to test are:
   - Accounting for DH's asymmetric night penalty (`-80%` attacker vs `-50%` defender) when evaluating odds.
-  - Checking whether `sqrt` compresses `1.5×–2×` force ratios enough to make `SPR` militias overestimate attacks against entrenched `SPA` infantry.
+  - Checking whether `sqrt` compresses `1.5Ã—â€“2Ã—` force ratios enough to make `SPR` militias overestimate attacks against entrenched `SPA` infantry.

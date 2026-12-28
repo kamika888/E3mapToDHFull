@@ -5058,7 +5058,7 @@ province = {
 
 province = { 
 	id = 5583
-	supplypool = 100
+	supplypool = 20
 	oilpool = 10
 }
 

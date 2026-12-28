@@ -91,6 +91,12 @@ static constexpr uintptr_t FN_MOUSE_UPDATE        = 0x00581AB0;
 static constexpr uintptr_t ADDR_MOUSE_LOCKED_DRAG = 0x00BD13F0;
 static constexpr uintptr_t CALL_SWCUR_GETPOS      = 0x0057A2AB;
 
+// Map renderer globals used to guard ScrollMapSurface 1-tile/frame invariant (Patch 58.2b)
+static constexpr uintptr_t ADDR_MAP_DIRTY_FLAG    = 0x008477B0; // uint8_t G_MAP_DIRTY_FLAG
+static constexpr uintptr_t ADDR_MAP_PREV_X        = 0x008479F8; // int32_t prev_cam_x
+static constexpr uintptr_t ADDR_MAP_PREV_Y        = 0x008479FC; // int32_t prev_cam_y
+static constexpr int32_t   MAP_WORLD_WIDTH        = 0x7500;     // 29952 px (0x004E0144)
+
 // ============================================================================
 // Configuration
 // ============================================================================
@@ -1552,6 +1558,23 @@ static double        g_scroll_accum      = 0.0;
 static POINT         g_last_screen_pt    = {};
 static bool          g_has_screen_pt     = false;
 
+static void EnsureScrollSurfaceValid() {
+    int32_t cam_x  = *reinterpret_cast<int32_t*>(ADDR_MAP_CAM_X);
+    int32_t cam_y  = *reinterpret_cast<int32_t*>(ADDR_MAP_CAM_Y);
+    int32_t prev_x = *reinterpret_cast<int32_t*>(ADDR_MAP_PREV_X);
+    int32_t prev_y = *reinterpret_cast<int32_t*>(ADDR_MAP_PREV_Y);
+    int32_t zoom   = *reinterpret_cast<int32_t*>(ADDR_MAP_ZOOM);
+    int32_t dx = cam_x - prev_x;
+    if (dx >  (MAP_WORLD_WIDTH / 2)) dx -= MAP_WORLD_WIDTH;
+    if (dx < -(MAP_WORLD_WIDTH / 2)) dx += MAP_WORLD_WIDTH;
+    int32_t dy = cam_y - prev_y;
+    int32_t sdx = dx >> (zoom & 31);
+    int32_t sdy = dy >> (zoom & 31);
+    if (sdx < -32 || sdx > 32 || sdy < -32 || sdy > 32) {
+        *reinterpret_cast<uint8_t*>(ADDR_MAP_DIRTY_FLAG) = 1;
+    }
+}
+
 static uint8_t __cdecl Hook_MouseMapScroll(int dx, int dy) {
     if (g_cfg_freeze_unfocused) {
         HWND hwnd = *reinterpret_cast<HWND*>(ADDR_MAIN_HWND);
@@ -1576,7 +1599,9 @@ static uint8_t __cdecl Hook_MouseMapScroll(int dx, int dy) {
     }
 
     if (g_cfg_scroll_speed <= 0) {
-        return g_orig_map_scroll(dx, dy);
+        uint8_t r = g_orig_map_scroll(dx, dy);
+        EnsureScrollSurfaceValid();
+        return r;
     }
 
     if (g_qpc_freq.QuadPart == 0) {
@@ -1590,7 +1615,9 @@ static uint8_t __cdecl Hook_MouseMapScroll(int dx, int dy) {
         g_scroll_last_qpc = now.QuadPart;
         g_scroll_last_nz = now.QuadPart;
         g_scroll_accum = 0.0;
-        return g_orig_map_scroll(dx, dy);
+        uint8_t r = g_orig_map_scroll(dx, dy);
+        EnsureScrollSurfaceValid();
+        return r;
     }
 
     double steps_per_sec = 30.0 * (static_cast<double>(g_cfg_scroll_speed) / 100.0);
@@ -1608,10 +1635,13 @@ static uint8_t __cdecl Hook_MouseMapScroll(int dx, int dy) {
     if (g_scroll_accum < 1.0) {
         return g_orig_map_scroll(0, 0);
     }
-    int n = static_cast<int>(g_scroll_accum);
-    if (n > 4) n = 4;
-    g_scroll_accum -= static_cast<double>(n);
-    return g_orig_map_scroll(dx * n, dy * n);
+    // Emit at most 1 tile step per call: ScrollMapSurface (0x004DFE00) hard-clamps
+    // ring-buffer shifts to +/-32 px and MapDrawMain skips dirty fill at >=128 px.
+    g_scroll_accum -= 1.0;
+    if (g_scroll_accum > 1.0) g_scroll_accum = 1.0;
+    uint8_t r = g_orig_map_scroll(dx, dy);
+    EnsureScrollSurfaceValid();
+    return r;
 }
 
 static void __cdecl Hook_MouseUpdate() {
