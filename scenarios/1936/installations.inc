@@ -5058,8 +5058,8 @@ province = {
 
 province = { 
 	id = 5583
-	supplypool = 10
-	oilpool = 2
+	supplypool = 100
+	oilpool = 10
 }
 
 #CHC/U58
