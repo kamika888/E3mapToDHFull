@@ -211,28 +211,28 @@ inventions = { 3000027 }
      Division = 
      {  id       = {  type = 32000 id = 2  } 
        name     = "P‰‰maja" 
-	   strength   = 10
+	   strength   = 80
        type     = hq 
        model    = 2 
       } 
      Division = 
      {  id            = {  type = 32000 id = 3  } 
        name          = "Ratsuv‰enprikatii" 
-	   strength   = 20
+	   strength   = 50
        type          = cavalry
        model         = 8 
       } 
      Division = 
      {  id            = {  type = 32000 id = 4  } 
        name          = "6. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type          = infantry 
        model         = 7 
       } 
      Division = 
      {  id            = {  type = 32000 id = 5  } 
        name          = "9. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type          = infantry 
        model         = 7 
        extra = anti_air 
@@ -241,14 +241,14 @@ inventions = { 3000027 }
      Division = 
      {  id            = {  type = 32000 id = 6  } 
        name          = "14. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type          = infantry 
        model         = 6 
       } 
      Division = 
      {  id            = {  type = 32000 id = 7  } 
        name          = "17. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type          = infantry 
        model         = 6 
        extra = anti_air 
@@ -262,7 +262,7 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 9  } 
        name  = "1. Divisioona" 
-	   strength   = 35
+	   strength   = 75
        type  = infantry 
        model = 8 
        extra = artillery 
@@ -271,7 +271,7 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 10  } 
        name  = "2. Divisioona" 
-	   strength   = 35
+	   strength   = 75
        type  = infantry 
        model = 8
        extra = anti_air 
@@ -280,7 +280,7 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 11  } 
        name  = "3. Divisioona" 
-	   strength   = 30
+	   strength   = 70
        type  = bergsjaeger 
        model = 6
        extra = anti_air 
@@ -294,28 +294,28 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 13  } 
        name  = "4. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = infantry 
        model = 7
       } 
      Division = 
      {  id    = {  type = 32000 id = 14  } 
        name  = "5. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = infantry 
        model = 7
       } 
      Division = 
      {  id    = {  type = 32000 id = 15  } 
        name  = "11. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = infantry 
        model = 7
       } 
      Division = 
      {  id    = {  type = 32000 id = 16  } 
        name  = "15. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = infantry 
        model = 6
        extra = anti_air 
@@ -324,7 +324,7 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 17  } 
        name  = "18. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = infantry 
        model = 6
        extra = anti_air 
@@ -338,14 +338,14 @@ inventions = { 3000027 }
 #     Division = 
 #     {  id    = {  type = 32000 id = 19  } 
 #       name  = "8. Divisioona" 
-#	   strength   = 5
+#	   strength   = 25
 #       type  = infantry 
 #       model = 7 
 #      } 
 #     Division = 
 #     {  id    = {  type = 32000 id = 20  } 
 #       name  = "10. Divisioona" 
-#	   strength   = 5
+#	   strength   = 25
 #       type  = infantry 
 #       model = 7 
 #       extra = anti_air 
@@ -359,14 +359,14 @@ inventions = { 3000027 }
      Division = 
      {  id    = {  type = 32000 id = 22  } 
        name  = "12. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = bergsjaeger 
        model = 5 
       } 
      Division = 
      {  id    = {  type = 32000 id = 23  } 
        name  = "13. Divisioona" 
-	   strength   = 5
+	   strength   = 45
        type  = bergsjaeger
        model = 5 
       } 
@@ -424,21 +424,21 @@ inventions = { 3000027 }
       name = "Lentorykmentti 1"
       type = tactical_bomber
       model = 3
-      strength = 30
+      strength = 40
     }
     division =
     { id = { type = 32000 id = 39 }
       name = "Lentorykmentti 2"
       type = interceptor
       model = 6
-      strength = 30
+      strength = 40
     }
     division =
     { id = { type = 32000 id = 40 }
       name = "Lentorykmentti 4"
       type = tactical_bomber
       model = 4
-      strength = 30
+      strength = 40
     }
   }
 	navalunit = { 

@@ -1789,6 +1789,60 @@ $PATCH66_CHUNKS = @(
     @{ Offset = 0x004937C2; Data = '6bYCAgCQkA==' }
 )
 
+# Patch 67: Fast-Capture Spearhead, Source Distance Tie-Break & AI Sync-Arrival Control (must run after Patch 66)
+$SIG67_OFFSET  = 0x0028834D
+$ORIG67_SIG    = [byte[]]@(0x83, 0x7D, 0xE4, 0x01, 0x0F, 0x8E)
+$PATCH67_SIG   = [byte[]]@(0xE9, 0x3D, 0x3F, 0x76, 0x00, 0x90)
+
+$PATCH67_CHUNKS = @(
+    # Data_P67 (fo 0x004A7180, 36 bytes)
+    @{ Offset = 0x004A7180; Data = 'AQAAAAIAAAAAAEA/AQAAABgAAADNzEw9zczMPQAAgD8oa25O' },
+    # Str_P67 (fo 0x004A71B0, 162 bytes)
+    @{ Offset = 0x004A71B0; Data = 'AEZyb250QUkAU3VwcG9ydEF0dGFja0Rpc3RUaWVCcmVhawBTdXBwb3J0QXR0YWNrRmFzdFNwZWFyaGVhZERpdnMAU3VwcG9ydEF0dGFja0Zhc3RTcGVhcmhlYWRFdGFSYXRpbwBTdXBwb3J0QXR0YWNrU3luY0Fycml2YWxNb2RlAFN1cHBvcnRBdHRhY2tTeW5jTWF4U3ByZWFkSG91cnMA' },
+    # Code_P67 (fo 0x004A7280, 1112 bytes)
+    @{ Offset = 0x004A7280; Data = '6ZYBAADpPwIAAOmwAgAA6coDAABTVVZXUWgwCIgAahho8KrcAGiwwd4AUlD/Feyq3AC+8KrcAIXAdHeKBjwgdAQ8CXUDRuvzhMB0ZjH/PC11CEa/AQAAAOsFPCt1AUaKBjwudAYsMDwJd0foWez9/9jQ3+D2xAR1N4X/dALZ4NgVlMHeAN/g9sQBdArd2NkFlMHeAOsV2BWcwd4A3+D2xEF1CN3Y2QWcwd4AWtka6wPd2FpfXl1bw1NRUlZXhcB0KonGUv92DOh05mX/g8QIifHomt9y/9gVmMHeAN/g9sQFdQTe+esK3djd2NkFoMHeAF9eWllbw1NRUlZXg+wEiw2gwd4AiQwkhcB0YonDideLc3KF9nRXiw6LdgiFyXTzifiFwHQJOQh06YtACOvzgz0IsN4AAHQUg7lkAgAABHULi0MEOYFoAgAAdMeJyItTBOhi////2BQk3+D2xAR1CvbEAXQF2Rwk66nd2Oul2QQkg8QEX15aWVvDUg+3QQRrwAwPtlECAdBrwB4PtlEBAdBrwBgPthEB0FrDYJxoMAiIAGoBaLnB3gBoscHeAP/ThcAPlcAPtsCjgMHeAGgwCIgAagJo08HeAGixwd4A/9OD+AB9AjHAg/gGfgW4BgAAAKOEwd4AaDAIiABqAWgVwt4AaLHB3gD/04P4AH0CMcCD+AJ+BbgCAAAAo4zB3gBoMAiIAGoYaDLC3gBoscHeAP/Tg/gAfQIxwKOQwd4AuLHB3gC68sHeALmIwd4A6NL9//+dYekn8v3/O1EcD4ysqIn/D490qIn/gz2Awd4AAA+EZ6iJ/1BRUlaLddSF9nRGi3YEi1UIhdJ0PFb/cQToveRl/4PECIPsBNkcJItVCFb/cgToqORl/4PECNgcJN/gg8QE9sQEdQ72xAF0CV5aWVjpSKiJ/15aWVjpDaiJ/znDD4xo+P//gz2Ewd4AAA+OJvn//4tF1IuV4P7//+gV/v//2A2Iwd4Ag+wE2Rwki0Wgi1XUi1IE6Lz9///YHCTf4IPEBPbEBA+F7fj///bEQQ+E5Pj//4sNJLDeAIP/AnwGiw0osN4Aic/bRQiD7AjZFCTYDUCw3gDZXCQE2UQkBNtcJASLdCQEg/4FfAW+BQAAAItF5IB4QQB0OItNxIC5cAQAAAB0G4tV6ItKHOjeG2b/i40E////UOgSBW7/hMB0EdkEJNgNRLDeANtcJASLdCQEg8QIhfZ1C4N9CAB+Bb4BAAAAOf59Aon+/7UM/////7Wc/v///3Xk6CHy//+JwSnxD44x+P//ixWEwd4AOdF+AonRKciJxukK+P//g33kAQ+OZ76J/6GMwd4Ag/gBD4RZvon/g/gCD4XYvIn/U1ZXi7V8/v//hfZ0RLv///9/vwEAAICLBot2CIXAdBeNiCICAADoUP3//znYfQKJwzn4fgKJx4X2ddw533wSKd87PZDB3gB+CF9eW+n/vYn/X15b6X+8if8=' },
+    # Hook_P67_LoaderChain (fo 0x004B3D02, 5 bytes)
+    @{ Offset = 0x004B3D02; Data = '6Xk1//8=' },
+    # Hook_P67_SourceDistTieBreak (fo 0x00286D47, 5 bytes)
+    @{ Offset = 0x00286D47; Data = '6TlVdgA=' },
+    # Hook_P67_FastSpearheadOverride (fo 0x004A6DA7, 8 bytes)
+    @{ Offset = 0x004A6DA7; Data = '6d4EAACQkJA=' },
+    # Hook_P67_SyncArrivalMode (fo 0x0028834D, 10 bytes)
+    @{ Offset = 0x0028834D; Data = '6T0/dgCQkJCQkA==' }
+)
+
+# Patch 68: Front AI Province Priority Enforcement & Disconnected-Front Donor Rebalancing (must run after Patch 67)
+$SIG68_OFFSET  = 0x00284685
+$ORIG68_SIG    = [byte[]]@(0x8B, 0xB5, 0xD8, 0xFE, 0xFF, 0xFF)
+$PATCH68_SIG   = [byte[]]@(0xE9, 0x7B, 0x93, 0x76, 0x00, 0x90)
+
+$PATCH68_CHUNKS = @(
+    # Data_P68 (fo 0x004A8800, 44 bytes)
+    @{ Offset = 0x004A8800; Data = 'AQAAAAAAAAAAAAAAAAAAAAAAgD8Xt9E4ACR0yXe+fz8AAAA/AAAAQAAAAAA=' },
+    # Str_P68 (fo 0x004A8900, 39 bytes)
+    @{ Offset = 0x004A8900; Data = 'RnJvbnRBSQBSZXNwZWN0RnJvbnRQcm92aW5jZVByaW9yaXRpZXMA' },
+    # Code_P68 (fo 0x004A8A00, 2415 bytes)
+    @{ Offset = 0x004A8A00; Data = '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' },
+    # Hook_P68_ConfigChain (fo 0x004A74C4, 5 bytes)
+    @{ Offset = 0x004A74C4; Data = '6TcVAAA=' },
+    # Hook_P68_LoopBDisconnected (fo 0x00284685, 6 bytes)
+    @{ Offset = 0x00284685; Data = '6XuTdgCQ' },
+    # Hook_P68_Pass3Target (fo 0x00296C20, 5 bytes)
+    @{ Offset = 0x00296C20; Data = '6eVtdQA=' },
+    # Hook_P68_RequestFrontTarget (fo 0x00294D15, 5 bytes)
+    @{ Offset = 0x00294D15; Data = '6fWMdQA=' },
+    # Hook_P68_RequestFrontCommit (fo 0x002952A6, 5 bytes)
+    @{ Offset = 0x002952A6; Data = '6WmHdQA=' },
+    # Hook_P68_LoopAStart (fo 0x00283C1D, 5 bytes)
+    @{ Offset = 0x00283C1D; Data = '6feddgA=' },
+    # Hook_P68_LoopAInTransit (fo 0x00283D15, 5 bytes)
+    @{ Offset = 0x00283D15; Data = '6QSddgA=' },
+    # Hook_P68_LoopAAdjFallback (fo 0x00283FD1, 5 bytes)
+    @{ Offset = 0x00283FD1; Data = '6U2adgA=' },
+    # Hook_P68_LoopAScore (fo 0x00284088, 5 bytes)
+    @{ Offset = 0x00284088; Data = '6JuZdgA=' }
+)
+
 # Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256     = "7FE76199D5228FC03C03F5122DAC944EC2637F0260A3E1158930096F4341850D"
@@ -2512,13 +2566,29 @@ function Check-FileState([string]$path) {
             $sig66Orig = ((Compare-Object $buf66 $ORIG66_SIG) -eq $null)
             $sig66Patch = ((Compare-Object $buf66 $PATCH66_SIG) -eq $null)
         }
+        $sig67Orig = $true; $sig67Patch = $false
+        if ($fs.Length -ge ($SIG67_OFFSET + 6)) {
+            $null = $fs.Seek($SIG67_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf67 = New-Object byte[] 6
+            $null = $fs.Read($buf67, 0, 6)
+            $sig67Orig = ((Compare-Object $buf67 $ORIG67_SIG) -eq $null)
+            $sig67Patch = ((Compare-Object $buf67 $PATCH67_SIG) -eq $null)
+        }
+        $sig68Orig = $true; $sig68Patch = $false
+        if ($fs.Length -ge ($SIG68_OFFSET + 6)) {
+            $null = $fs.Seek($SIG68_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf68 = New-Object byte[] 6
+            $null = $fs.Read($buf68, 0, 6)
+            $sig68Orig = ((Compare-Object $buf68 $ORIG68_SIG) -eq $null)
+            $sig68Patch = ((Compare-Object $buf68 $PATCH68_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig -and $sig62Orig -and $sig63Orig -and $sig64Orig -and $sig65Orig -and $sig66Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig -and $sig62Orig -and $sig63Orig -and $sig64Orig -and $sig65Orig -and $sig66Orig -and $sig67Orig -and $sig68Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2584,6 +2654,12 @@ function Check-FileState([string]$path) {
         }
         if ($sig66Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Rebel Front Panic Fix)"
+        }
+        if ($sig67Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Fast Spearhead & Sync Arrival)"
+        }
+        if ($sig68Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Front Province Priorities & Disconnected Donors)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2807,6 +2883,10 @@ function Check-FileState([string]$path) {
         Sig65Patch  = $sig65Patch
         Sig66Orig   = $sig66Orig
         Sig66Patch  = $sig66Patch
+        Sig67Orig   = $sig67Orig
+        Sig67Patch  = $sig67Patch
+        Sig68Orig   = $sig68Orig
+        Sig68Patch  = $sig68Patch
     }
 }
 
@@ -3050,6 +3130,12 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
         # Patch 66: Rebel Front Panic & Exact max_front_ratios[REB] Calibration (must run after Patch 65)
         Write-Chunks $fs $PATCH66_CHUNKS
+
+        # Patch 67: Fast-Capture Spearhead, Source Distance Tie-Break & AI Sync-Arrival Control (must run after Patch 66)
+        Write-Chunks $fs $PATCH67_CHUNKS
+
+        # Patch 68: Front AI Province Priority Enforcement & Disconnected-Front Donor Rebalancing (must run after Patch 67)
+        Write-Chunks $fs $PATCH68_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)
@@ -3393,6 +3479,8 @@ GameVersion = 1
     if (-not $dstState.Sig64Patch)  { $failedSigs += "Patch 64 (Transport Ping-Pong Fix)" }
     if (-not $dstState.Sig65Patch)  { $failedSigs += "Patch 65 (Beachhead Tag-3 Clear & Capture)" }
     if (-not $dstState.Sig66Patch)  { $failedSigs += "Patch 66 (Rebel Front Panic Fix)" }
+    if (-not $dstState.Sig67Patch)  { $failedSigs += "Patch 67 (Fast Spearhead & Sync Arrival)" }
+    if (-not $dstState.Sig68Patch)  { $failedSigs += "Patch 68 (Front Province Priorities & Disconnected Donors)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

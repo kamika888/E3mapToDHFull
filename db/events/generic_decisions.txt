@@ -1176,10 +1176,10 @@ event = {
 
 	decision = { 
 		local_flag = AllInit
-		atwar = yes
+		#atwar = yes
 		OR = {
 			local_flag = supplies_spend
-			supplies = 5000
+			supplies = 2500
 		}
 	}
 
@@ -1188,15 +1188,18 @@ event = {
 
 	trigger = {
 		local_flag = AllInit
-		atwar = yes
+		OR = {
+			atwar = yes
+			country = FIN
+		}
 		OR = {
 			local_flag = supplies_spend
-			supplies = 10000
+			supplies = 2500
 		}
 	}
    
 	name = EVT_9000024_NAME
-	desc = EVT_9000024_DESC 
+	desc = EVT_9000024_DESC
 	style = 2
 	picture = "equipment_from_storage"
 	decision_picture = "decision_equipment_from_storage"
@@ -1208,15 +1211,14 @@ event = {
 	action = {
 		name = EVT_9000024_ACTA
 		trigger = { 
-			NOT = { local_flag = { which = supplies_spend when = 0 value = 1 } } 
+			NOT = { local_flag = { which = supplies_spend when = 0 value = 3 } } 
 			OR = {
 				ai = no
 				#0 to 1
 				AND = {
 					NOT = { local_flag = supplies_spend }
 					NOT = { local_flag = grand_offensive_buff }
-					ic = 20
-					local_flag = { which = WAR_level when = 1 value = 6 }
+					local_flag = { which = WAR_level when = 1 value = 5 }
 					NOT = { resource_shortage = supplies } 
 					OR = {
 						supplies = 100000
@@ -1228,6 +1230,62 @@ event = {
 							NOT = { army = 300 }
 							supplies = 60000
 						}
+						#AND = {
+						#	NOT = { army = 200 }
+						#	supplies = 40000
+						#}
+						#AND = {
+						#	NOT = { army = 100 }
+						#	supplies = 20000
+						#}
+						#AND = {
+						#	NOT = { army =  50 }
+						#	supplies = 10000
+						#}
+						#AND = {
+						#	NOT = { army =  25 }
+						#	supplies = 5000
+						#}
+					}
+				}
+			}
+		}
+		
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_supplies					value = 200 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_IC 							value = -40 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_supplies					value = 100 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value =  50 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -10 }
+		
+		#flat 5 to 1 ratio
+		command = { type = free_supplies 						value = -200 }
+		command = { type = free_IC								value =   40 }
+		
+		command = { type = local_setflag which = supplies_spend	value =    3 }
+	}
+	action = {
+		name = EVT_9000024_ACTB
+		trigger = { 
+			NOT = { local_flag = { which = supplies_spend when = 0 value = 2 } } 
+			OR = {
+				ai = no
+				#0 to 1
+				AND = {
+					NOT = { local_flag = supplies_spend }
+					NOT = { local_flag = grand_offensive_buff }
+					local_flag = { which = WAR_level when = 1 value = 5 }
+					NOT = { resource_shortage = supplies } 
+					OR = {
+						#supplies = 100000
+						#AND = {
+						#	NOT = { army = 400 }
+						#	supplies = 80000
+						#}
+						#AND = {
+						#	NOT = { army = 300 }
+						#	supplies = 60000
+						#}
 						AND = {
 							NOT = { army = 200 }
 							supplies = 40000
@@ -1236,19 +1294,87 @@ event = {
 							NOT = { army = 100 }
 							supplies = 20000
 						}
+						#AND = {
+						#	NOT = { army =  50 }
+						#	supplies = 10000
+						#}
+						#AND = {
+						#	NOT = { army =  25 }
+						#	supplies = 5000
+						#}
 					}
 				}
 			}
 		}
 		
-		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value = 100 }
-		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_supplies					value = 200 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_IC 							value = -40 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_supplies					value = 100 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value =  50 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -10 }
 		
 		#flat 5 to 1 ratio
 		command = { type = free_supplies 						value = -100 }
 		command = { type = free_IC								value =   20 }
 		
-		command = { type = local_setflag which = supplies_spend	value = 1 	 }
+		command = { type = local_setflag which = supplies_spend	value =    2 }
+	}
+	action = {
+		name = EVT_9000024_ACTC
+		trigger = { 
+			NOT = { local_flag = { which = supplies_spend when = 0 value = 1 } } 
+			OR = {
+				ai = no
+				#0 to 1
+				AND = {
+					NOT = { local_flag = supplies_spend }
+					NOT = { local_flag = grand_offensive_buff }
+					local_flag = { which = WAR_level when = 1 value = 5 }
+					NOT = { resource_shortage = supplies } 
+					OR = {
+						#supplies = 100000
+						#AND = {
+						#	NOT = { army = 400 }
+						#	supplies = 80000
+						#}
+						#AND = {
+						#	NOT = { army = 300 }
+						#	supplies = 60000
+						#}
+						#AND = {
+						#	NOT = { army = 200 }
+						#	supplies = 40000
+						#}
+						#AND = {
+						#	NOT = { army = 100 }
+						#	supplies = 20000
+						#}
+						AND = {
+							NOT = { army =  50 }
+							supplies = 10000
+						}
+						AND = {
+							NOT = { army =  25 }
+							supplies = 5000
+						}
+					}
+				}
+			}
+		}
+		
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_supplies					value = 200 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_IC 							value = -40 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_supplies					value = 100 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value =  50 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -10 }
+		
+		#flat 5 to 1 ratio
+		command = { type = free_supplies 						value =  -50 }
+		command = { type = free_IC								value =   10 }
+		
+		command = { type = local_setflag which = supplies_spend	value =    1 }
 	}
 	action = {
 		name = EVT_9000024_ACTF
@@ -1262,8 +1388,7 @@ event = {
 					NOT = {
 						AND = {
 							NOT = { local_flag = grand_offensive_buff }
-							ic = 20
-							local_flag = { which = WAR_level when = 1 value = 6 }
+							local_flag = { which = WAR_level when = 1 value = 5 }
 							#NOT = { resource_shortage = supplies } 
 							OR = {
 								supplies = 100000
@@ -1283,6 +1408,14 @@ event = {
 									NOT = { army = 100 }
 									supplies = 20000
 								}
+								AND = {
+									NOT = { army =  50 }
+									supplies = 10000
+								}
+								AND = {
+									NOT = { army =  25 }
+									supplies = 5000
+								}
 							}
 						}
 					}
@@ -1290,8 +1423,12 @@ event = {
 			}
 		}
 		
-		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value = 100 }
-		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_supplies					value = 200 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 3 } }	type = free_IC 							value = -40 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_supplies					value = 100 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 2 } }	type = free_IC 							value = -20 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_supplies					value =  50 }
+		command = { trigger = { local_flag = { which = supplies_spend when = 0 value = 1 } }	type = free_IC 							value = -10 }
 		
 		command = { type = local_clrflag which = supplies_spend }
 	}
