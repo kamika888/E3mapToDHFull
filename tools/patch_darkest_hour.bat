@@ -1216,44 +1216,44 @@ $PATCH49_CHUNKS = @(
     @{ Offset = 0x00499400; Data = 'AQAAAAEAAAABAAAAAQAAAAAAAAAAAAAAAQAAAJYAAAABAAAAAQAAAAIAAAAFAAAAAQAAAMgAAAABAAAAAQAAAA8AAAAUAAAAAAAAAAAAAAAAAAAAAADAPwAAAEAAAHBBAACgQQAAyEI=' },
     # Data_P49_Strings (fo 0x00499480, 529 bytes)
     @{ Offset = 0x00499480; Data = 'RW5naW5lAEZyb250QUkARGVidWcAU3VwcG9ydERlZmVuc2VJbnN0YW50Sm9pbgBSZXNlcnZlc0luc3RhbnRKb2luAFN1cHBvcnREZWZlbnNlU3RheUluUGxhY2UAUmVzZXJ2ZXNTdGF5SW5QbGFjZQBSZXNlcnZlc1N0YXlJblBsYWNlT2ZmZW5zaXZlAFN0YXRpb25hcnlTdXBwb3J0S2VlcER1Z0luAFJlc2VydmVzUHVycGxlQXJyb3cARnJvbnRBSVJlYmFsYW5jZU1pbkRlZmljaXQARnJvbnRBSUxvb3BBS2VlcFZhbGlkRGVzdABGcm9udEFJQ2hhaW5TaGlmdABGcm9udEFJQ2hhaW5TaGlmdE1pbkhvcHMARnJvbnRBSUNoYWluU2hpZnRNYXhIb3BzAEZyb250QUlDaGFpblNoaWZ0VXJnZW50Q3VyRGl2cwBGcm9udEFJQ2hhaW5TaGlmdFVyZ2VudERlZmljaXQARnJvbnRBSUNoYWluU2hpZnRNaW5LZWVwRGl2cwBGcm9udEFJQ2hhaW5TaGlmdE1heFNraXAARnJvbnRBSUNoYWluU2hpZnRNaW5PcmcARnJvbnRBSUNoYWluU2hpZnRNYXhSZWxheUR1Z0luAEZyb250QUlDaGFpblNoaWZ0U2l6ZVRvbGVyYW5jZQBNb3ZlbWVudENodXJuTG9nAA==' },
-    # Cave_P49_Code (fo 0x00499C00, 4771 bytes)
-    @{ Offset = 0x00499C00; Data = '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' },
+    # Cave_P49_Code (fo 0x00499C00, 4823 bytes)
+    @{ Offset = 0x00499C00; Data = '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' },
     # Hook_P49_InitChain (fo 0x0049914C, 5 bytes)
     @{ Offset = 0x0049914C; Data = '6QYLAAA=' },
     # Hook_P49_InstantJoin (fo 0x0011F277, 5 bytes)
     @{ Offset = 0x0011F277; Data = '6F78iwA=' },
     # Hook_P49_ArrivalStay (fo 0x001BA5CD, 7 bytes)
-    @{ Offset = 0x001BA5CD; Data = '6W9JggCQkA==' },
+    @{ Offset = 0x001BA5CD; Data = '6XpJggCQkA==' },
     # Hook_P49_OrderRetreatSingle (fo 0x000BE935, 7 bytes)
-    @{ Offset = 0x000BE935; Data = '6QEHkgCQkA==' },
+    @{ Offset = 0x000BE935; Data = '6R8HkgCQkA==' },
     # Hook_P49_OrderRetreatWhole (fo 0x000BEA76, 7 bytes)
-    @{ Offset = 0x000BEA76; Data = '6RcGkgCQkA==' },
+    @{ Offset = 0x000BEA76; Data = '6TUGkgCQkA==' },
     # Hook_P49_MultiCombatDetach (fo 0x000BCBD9, 6 bytes)
-    @{ Offset = 0x000BCBD9; Data = '6QslkgCQ' },
+    @{ Offset = 0x000BCBD9; Data = '6SklkgCQ' },
     # Hook_P49_DefSideOrgCheck (fo 0x000BCB13, 5 bytes)
-    @{ Offset = 0x000BCB13; Data = '6HAmkgA=' },
+    @{ Offset = 0x000BCB13; Data = '6I4mkgA=' },
     # Hook_P49_StemEvacGuard (fo 0x0048BF01, 6 bytes)
-    @{ Offset = 0x0048BF01; Data = '6YnjAACQ' },
+    @{ Offset = 0x0048BF01; Data = '6afjAACQ' },
     # Hook_P49_KeepDugIn (fo 0x0011E586, 10 bytes)
-    @{ Offset = 0x0011E586; Data = '6BsNjACQkJCQkA==' },
+    @{ Offset = 0x0011E586; Data = '6DkNjACQkJCQkA==' },
     # Hook_P49_RebalDeadband (fo 0x0028457C, 5 bytes)
-    @{ Offset = 0x0028457C; Data = '6WytdQA=' },
+    @{ Offset = 0x0028457C; Data = '6ZWtdQA=' },
     # Hook_P49_LoopAKeepDest (fo 0x00283D5C, 6 bytes)
-    @{ Offset = 0x00283D5C; Data = '6cC1dQCQ' },
+    @{ Offset = 0x00283D5C; Data = '6em1dQCQ' },
     # Hook_P49_ChainShift (fo 0x00284F06, 7 bytes)
-    @{ Offset = 0x00284F06; Data = '6a6kdQCQkA==' },
+    @{ Offset = 0x00284F06; Data = '6dekdQCQkA==' },
     # Hook_P49_AnnexDivUafGuard (fo 0x0004911A, 7 bytes)
-    @{ Offset = 0x0004911A; Data = '6f1qmQCQkA==' },
+    @{ Offset = 0x0004911A; Data = '6SZrmQCQkA==' },
     # Hook_P49_PostBattleCancel (fo 0x0010CD50, 6 bytes)
-    @{ Offset = 0x0010CD50; Data = '6YsvjQCQ' },
+    @{ Offset = 0x0010CD50; Data = '6bQvjQCQ' },
     # Hook_P49_LoopAUpdateFrStr (fo 0x002841A3, 6 bytes)
-    @{ Offset = 0x002841A3; Data = '6au7dQCQ' },
+    @{ Offset = 0x002841A3; Data = '6d+7dQCQ' },
     # Hook_P49_BottleneckGarrCount (fo 0x0028307C, 7 bytes)
-    @{ Offset = 0x0028307C; Data = '6RrNdQCQkA==' },
+    @{ Offset = 0x0028307C; Data = '6U7NdQCQkA==' },
     # Hook_P49_HourlyMissionTick (fo 0x0010BED7, 6 bytes)
-    @{ Offset = 0x0010BED7; Data = '6W8/jQCQ' },
+    @{ Offset = 0x0010BED7; Data = '6aM/jQCQ' },
     # Hook_P49_PreResetFrontProvs (fo 0x00282BB6, 5 bytes)
-    @{ Offset = 0x00282BB6; Data = '6cDSdQA=' },
+    @{ Offset = 0x00282BB6; Data = '6fTSdQA=' },
     # Hook_P49_NopMidLoopReset (fo 0x00282BF5, 5 bytes)
     @{ Offset = 0x00282BF5; Data = 'kJCQkJA=' }
 )
@@ -1657,6 +1657,60 @@ $PATCH61_CHUNKS = @(
     @{ Offset = 0x0028D922; Data = '6d+SdgCQ' }
 )
 
+# Patch 62: Garrison AI War-Outbreak Stability, Priority-Aware Front Drafting & Anti-Musical-Chairs (must run after Patch 61)
+$SIG62_OFFSET  = 0x0028EA14
+$ORIG62_SIG    = [byte[]]@(0xD9, 0x87, 0x8A, 0x04, 0x00, 0x00)
+$PATCH62_SIG   = [byte[]]@(0xE9, 0xEC, 0x89, 0x76, 0x00, 0x90)
+
+$PATCH62_CHUNKS = @(
+    # Data_P62 (fo 0x004B2000, 156 bytes)
+    @{ Offset = 0x004B2000; Data = 'AQAAAAEAAAABAAAAAQAAADMzcz8DAAAAAQAAAAAAAAAAAAAAzczMPQAAgD8AAABAAABAQAAAoEAAACBBAAB6RAAA+kQAYGpGAECcRgBAHEcAAJZDAAAWQ83MzD0AACBBAADIQgAAcEEAAKBBAAAgQgCAO0UAQJxFAEAcRgAAoD8AAEhDAIC7RQCgDEYAoIxGAFDDRgDIL0fNzEw9' },
+    # Str_P62 (fo 0x004B2100, 212 bytes)
+    @{ Offset = 0x004B2100; Data = 'R2Fycmlzb25BSQAARW5hYmxlR2Fycmlzb25XYXJPdXRicmVha0ZpeGVzAEZpeEdhcnJpc29uUmVsZWFzZVByaW9yaXR5AEZpeEdhcnJpc29uU1JQb29sRG91YmxlQ291bnQARW5hYmxlR2Fycmlzb25Eb25vclByb3RlY3Rpb24AR2Fycmlzb25Eb25vck1heERlZmljaXRSYXRpbwBHYXJyaXNvblJlbGVhc2VTdXJwbHVzRmxvb3IAQXVkaXRQYXRjaDE1RG91YmxlU1JDb3VudAA=' },
+    # Code_P62 (fo 0x004B2400, 2011 bytes)
+    @{ Offset = 0x004B2400; Data = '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' },
+    # Hook_P62_LoaderChain (fo 0x004B14E6, 5 bytes)
+    @{ Offset = 0x004B14E6; Data = '6RUPAAA=' },
+    # Hook_P62_ReleaseUnitScore (fo 0x0028EA14, 12 bytes)
+    @{ Offset = 0x0028EA14; Data = '6eyJdgCQkJCQkJCQ' },
+    # Hook_P62_FixSRPoolTarget (fo 0x0028CCFD, 8 bytes)
+    @{ Offset = 0x0028CCFD; Data = '6QindgCQkJA=' },
+    # Hook_P62_FixSRPoolDonor (fo 0x0028CEEB, 8 bytes)
+    @{ Offset = 0x0028CEEB; Data = '6R+ldgCQkJA=' },
+    # Hook_P62_FilterFrontSR (fo 0x0028BDB4, 7 bytes)
+    @{ Offset = 0x0028BDB4; Data = '6Vu2dgCQkA==' },
+    # Hook_P62_GarrisonDonorGrd (fo 0x0028CF5B, 6 bytes)
+    @{ Offset = 0x0028CF5B; Data = '6bmkdgCQ' },
+    # Hook_P62_AuditPatch15SR (fo 0x00486417, 5 bytes)
+    @{ Offset = 0x00486417; Data = '6QLAAgA=' },
+    # Hook_P62_FixWarTargetDef (fo 0x0028CAC9, 6 bytes)
+    @{ Offset = 0x0028CAC9; Data = '6VWpdgCQ' }
+)
+
+# Patch 63: Collective Attack ORG Withdrawal & Stationary Support Defense Min-ORG Enforcement (must run after Patch 62)
+$SIG63_OFFSET  = 0x0028568F
+$ORIG63_SIG    = [byte[]]@(0x8B, 0x74, 0x24, 0x60, 0x57, 0x53)
+$PATCH63_SIG   = [byte[]]@(0xE9, 0x76, 0x29, 0x77, 0x00, 0x90)
+
+$PATCH63_CHUNKS = @(
+    # Data_P63 (fo 0x004B2E00, 24 bytes)
+    @{ Offset = 0x004B2E00; Data = 'zczMPQEAAAABAAAAAAAAAAAAAAAAAIA/' },
+    # Str_P63 (fo 0x004B2E80, 91 bytes)
+    @{ Offset = 0x004B2E80; Data = 'RnJvbnRBSQAAQXR0YWNrV2l0aGRyYXdNaW5PcmdSYXRpbwBBdHRhY2tXaXRoZHJhd0NvbGxlY3RpdmVPcmcARW5mb3JjZVN1cHBvcnREZWZlbnNlTWluT3JnAA==' },
+    # Code_P63 (fo 0x004B3000, 1161 bytes)
+    @{ Offset = 0x004B3000; Data = '6bIAAADptAMAAOnKAwAA6QAEAADpPAQAAFWJ5VNWV1FoMAiIAGoYaPCq3ABoiH7fAFJQ/xXsqtwAvvCq3ACFwHRtigY8IHQEPAl1A0br84TAdFwx/zwtdQhGvwEAAADrBTwrdQFGigY8LnQGLDA8CXc96NIu/f/Y0N/g9sQEdS2F/3QC2eCLTQjYEd/g9sQBdAbd2NkB6xCLTQzYEd/g9sRBdQTd2NkBWtka6wPd2FpfXltdwggAYJxoMAiIAGoBaKN+3wBogH7fAP/ThcAPlcAPtsCjBH7fAGgwCIgAagFov37fAGiAft8A/9OFwA+VwA+2wKMIft8AaBR+3wBoEH7fALiAft8Auol+3wC5AH7fAOgC////nWHp0jX9/1WJ5VNWV4PsBItFCIXAdEKLcCaF9nQ7i10Mi30Qiw6LdgiFyXQoi4H0AAAAiUXw6L5TcP/YFRB+3wDf4PbERXUL2H3w2APZG/8H6wLd2IX2dcuDxARfXltdwgwAgz0Ift8AAHRZgz1Aod0AAHRQgz0I5N0AAHRH2QVUod0A2B0Qft8A3+D2xEV1NItEJASFwHQsg7hkAgAABXUji4hIAgAAhcl0GVGLEf9SHFmEwHQO6J3AZP+EwHUFsAHCBAAxwMIEAFWJ5YPsCMdF/AAAAADHRfgAAAAAjUX4UI1F/FD/dQjoGf///4N9+AB+HdlF/Np1+ItFDNgY3+CA5EWA/AF1CLABiexdwggAMcCJ7F3CCABVieWD7CBTVleDPQR+3wAAD4RtAQAA2QUAft8A2B0Qft8A3+D2xEUPhVYBAACLRQiFwA+ESwEAAItwcoX2D4RAAQAAiXXkx0X8AAAAAMdF+AAAAACLBot2CIXAdA6NTfhRjU38UVDog/7//4X2deWLfQyF/w+E6QAAAItHEolF9ItFEIXAD4TYAAAAi0AchcAPhM0AAACJRejHRfAAAAAAi30Mi0XwO4eQAgAAD42xAAAA/0Xwa9AMA5eYAgAAg3oEBHTc/zLodRBv/4PEBIXAdM6DuFQCAAAIfcWLgMIBAACFwHS7i0AEiUXsi0XshcB0rosYi0AIiUXshdt07YsTidn/UiiEwHTigLt7AQAAAHXZg7tkAgAABHXQi0X0OYNoAgAAdcWLg0gCAACFwHS7i03oOch0DP9wBughI2X/hMB0qIt15IX2dAk5HnSdi3YI6/ONTfhRjU38UVPojf3//+uIg334AH4a2UX82nX42B0Aft8A3+CA5EWA/AF1BLAB6wIxwF9eW4nsXcIMAIM9BH7fAAB0B93Y6czRiP/YHQB+3wDprtGI/4M9BH7fAAB0JYN9cgB0H5xQUVJW/3QkKFdV6Dj+//+EwF5aWVh0Bp3p0tKI/52LdCRgV1OJ6emD0oj/U1ZXVYnNi3QkFFboVv3//4TAdCJoVKHdAFborv3//4TAdBNWjY5gAgAA6F04cf9dX15bwggAieldX15b6Quicf9Wi3QkCFboWyh8/1boFP3//4TAdBtoVKHdAFbobP3//4TAdAxWjY5gAgAA6Bs4cf9ewgQA' },
+    # Hook_P63_LoaderChain (fo 0x004B25B4, 5 bytes)
+    @{ Offset = 0x004B25B4; Data = '6UcKAAA=' },
+    # Hook_P63_Loop1PerCorpsOrg (fo 0x00285581, 6 bytes)
+    @{ Offset = 0x00285581; Data = '6X8qdwCQ' },
+    # Hook_P63_Loop1CollectiveOrg (fo 0x0028568F, 8 bytes)
+    @{ Offset = 0x0028568F; Data = '6XYpdwCQkJA=' },
+    # Hook_P63_SDCase5OrgGate (fo 0x0010CC98, 5 bytes)
+    @{ Offset = 0x0010CC98; Data = '6HKzjgA=' },
+    # Hook_P63_DetachClearLowOrgSD (fo 0x0049A04F, 5 bytes)
+    @{ Offset = 0x0049A04F; Data = '6MCPAQA=' }
+)
+
 
 
 # Historical release SHA256 hashes (reference only)
@@ -1792,7 +1846,7 @@ function Show-Header {
     Write-Host "===============================================================================" -ForegroundColor Cyan
     Write-Host " Darkest Hour v1.05.2 - Unified Engine Patcher" -ForegroundColor Yellow
     Write-Host "===============================================================================" -ForegroundColor Cyan
-    Write-Host " Patches 1-61. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
+    Write-Host " Patches 1-62. Patch notes: docs/plans/README.md" -ForegroundColor DarkGray
 }
 
 function Show-Help {
@@ -2342,13 +2396,29 @@ function Check-FileState([string]$path) {
             $sig61Orig = ((Compare-Object $buf61 $ORIG61_SIG) -eq $null)
             $sig61Patch = ((Compare-Object $buf61 $PATCH61_SIG) -eq $null)
         }
+        $sig62Orig = $true; $sig62Patch = $false
+        if ($fs.Length -ge ($SIG62_OFFSET + 6)) {
+            $null = $fs.Seek($SIG62_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf62 = New-Object byte[] 6
+            $null = $fs.Read($buf62, 0, 6)
+            $sig62Orig = ((Compare-Object $buf62 $ORIG62_SIG) -eq $null)
+            $sig62Patch = ((Compare-Object $buf62 $PATCH62_SIG) -eq $null)
+        }
+        $sig63Orig = $true; $sig63Patch = $false
+        if ($fs.Length -ge ($SIG63_OFFSET + 6)) {
+            $null = $fs.Seek($SIG63_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf63 = New-Object byte[] 6
+            $null = $fs.Read($buf63, 0, 6)
+            $sig63Orig = ((Compare-Object $buf63 $ORIG63_SIG) -eq $null)
+            $sig63Patch = ((Compare-Object $buf63 $PATCH63_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig -and $sig62Orig -and $sig63Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2399,6 +2469,12 @@ function Check-FileState([string]$path) {
         }
         if ($sig61Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Puppet Landmasses & Beachhead Stability)"
+        }
+        if ($sig62Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Garrison War-Outbreak Stability)"
+        }
+        if ($sig63Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Collective Attack ORG & SD Min-ORG)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2612,6 +2688,10 @@ function Check-FileState([string]$path) {
         Sig60Patch  = $sig60Patch
         Sig61Orig   = $sig61Orig
         Sig61Patch  = $sig61Patch
+        Sig62Orig   = $sig62Orig
+        Sig62Patch  = $sig62Patch
+        Sig63Orig   = $sig63Orig
+        Sig63Patch  = $sig63Patch
     }
 }
 
@@ -2840,6 +2920,12 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
         # Patch 61: Puppet/Military-Controlled Landmass Registration & Overseas Beachhead Stability (must run after Patch 60)
         Write-Chunks $fs $PATCH61_CHUNKS
+
+        # Patch 62: Garrison AI War-Outbreak Stability, Priority-Aware Front Drafting & Anti-Musical-Chairs (must run after Patch 61)
+        Write-Chunks $fs $PATCH62_CHUNKS
+
+        # Patch 63: Collective Attack ORG Withdrawal & Stationary Support Defense Min-ORG Enforcement (must run after Patch 62)
+        Write-Chunks $fs $PATCH63_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)
@@ -3178,6 +3264,8 @@ GameVersion = 1
     if (-not $dstState.Sig59Patch)  { $failedSigs += "Patch 59 (MP XP Anti-Grind)" }
     if (-not $dstState.Sig60Patch)  { $failedSigs += "Patch 60 (Physics Combat Odds & Hysteresis Fixes)" }
     if (-not $dstState.Sig61Patch)  { $failedSigs += "Patch 61 (Puppet Landmasses & Beachhead Stability)" }
+    if (-not $dstState.Sig62Patch)  { $failedSigs += "Patch 62 (Garrison War-Outbreak Stability)" }
+    if (-not $dstState.Sig63Patch)  { $failedSigs += "Patch 63 (Collective Attack ORG & SD Min-ORG)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

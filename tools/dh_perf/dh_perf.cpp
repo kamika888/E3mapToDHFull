@@ -39,6 +39,9 @@ static constexpr uintptr_t ADDR_MAP_ZOOM          = 0x00A98464;
 
 // Hook targets & fallbacks
 static constexpr uintptr_t FN_PRESENT             = 0x00583F10;
+static constexpr uintptr_t FN_PRESENT_RECT        = 0x00584050; // loading progress present
+static constexpr uintptr_t FN_PROGRESSBAR_ROWLOAD  = 0x006FE11C; // mov edx,[ecx+4] (width)
+static constexpr uintptr_t FN_PROGRESSBAR_ROWSTEP  = 0x006FE17F; // lea ebx,[edx+edx]
 static constexpr uintptr_t FN_SPRITE_BLIT_8TO16   = 0x00406C00;
 static constexpr uintptr_t FN_HOVER_CALLSITE      = 0x006521C5;
 static constexpr uintptr_t FN_HITTEST_ENTITIES    = 0x00652570;
@@ -206,10 +209,12 @@ static void AppendVerifyLog(const char* line) {
 // Module R1: Direct 32-bit GDI Present + Triple-Buffered Async Thread
 // ============================================================================
 typedef void (__thiscall *FnPresent)(void* self);
+typedef void (__stdcall *FnPresentRect)(void* rect);
 typedef void* (__thiscall *FnSurfLock)(void* self);
 typedef void  (__thiscall *FnSurfUnlock)(void* self);
 
 static FnPresent g_orig_present = nullptr;
+static FnPresentRect g_orig_present_rect = nullptr;
 
 // Optional cached custom cursor sprite (bd1960[0], 40x40 16-bit RGB565/555)
 static uint16_t  g_cur_px[64 * 64];
@@ -461,33 +466,24 @@ static void MaybeCacheCursorSprite(uint8_t* curSurf) {
     reinterpret_cast<FnSurfUnlock>(cvt[3])(curSurf);
 }
 
-static void __fastcall Hook_Present(void* self, void* /*edx*/) {
-    if (*reinterpret_cast<int*>(ADDR_DRAW_ENABLED) == 0)
-        return;
-
+static bool AsyncPresentCore() {
     int windowed = *reinterpret_cast<int*>(ADDR_IS_WINDOWED);
     int sw_cur   = *reinterpret_cast<int*>(ADDR_SW_CURSOR_CUR);
     int sw_max   = *reinterpret_cast<int*>(ADDR_SW_CURSOR_MAX);
     HWND hwnd    = *reinterpret_cast<HWND*>(ADDR_MAIN_HWND);
     uint8_t* bb  = *reinterpret_cast<uint8_t**>(ADDR_BACKBUFFER_PTR);
 
-    if (!windowed || !hwnd || IsIconic(hwnd) || !bb) {
-        g_orig_present(self);
-        return;
-    }
+    if (!windowed || !hwnd || IsIconic(hwnd) || !bb)
+        return false;
 
     int w   = *reinterpret_cast<int*>(bb + 0x04);
     int h   = *reinterpret_cast<int*>(bb + 0x08);
     int bpp = *reinterpret_cast<int*>(bb + 0x10);
-    if (bpp != 16 || w <= 0 || h <= 0) {
-        g_orig_present(self);
-        return;
-    }
+    if (bpp != 16 || w <= 0 || h <= 0)
+        return false;
 
-    if (!EnsureTripleBuffer(w, h)) {
-        g_orig_present(self);
-        return;
-    }
+    if (!EnsureTripleBuffer(w, h))
+        return false;
 
     // Preserve DAT_00BD1530..153C identically (used by mouse coordinate transforms)
     RECT rc;
@@ -513,8 +509,7 @@ static void __fastcall Hook_Present(void* self, void* /*edx*/) {
     int pitch = *reinterpret_cast<int*>(bb + 0x18);
     if (!src || pitch < w * 2) {
         fnUnlock(bb);
-        g_orig_present(self);
-        return;
+        return false;
     }
 
     uint16_t* dst = g_tb_slots[g_tb_write_idx];
@@ -543,9 +538,28 @@ static void __fastcall Hook_Present(void* self, void* /*edx*/) {
     } else {
         g_tb_write_idx = 3 - g_tb_read_idx - g_tb_write_idx;
     }
-    LeaveCriticalSection(&g_tb_cs);
+        LeaveCriticalSection(&g_tb_cs);
     SetEvent(g_present_evt);
+    return true;
 }
+
+static void __fastcall Hook_Present(void* self, void* /*edx*/) {
+    if (*reinterpret_cast<int*>(ADDR_DRAW_ENABLED) == 0)
+        return;
+    if (!AsyncPresentCore())
+        g_orig_present(self);
+}
+
+// FUN_00584050: Present with update rect. The loading screen progress redraws use
+// this instead of FUN_00583F10; it presents via DirectDraw directly, bypassing R1.
+// Route it through R1 too so the full backbuffer is shown.
+static void __stdcall Hook_PresentRect(void* rect) {
+    if (*reinterpret_cast<int*>(ADDR_DRAW_ENABLED) == 0)
+        return;
+    if (!AsyncPresentCore())
+        g_orig_present_rect(rect);
+}
+
 
 // ============================================================================
 // Module R2: Idle-Mouse Per-Frame Hover Hit-Test Cache (0x006521C5)
@@ -1713,6 +1727,24 @@ extern "C" void __cdecl DHPerf_Init() {
         InstallJmpHookChecked(FN_PRESENT, sig_present, sizeof(sig_present),
                               reinterpret_cast<void*>(Hook_Present),
                               reinterpret_cast<void**>(&g_orig_present));
+        // Loading progress redraws call FUN_00584050 (Present with update rect),
+        // which bypasses FUN_00583F10 and presents via DirectDraw. Hook it too.
+        InstallJmpHookChecked(FN_PRESENT_RECT, sig_present, sizeof(sig_present),
+                              reinterpret_cast<void*>(Hook_PresentRect),
+                              reinterpret_cast<void**>(&g_orig_present_rect));
+    }
+
+    // Progress bar stride fix (FUN_006FE0B0): step rows by surface pitch
+    // [backbuffer+0x18] instead of width*2, which slants the bar when pitch is padded.
+    {
+        static const uint8_t bar_sig1[]   = { 0x8B, 0x51, 0x04, 0x89, 0x54, 0x24, 0x14 };
+        static const uint8_t bar_patch1[] = { 0x8B, 0x51, 0x18, 0x89, 0x54, 0x24, 0x14 };
+        if (MatchBytes(FN_PROGRESSBAR_ROWLOAD, bar_sig1, sizeof(bar_sig1)))
+            WriteBytes(FN_PROGRESSBAR_ROWLOAD, bar_patch1, sizeof(bar_patch1));
+        static const uint8_t bar_sig2[]   = { 0x8D, 0x1C, 0x12 };
+        static const uint8_t bar_patch2[] = { 0x8B, 0xDA, 0x90 };
+        if (MatchBytes(FN_PROGRESSBAR_ROWSTEP, bar_sig2, sizeof(bar_sig2)))
+            WriteBytes(FN_PROGRESSBAR_ROWSTEP, bar_patch2, sizeof(bar_patch2));
     }
 
     // R2: Idle hover hit-test cache
