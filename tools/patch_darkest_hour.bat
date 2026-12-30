@@ -1906,6 +1906,35 @@ $PATCH70_CHUNKS = @(
     @{ Offset = 0x004B3D60; Data = '6cNh//8=' }
 )
 
+# Patch 71: Small-Island Overseas Front Cap + Quality-Weighted Attack Selection & Wave Rotation (must run after Patch 61, Patch 63, and Patch 70)
+$SIG71_OFFSET  = 0x0028CB83
+$ORIG71_SIG    = [byte[]]@(0x89, 0x4F, 0x56, 0x89, 0x77, 0x5A, 0x89, 0x57, 0x5E)
+$PATCH71_SIG   = [byte[]]@(0xE9, 0x8E, 0x43, 0x76, 0x00, 0x90, 0x90, 0x90, 0x90)
+$PATCH71_CHUNKS = @(
+    # Data_P71 (fo 0x004AB800, 108 bytes)
+    @{ Offset = 0x004AB800; Data = 'AQAAAAoAAAAMAAAAAACAPhIAAAAeAAAAAQAAAGZmJj9mZuY+AQAAADMzsz4zM7M+zczMPQAAAD8BAAAACAAAAOxROD8AAAAAAAAAAAAAAAAAAIA/CtejPB+Faz/NzEw9ZmbmPgrXIzwAAIA+' },
+    # Str_P71 (fo 0x004AB880, 441 bytes)
+    @{ Offset = 0x004AB880; Data = 'QUkARnJvbnRBSQAARW5hYmxlU21hbGxJc2xhbmRGcm9udENhcABTbWFsbElzbGFuZE1heFByb3ZzAFNtYWxsSXNsYW5kU29mdENhcFBlckZyb250UHJvdgBTbWFsbElzbGFuZEV4Y2Vzc0RhbXBlbgBTbWFsbElzbGFuZEhhcmRDYXBQZXJGcm9udFByb3YAU21hbGxJc2xhbmRNYXhUb3RhbERpdnMARW5hYmxlQXR0YWNrUXVhbGl0eVNlbGVjdGlvbgBBdHRhY2tTZWxlY3RPcmdXZWlnaHQAQXR0YWNrUmVpbmZvcmNlTWluT3JnUmF0aW8ARW5hYmxlQXR0YWNrV2F2ZVJvdGF0aW9uAEF0dGFja1JvdGF0ZVN1cHBvcnRPcmcAQXR0YWNrUm90YXRlRGlyZWN0T3JnAEF0dGFja1JvdGF0ZVNwZW50T3JnAEF0dGFja1JvdGF0ZU1pbkZyZXNoT3JnAEVuYWJsZUF0dGFja0xhdW5jaE9yZ0dhdGUAQXR0YWNrTGF1bmNoT3JnR2F0ZU1pbkRlZkRpdnMAQXR0YWNrTGF1bmNoTWluRnJvbnRPcmcA' },
+    # Code_P71 (fo 0x004ABB00, 3084 bytes)
+    @{ Offset = 0x004ABB00; Data = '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' },
+    # Hook_P71_LoaderChain (@ 0x00DEEFE8 / fo 0x004A9FE8, 5 bytes)
+    @{ Offset = 0x004A9FE8; Data = '6ZMcAAA=' },
+    # Hook_P71_SmallIslandCap (@ 0x0068CB83 / fo 0x0028CB83, 9 bytes)
+    @{ Offset = 0x0028CB83; Data = '6Y5DdgCQkJCQ' },
+    # Hook_P71_SelectBestOrgFloor (@ 0x00688F3A / fo 0x00288F3A, 7 bytes)
+    @{ Offset = 0x00288F3A; Data = '6WuBdgCQkA==' },
+    # Hook_P71_SelectBestScore (@ 0x00688F51 / fo 0x00288F51, 12 bytes)
+    @{ Offset = 0x00288F51; Data = '6a6BdgCQkJCQkJCQ' },
+    # Hook_P71_WaveRotate (@ 0x006856D1 / fo 0x002856D1, 7 bytes)
+    @{ Offset = 0x002856D1; Data = '6Qy9dgCQkA==' },
+    # Hook_P71_ReinforceOdds (@ 0x00686FB5 / fo 0x00286FB5, 6 bytes)
+    @{ Offset = 0x00286FB5; Data = '6ZykdgCQ' },
+    # Hook_P71_SetAttackMode (@ 0x00686F42 / fo 0x00286F42, 8 bytes)
+    @{ Offset = 0x00286F42; Data = '6USldgCQkJA=' },
+    # Hook_P71_LaunchOrgGate (@ 0x00688019 / fo 0x00288019, 8 bytes)
+    @{ Offset = 0x00288019; Data = '6YyWdgCQkJA=' }
+)
+
 # Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256     = "7FE76199D5228FC03C03F5122DAC944EC2637F0260A3E1158930096F4341850D"
@@ -2661,13 +2690,21 @@ function Check-FileState([string]$path) {
             $sig70Orig = ((Compare-Object $buf70 $ORIG70_SIG) -eq $null)
             $sig70Patch = ((Compare-Object $buf70 $PATCH70_SIG) -eq $null)
         }
+        $sig71Orig = $true; $sig71Patch = $false
+        if ($fs.Length -ge ($SIG71_OFFSET + 9)) {
+            $null = $fs.Seek($SIG71_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf71 = New-Object byte[] 9
+            $null = $fs.Read($buf71, 0, 9)
+            $sig71Orig = ((Compare-Object $buf71 $ORIG71_SIG) -eq $null)
+            $sig71Patch = ((Compare-Object $buf71 $PATCH71_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
     }
 
     $state = "Unknown"
-    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig -and $sig62Orig -and $sig63Orig -and $sig64Orig -and $sig65Orig -and $sig66Orig -and $sig67Orig -and $sig68Orig -and $sig69Orig -and $sig70Orig) {
+    if ($sig1Orig -and $sig2Orig -and $sig4Orig -and $sig5Orig -and $sig6Orig -and -not $sigLaaPatch -and -not $sig8Patch -and $sig9Orig -and $sig10Orig -and $sig11Orig -and $sig12Orig -and $sig13Orig -and $sig14Orig -and $sig15Orig -and $sig16Orig -and $sig17Orig -and $sig18Orig -and $sig19Orig -and $sig20Orig -and $sig21Orig -and $sig22Orig -and $sig23Orig -and $sig24Orig -and $sig25Orig -and $sig26Orig -and $sig27Orig -and $sig28Orig -and $sig29Orig -and $sig30Orig -and $sig31Orig -and $sig32Orig -and $sig33Orig -and $sig34Orig -and $sig35Orig -and $sig36Orig -and $sig37Orig -and $sig38Orig -and $sig39Orig -and $sig40Orig -and $sig41Orig -and $sig42Orig -and $sig43Orig -and $sig44Orig -and $sig45Orig -and $sig46Orig -and $sig47Orig -and $sig48Orig -and $sig49Orig -and $sig50Orig -and $sig51Orig -and $sig52Orig -and $sig53Orig -and $sig54Orig -and $sig55Orig -and $sig56Orig -and $sig57Orig -and $sig59Orig -and $sig60Orig -and $sig61Orig -and $sig62Orig -and $sig63Orig -and $sig64Orig -and $sig65Orig -and $sig66Orig -and $sig67Orig -and $sig68Orig -and $sig69Orig -and $sig70Orig -and $sig71Orig) {
         $state = "Original"
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix + Save/SR AI Membership)"
@@ -2745,6 +2782,9 @@ function Check-FileState([string]$path) {
         }
         if ($sig70Patch) {
             $state = $state.Substring(0, $state.Length - 1) + " + Allied War-Front Garrison Fix)"
+        }
+        if ($sig71Patch) {
+            $state = $state.Substring(0, $state.Length - 1) + " + Small-Island Front Cap & Attack Wave Rotation)"
         }
     } elseif ($sig1Patch -and $sig2Patch -and $sig4Patch -and $sig5Patch -and $sig6Patch -and $sigLaaPatch -and $sig8Patch -and $sig9Patch -and $sig10Patch -and $sig11Patch -and $sig12Patch -and $sig13Patch -and $sig14Patch -and $sig15Patch -and $sig16Patch -and $sig17Patch -and $sig18Patch -and $sig19Patch -and $sig20Patch -and $sig21Patch -and $sig22Patch -and $sig23Patch -and $sig24Patch -and $sig25Patch -and $sig26Patch -and $sig27Patch -and $sig28Patch -and $sig29Patch -and $sig30Patch -and $sig31Patch -and $sig32Patch -and $sig33Patch -and $sig34Patch -and $sig35Patch -and $sig36Patch -and $sig37Patch -and $sig38Patch -and $sig39Patch -and $sig40Patch -and $sig41Patch -and $sig42Patch -and $sig43Patch -and $sig44Patch -and -not $sig45Patch) {
         $state = "Patched (All Fixes + FrontAI Rebalancing + Graph Sea Reachability + Exp Force Recall + Stranded Unit Fix + Sea Transport Fix + Clear Stale Attack Missions + Invasion AI Sizing & Audit + FrontAI SR & Garrison/Front Guards + Province City Icons + Front Ratio Prio Scaling & Multi-Enemy Weighting + Airfield Icon Offset & City Z-Order + STEM Allied Puppet Commit + Strict Front Reinforce + Air AI NULL Guard + IdManager SEH Guard + DivName NULL Guard + Home Territory Terrain Bonus + Paratrooper River Assist + Exp Force Post-Transfer Exit & Repat SR Land Check + Garrison Locked Army Filter + Dummy Leader UAF Fix)"
@@ -2976,6 +3016,8 @@ function Check-FileState([string]$path) {
         Sig69Patch  = $sig69Patch
         Sig70Orig   = $sig70Orig
         Sig70Patch  = $sig70Patch
+        Sig71Orig   = $sig71Orig
+        Sig71Patch  = $sig71Patch
     }
 }
 
@@ -3231,6 +3273,9 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
         # Patch 70: Allied War-Front Garrison Recognition & Strict-Front Overseas Sync (must run after Patch 11 and Patch 69)
         Write-Chunks $fs $PATCH70_CHUNKS
+
+        # Patch 71: Small-Island Overseas Front Cap + Quality-Weighted Attack Selection & Wave Rotation
+        Write-Chunks $fs $PATCH71_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)
@@ -3578,6 +3623,7 @@ GameVersion = 1
     if (-not $dstState.Sig68Patch)  { $failedSigs += "Patch 68 (Front Province Priorities & Disconnected Donors)" }
     if (-not $dstState.Sig69Patch)  { $failedSigs += "Patch 69 (Hybrid Front Distribution Mode)" }
     if (-not $dstState.Sig70Patch)  { $failedSigs += "Patch 70 (Allied War-Front Garrison Fix)" }
+    if (-not $dstState.Sig71Patch)  { $failedSigs += "Patch 71 (Small-Island Front Cap & Attack Wave Rotation)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

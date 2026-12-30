@@ -336,8 +336,13 @@ static DWORD WINAPI PresentWorkerProc(LPVOID) {
         else
             Convert565ToBGRX32_SSE2(src, g_dib_bits, w * h);
 
-        // Composite DH's custom 40x40 cursor sprite onto the 32-bit DIB if active
-        if (g_cur_active && g_cur_ready) {
+        // Composite DH's custom 40x40 cursor sprite onto the 32-bit DIB if active,
+        // but only when Windows does not already show the OS cursor. In windowed
+        // mode DH keeps the OS cursor visible, so drawing the software cursor too
+        // creates a duplicate that trails behind the real cursor when frames drop.
+        CURSORINFO ci = { sizeof(ci) };
+        bool os_cursor_showing = GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING) != 0;
+        if (g_cur_active && g_cur_ready && !os_cursor_showing) {
             static int s_last_cur_x = -1;
             static int s_last_cur_y = -1;
             if (!g_cfg_freeze_unfocused || GetForegroundWindow() == hwnd) {
