@@ -6454,7 +6454,7 @@ event = {
 		command = { type = enable_task 		which = strat_redeploy }
 		command = { type = local_clrflag 	which = redeployDisabled }	
 		command = { type = ai which = "nations\ITA_war.ai" }
-		command = { trigger = { ai = yes } type = event which = 2400017 where = -1 when = 0 } #gar_70
+		#command = { trigger = { ai = yes } type = event which = 2400017 where = -1 when = 0 } #gar_70
 	}
 }
 
@@ -6665,10 +6665,15 @@ event = {
 	trigger = {	
 		ai = yes
 		local_flag = AllInit
+		event = 2401203
 		NOT = { event = 2401204 }
 		OR = {
 			control = { province = 56 data = -3 } # Paris
 			event = 2002035 #Paris open city
+			AND = {
+				event = 2003045
+				flag = GAME_VERSION
+			}
 		}
 	}
 
@@ -10714,27 +10719,129 @@ event = {
 	}
 }
 
-#event = {
-#	id = 2401409
-#	random = no 
-#	country = SOV
-#
-#	trigger = {	
-#		ai = yes
-#		local_flag = AllInit
-#		year = 1942
-#	}
-#
-#	name = "AI_EVENT"
-#	
-#	date = { day = 1 month = january year = 1936 }
-#	offset = 30
-#	deathdate = { day = 29 month = december year = 1963 }
-#	
-#	action = {
-#		command = { type = ai which = "specWinter.ai" }
-#	}
-#}
+
+#preemptive militia disband
+
+event = {
+	id = 2401409
+	random = no 
+	persistent = yes
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		policy = { type = freedom value = 4  }
+		NOT = { local_flag = retreatDissent3 } 
+		militia = 20
+		NOT = { local_flag = partisan_mode }
+		OR = {
+			AND = {
+				country = SOV
+				event = 2401402
+				event = { id = 2007041 days = 360 }
+				army = 880
+				militia = 40
+			}
+			AND = {
+				country = CHI
+				army = 480
+				militia = 40
+			}
+			AND = {
+				policy = { type = professional_army value = 8 } #General Mob C
+				NOT = { manpower = 1100 }
+			}
+			AND = {
+				NOT = {
+					country = SOV
+					country = CHI
+				}
+				OR = {
+					AND = {
+						NOT = { IC = 1000 }
+						army = 1980
+						militia = 100
+					}
+					AND = {
+						NOT = { IC = 900 }
+						army = 1780
+						militia = 90
+					}
+					AND = {
+						NOT = { IC = 800 }
+						army = 1580
+						militia = 80
+					}
+					AND = {
+						NOT = { IC = 700 }
+						army = 1380
+						militia = 70
+					}
+					AND = {
+						NOT = { IC = 600 }
+						army = 1180
+						militia = 60
+					}
+					AND = {
+						NOT = { IC = 500 }
+						army = 980
+						militia = 50
+					}
+					AND = {
+						NOT = { IC = 400 }
+						army = 780
+						militia = 40
+					}
+					AND = {
+						NOT = { IC = 300 }
+						army = 580
+						militia = 30
+					}
+					AND = {
+						NOT = { IC = 200 }
+						army = 380
+						militia = 20
+					}
+					AND = {
+						NOT = { IC = 100 }
+						army = 180
+						militia = 10
+					}
+					AND = {
+						NOT = { IC = 50  }
+						army = 90
+						militia = 5
+					}
+					AND = {
+						NOT = { IC = 25  }
+						army = 40
+						militia = 3
+					}
+				}
+			}
+		}
+	}
+
+	name = "AI_EVENT"
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 15
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = demobilize which = militia when = 0 where = 0 value = -2 }
+		#command = { type = add_division		value = infantry	when = 7 where = -95 } 
+		#command = { type = add_division		value = infantry	when = 7 where = -95 } 
+		
+		#1 militia div is typically around 5*55=275 icdays or 1375 supplies at 1 to 5 ratio
+		#upgrade to inf is 65% of normal cost or 35% cheaper than normal inf build
+		#but in this case all XP is reset and possibly brigades are removed
+		#so refunding ~40% of normal build cost or 550 supplies per division
+		command = { type = supplies value = 550 }
+		command = { type = supplies value = 550 }
+		command = { type = local_setflag which = militia_disband_count when = 1 value = 2 }
+	}
+}
 
 
 event = {
@@ -10746,6 +10853,7 @@ event = {
 		ai = yes
 		local_flag = AllInit
 		NOT = { local_flag = upgrade50 }
+		NOT = { local_flag = partisan_mode }
 		OR = {
 			AND = {
 				country = SOV
@@ -10762,58 +10870,59 @@ event = {
 				NOT = { manpower = 1000 }
 			}
 			AND = {
-				NOT = { local_flag = partisan_mode }
 				NOT = {
 					country = SOV
 					country = CHI
 				}
-				AND = {
-					NOT = { IC = 1000 }
-					army = 2000
-				}
-				AND = {
-					NOT = { IC = 900 }
-					army = 1800
-				}
-				AND = {
-					NOT = { IC = 800 }
-					army = 1600
-				}
-				AND = {
-					NOT = { IC = 700 }
-					army = 1400
-				}
-				AND = {
-					NOT = { IC = 600 }
-					army = 1200
-				}
-				AND = {
-					NOT = { IC = 500 }
-					army = 1000
-				}
-				AND = {
-					NOT = { IC = 400 }
-					army = 800
-				}
-				AND = {
-					NOT = { IC = 300 }
-					army = 600
-				}
-				AND = {
-					NOT = { IC = 200 }
-					army = 400
-				}
-				AND = {
-					NOT = { IC = 100 }
-					army = 200
-				}
-				AND = {
-					NOT = { IC = 50  }
-					army = 100
-				}
-				AND = {
-					NOT = { IC = 25  }
-					army = 50
+				OR = {
+					AND = {
+						NOT = { IC = 1000 }
+						army = 2000
+					}
+					AND = {
+						NOT = { IC = 900 }
+						army = 1800
+					}
+					AND = {
+						NOT = { IC = 800 }
+						army = 1600
+					}
+					AND = {
+						NOT = { IC = 700 }
+						army = 1400
+					}
+					AND = {
+						NOT = { IC = 600 }
+						army = 1200
+					}
+					AND = {
+						NOT = { IC = 500 }
+						army = 1000
+					}
+					AND = {
+						NOT = { IC = 400 }
+						army = 800
+					}
+					AND = {
+						NOT = { IC = 300 }
+						army = 600
+					}
+					AND = {
+						NOT = { IC = 200 }
+						army = 400
+					}
+					AND = {
+						NOT = { IC = 100 }
+						army = 200
+					}
+					AND = {
+						NOT = { IC = 50  }
+						army = 100
+					}
+					AND = {
+						NOT = { IC = 25  }
+						army = 50
+					}
 				}
 			}
 		}
@@ -12954,6 +13063,7 @@ event = {
 		NOT = { war = { country = GER country = SOV } }
 		NOT = { region = { region = "Benelux" country = -3 data = 1 value = 50 } }	#Losing in Benelux
 		OR = {
+			flag = ENG_invaded
 			control = { province = 56 data = -2 }		#Paris
 			region = { region = "France" 	country = -2 data = 1 value = 50 } #Losing France in general
 			AND = {
@@ -22119,6 +22229,7 @@ event = {
 				control = { province = 3286	data = -2 }
 				control = { province = 199	data = -2 }
 			}
+			garrison = { country = -2 province = 142	type = land size = 12  area = 0 }
 		}
 	}
 	
