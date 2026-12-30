@@ -91,6 +91,7 @@ def main():
     ensure(os.path.join(REF, 'decoded_orig_z2.npy'), lambda: build_decoded_orig(2), args.force)
     ensure(os.path.join(REF, 'prov_orig_z2.npy'), lambda: build_prov(2), args.force)
     ensure(os.path.join(REF, 'prov_orig_z1.npy'), lambda: build_prov(1), args.force)
+    ensure(os.path.join(REF, 'prov_orig_z0.npy'), lambda: build_prov(0), args.force)
     ensure(os.path.join(os.path.dirname(REF), 'z3_cache.npz'), build_z3_cache, args.force)
 
 

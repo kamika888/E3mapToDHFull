@@ -20,6 +20,8 @@ from build_etopo_relief import sample_etopo, fill_neighbors
 from register_ref import box_blur, game_land_mask
 BIN = REF + '/etopo1_ice_g_i2.bin'
 NR, NC = 10801, 21601
+BIN2022 = REF + '/etopo2022_15s.bin'
+NR2022, NC2022 = 43200, 86400
 
 terr = load_terrain()
 SEA = set(p for p, t in terr.items() if t in ('Ocean', 'River'))
@@ -28,6 +30,26 @@ MAXP = 8021
 
 def load_etopo1():
     return np.fromfile(BIN, dtype='<i2').reshape(NR, NC)
+
+
+def load_etopo2022():
+    return np.memmap(BIN2022, dtype='<i2', mode='r', shape=(NR2022, NC2022))
+
+
+def sample_etopo2022(lon, lat, et):
+    """Bilinear sample of the ETOPO 2022 15s mosaic (pixel-centre convention)."""
+    EH, EW = et.shape
+    lon64 = lon.astype(np.float64); lat64 = lat.astype(np.float64)
+    u = np.mod(((lon64 + 180.0) % 360.0) / 360.0 * EW - 0.5, EW)
+    v = np.clip((90.0 - np.clip(lat64, -90.0, 90.0)) / 180.0 * EH - 0.5, 0.0, EH - 1.0001)
+    x0 = np.clip(np.floor(u).astype(np.int32), 0, EW - 1)
+    y0 = np.clip(np.floor(v).astype(np.int32), 0, EH - 2)
+    fx = np.clip(u - x0, 0.0, 1.0).astype(np.float32)
+    fy = np.clip(v - y0, 0.0, 1.0).astype(np.float32)
+    x1 = (x0 + 1) % EW; y1 = y0 + 1
+    a = et[y0, x0].astype(np.float32); b = et[y0, x1].astype(np.float32)
+    c = et[y1, x0].astype(np.float32); d = et[y1, x1].astype(np.float32)
+    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
 
 
 def land_mask_from(prov):
@@ -124,7 +146,7 @@ def _shift(a, dy, dx):
     return out
 
 
-def reflect_coastal_elevation(E, land, lon, lat, et, iters=36):
+def reflect_coastal_elevation(E, land, lon, lat, et, iters=36, sampler=sample_etopo):
     """Fill ETOPO-sea pixels that are game land by mirroring the nearest real
     coastal elevation across the ETOPO shoreline.  This keeps terrain texture
     continuous up to the game coastline where the two coastlines differ."""
@@ -157,7 +179,7 @@ def reflect_coastal_elevation(E, land, lon, lat, et, iters=36):
     alx = np.gradient(latf, axis=1); aly = np.gradient(latf, axis=0)
     lon_ref = lon + 2.0 * (offx * glx + offy * gly)
     lat_ref = lat + 2.0 * (offx * alx + offy * aly)
-    Er = sample_etopo(lon_ref, lat_ref, et)
+    Er = sampler(lon_ref, lat_ref, et)
     out = E.copy()
     out[take] = Er[take]
     return out
@@ -186,13 +208,18 @@ def fill_local(t, valid, base, iters=40):
 
 
 def build_target(z, base_arr, params, desired_mean=None, chunk=192, halo=12,
-                 warp_lon=None, warp_lat=None):
+                 warp_lon=None, warp_lat=None, dem='etopo1'):
     """base_arr: full-map float32 low-frequency base (or scalar)."""
     cols, rows = ZOOMS[z]
     H, W = rows * 32, cols * 32
     factor = 2 ** (3 - z)
     ws = WarpSampler(factor, H, W, warp_lon, warp_lat)
-    et = load_etopo1()
+    if dem == 'etopo2022':
+        et = load_etopo2022()
+        sampler = sample_etopo2022
+    else:
+        et = load_etopo1()
+        sampler = sample_etopo
     if z == 3:
         prov = np.load(OUT + '/z3_cache.npz')['prov']
     else:
@@ -212,7 +239,7 @@ def build_target(z, base_arr, params, desired_mean=None, chunk=192, halo=12,
         wb0 = max(0, hb0 - 1)
         wb1 = min(H, hb1 + 1)
         ya, lon, lat = ws.band(wb0, wb1)
-        E = sample_etopo(lon, lat, et)
+        E = sampler(lon, lat, et)
         land = land_mask_from(np.asarray(prov[ya:ya + lon.shape[0]]))
         if hb0 == 0:
             lon = np.vstack([lon[:1], lon]); lat = np.vstack([lat[:1], lat])
@@ -220,7 +247,7 @@ def build_target(z, base_arr, params, desired_mean=None, chunk=192, halo=12,
         if hb1 == H:
             lon = np.vstack([lon, lon[-1:]]); lat = np.vstack([lat, lat[-1:]])
             E = np.vstack([E, E[-1:]]); land = np.vstack([land, land[-1:]])
-        E = reflect_coastal_elevation(E, land, lon, lat, et)
+        E = reflect_coastal_elevation(E, land, lon, lat, et, sampler=sampler)
         hs = hillshade_band(E, E > 0, lon, lat, params['ve'], params['alt'])
         hs = hs[:nb]
         E_s = E[1:1 + nb]
@@ -282,7 +309,12 @@ def main():
     params = {
         3: dict(ve=48.0, alt=40.0, k_rel=20.0, k_elev=1.5),
         2: dict(ve=32.0, alt=42.0, k_rel=16.0, k_elev=1.5),
-        1: dict(ve=20.0, alt=45.0, k_rel=11.0, k_elev=0.6),
+        # v7: zoom 1 intermediate between old zoom 1 (now used at zoom 0)
+        # and zoom 2: mean of ve/alt/k_rel/k_elev.
+        1: dict(ve=26.0, alt=43.5, k_rel=13.5, k_elev=1.05),
+        # v7: zoom 0 uses the previous zoom-1 relief style, sampled from
+        # the 15 arc-second ETOPO 2022 source (base constant 5.5 like zoom 1).
+        0: dict(ve=20.0, alt=45.0, k_rel=11.0, k_elev=0.6),
     }
     # ---- zoom 3 base: masked low-pass of original decoded shade
     if which in ('all', '3'):
@@ -320,6 +352,13 @@ def main():
         np.save(REF + f'/target_{suffix}_z1.npy', t1)
         print('z1 target land mean/std',
               round(float(t1.mean()), 2), round(float(t1.std()), 2), flush=True)
+    # ---- zoom 0: constant base, same relief style as old zoom 1, ETOPO 2022 15s
+    if which in ('all', '0'):
+        t0 = build_target(0, 5.5, params[0], desired_mean=5.5,
+                          warp_lon=warp_lon, warp_lat=warp_lat, dem='etopo2022')
+        np.save(REF + f'/target_{suffix}_z0.npy', t0)
+        print('z0 target land mean/std',
+              round(float(t0.mean()), 2), round(float(t0.std()), 2), flush=True)
 
 
 if __name__ == '__main__':

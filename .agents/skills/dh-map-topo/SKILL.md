@@ -11,7 +11,7 @@ description: >-
 
 Self-contained toolkit for rebuilding the E3 map relief lightmaps
 (`lightmap4.tbl` zoom 3 bold, `lightmap3.tbl` zoom 2 medium, `lightmap2.tbl`
-zoom 1 soft). `lightmap1.tbl` (zoom 0) is intentionally unchanged.
+zoom 1 soft, and (since v7) `lightmap1.tbl` zoom 0).
 
 - Scripts: [scripts/](./scripts/)
 - Local working data: [data/](./data/) (large binaries; ignored by git, see
@@ -23,16 +23,28 @@ and Pillow required). Scripts resolve the repo root and data folder themselves.
 
 ## Current installed state
 
-- Installed: `map/Map_3/lightmap4.tbl` = 4,729,504 bytes,
-  `lightmap3.tbl` = 16,786,464 bytes, `lightmap2.tbl` = 36,826,481 bytes.
-- Current output suffix: `v6`; current warp: `data/ref/warp_lon_z3_v6.npy` /
-  `warp_lat_z3_v6.npy`.
-- Backups: `data/backup/lightmap{2,3,4}_{orig,v2,v3}.tbl`. Never overwrite
-  these. `lightmap*_orig.tbl` is required for every rebuild.
-- `lightmap1.tbl` (zoom 0) is unchanged (sha256
-  `c26d1ea8302e78fc8cca310536f29428d348da0173554c1dfbe2a76cd9e717b5`).
+- Installed (v7 experiment): `map/Map_3/lightmap1.tbl` = 87,903,591 bytes
+  (zoom 0, ETOPO 2022 15s relief, sha256
+  `3dc6e5402684ee3acadd1a11671d0db2b19b3518ab819523aa5610198bd97312`),
+  `lightmap2.tbl` = 39,178,791 bytes (zoom 1, intermediate relief, sha256
+  `957ed7c5321d6b1740fd2840a4f8238b2008a5e19c76813bebaa2a0f2a00e997`);
+  `lightmap3.tbl` = 16,786,464 bytes and `lightmap4.tbl` = 4,729,504 bytes are
+  unchanged v6 files (see below).
+- Previous v6 files: `lightmap4.tbl` = 4,729,504 bytes,
+  `lightmap3.tbl` = 16,786,464 bytes, `lightmap2.tbl` = 36,826,481 bytes;
+  `lightmap1.tbl` (original, no relief) was 45,947,670 bytes.
+- Current output suffix: `v7` for zooms 0/1; `v6` for zooms 2/3. Current warp:
+  `data/ref/warp_lon_z3_v6.npy` / `warp_lat_z3_v6.npy`.
+- Backups: `data/backup/lightmap{2,3,4}_{orig,v2,v3,v6}.tbl` and
+  `lightmap1_orig.tbl` (original zoom-0 file, needed for zoom-0 rebuild). Never
+  overwrite these. `lightmap*_orig.tbl` is required for every rebuild.
 
 ## Workflow
+
+*(v7 zoom-0 note: zoom 0 uses the former zoom-1 relief parameters with the
+ETOPO 2022 15s source; zoom 1 uses the mean of the old zoom-1 and zoom-2
+parameters. Zoom-0 writer uses `tol=1` and preserves every original leaf with
+shade > 0 as ink/name detail.)*
 
 ### 1. Check data and current codec
 
@@ -78,17 +90,22 @@ land/sea agreement and mismatch overlays.
 
 ### 3. Build relief targets
 
-Targets are 6-bit shade arrays (0 light .. 63 dark) for zoom 3/2/1. They use
-native 1-arcmin ETOPO1, the old low-pass shade as brightness base, one-sided
-coastal hillshade gradients, and mirrored coastal elevation to fill game-land /
-ETOPO-sea mismatch bands.
+Targets are 6-bit shade arrays (0 light .. 63 dark) for zoom 3/2/1/0. They use
+native ETOPO1 (1 arcmin) for zooms 1-3 and native ETOPO 2022 ice surface
+(15 arcsec, `fetch_etopo2022.py`) for zoom 0, the old low-pass shade as
+brightness base (constant 5.5 for zooms 0/1), one-sided coastal hillshade
+gradients, and mirrored coastal elevation to fill game-land / ETOPO-sea
+mismatch bands.
 
 ```bash
-# all zooms (~5 min): args = zooms, warp lon, warp lat, target suffix
+# all zooms (~5 min, ETOPO1 only; add '0' for zoom 0 which needs ETOPO 2022)
 python .agents/skills/dh-map-topo/scripts/build_targets_v2.py all \
   .agents/skills/dh-map-topo/data/ref/warp_lon_z3_v6.npy \
   .agents/skills/dh-map-topo/data/ref/warp_lat_z3_v6.npy v7
 # or one zoom at a time: ... build_targets_v2.py 3 <lon> <lat> v7
+# zoom 0 (needs data/ref/etopo2022_15s.bin):
+#   python .agents/skills/dh-map-topo/scripts/fetch_etopo2022.py
+#   python .agents/skills/dh-map-topo/scripts/build_targets_v2.py 0 <lon> <lat> v7
 ```
 
 Outputs `data/ref/target_<suffix>_z{3,2,1}.npy` and preview images.
@@ -133,7 +150,9 @@ cp .agents/skills/dh-map-topo/data/variants/lightmap2_etopo_v7.tbl map/Map_3/lig
 sha256sum map/Map_3/lightmap*.tbl
 ```
 
-Do not touch `lightmap1.tbl` unless zoom 0 relief is explicitly requested.
+Do not touch `lightmap3.tbl`/`lightmap4.tbl` unless their relief changes.
+Zoom-0 rebuild (`write_rebuilt_v2.py 0 v7 v7`) reads
+`backup/lightmap1_orig.tbl` and writes `lightmap1_etopo_v7.tbl`.
 The game reads lightmaps at scenario load: reload the scenario or restart the
 game. Update `docs/engine/map_and_lightmap_engine.md` section 8 with the new
 version details and hashes.
@@ -141,7 +160,10 @@ version details and hashes.
 ## Important pitfalls
 
 - Lightmap index mapping: `lightmap4.tbl` = zoom 3 (bold), `lightmap3.tbl` =
-  zoom 2 (medium), `lightmap2.tbl` = zoom 1 (soft), `lightmap1.tbl` = zoom 0.
+  zoom 2 (medium), `lightmap2.tbl` = zoom 1 (soft), `lightmap1.tbl` = zoom 0
+  (v7 relief since the experiment).
+- Zoom-0 ink preservation: original zoom-0 land background is exactly 0; keep
+  every leaf with shade > 0. Zoom-0 rebuild is large (81M leaves, 88 MB file).
 - Preview sea pixels must use the decoded original sea shade with ramp 23.
   New target sea values are placeholders because the writer preserves sea
   leaves.

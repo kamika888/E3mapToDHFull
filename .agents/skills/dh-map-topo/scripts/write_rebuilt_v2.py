@@ -40,12 +40,18 @@ def make_preserve(z, near_sea=None):
             return True
         if z == 1 and sv >= 10:
             return True
+        # zoom 0 original land background is exactly 0; every shade > 0 is
+        # ink/name/outline detail and must be preserved.
+        if z == 0 and sv > 0:
+            return True
         return False
     return pres
 
 
 def run(z, tol, target_suffix='v2', out_suffix='v2'):
-    tgt = np.load(REF + f'/target_{target_suffix}_z{z}.npy').astype(np.int16)
+    tgt = np.load(REF + f'/target_{target_suffix}_z{z}.npy')
+    if z != 0:
+        tgt = tgt.astype(np.int16)
     near = near_sea_mask(z) if z == 2 else None
     pres = make_preserve(z, near)
     out = VAR + f'/lightmap{z + 1}_etopo_{out_suffix}.tbl'
@@ -57,6 +63,6 @@ if __name__ == '__main__':
     zs = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [3, 2, 1]
     target_suffix = sys.argv[2] if len(sys.argv) > 2 else 'v2'
     out_suffix = sys.argv[3] if len(sys.argv) > 3 else 'v2'
-    tols = {3: 1, 2: 1, 1: 2}
+    tols = {3: 1, 2: 1, 1: 2, 0: 1}
     for z in zs:
         run(z, tols[z], target_suffix, out_suffix)

@@ -47,7 +47,7 @@ preserve trailing bytes.
   (`decode_global.py`); per-tile fallback creates visible 32 px seams.
 - Always validate: zero record-length errors, zero invalid leaf indices,
   trailing bytes preserved, sea/pseudo stats unchanged, and inspect previews.
-- `lightmap1.tbl` is zoom 0 and is left unchanged by the relief pipeline.
+- `lightmap1.tbl` is zoom 0. Since the v7 experiment it has relief from the ETOPO 2022 15-arcsecond source (the former zoom-1 parameters); original zoom-0 ink leaves (shade > 0) are preserved and the writer uses `tol=1`. The original file is backed up as `lightmap1_orig.tbl`.
 
 ## Warp and relief pitfalls
 
