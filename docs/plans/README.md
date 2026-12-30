@@ -35,6 +35,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 10** | Silent Events for Player-Controlled Countries | `ENGINE:SILENT_EVENT` trigger marker | [`implemented/patch10_silent_events.md`](implemented/patch10_silent_events.md) |
 | **Patch 11** | Allied Territory Garrison AI | `[AI] EnableAlliedGarrison`, `GarrisonLandConnectedMultiplier`, `GarrisonWartimeMultiplier`; `no_foreign_garrison` | [`implemented/patch11-12-19-21-22_allied_garrison_ai.md`](implemented/patch11-12-19-21-22_allied_garrison_ai.md) |
 | **Patch 12** | Engine Runtime Version Identifier (`GAME_VERSION` flag) | `[Engine] GameVersion` | [`implemented/patch11-12-19-21-22_allied_garrison_ai.md`](implemented/patch11-12-19-21-22_allied_garrison_ai.md) |
+| **Patch 12 Ext** | Non-Persisted Runtime `GAME_VERSION` Flag (skips save serialization so retail detects rollback) | Automatic | [`implemented/patch11-12-19-21-22_allied_garrison_ai.md`](implemented/patch11-12-19-21-22_allied_garrison_ai.md) |
 | **Patch 13** | Unit Counter Hover Hit-Test Effective Scale Fix (map scroll crash) | Automatic | [`implemented/patch13_unit_counter_hover_hit_test_scale_fix.md`](implemented/patch13_unit_counter_hover_hit_test_scale_fix.md) |
 | **Patch 14** | Discriminative Garrison AI & Formula Config | `[GarrisonAI] EnableDiscriminativeGarrison`, `GarrisonBorderPenalty`, `GarrisonPartisanBonus`, `DistanceWeight` | [`implemented/patch14_discriminative_garrison_assignment.md`](implemented/patch14_discriminative_garrison_assignment.md) |
 | **Patch 15** | Strategic Redeployment Garrison Accounting | `[GarrisonAI] EnableStratRedeployGarrison` | [`implemented/patch15-16-43_strategic_redeploy_garrison_count.md`](implemented/patch15-16-43_strategic_redeploy_garrison_count.md) |
@@ -86,6 +87,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 63** | Collective Attack ORG Withdrawal & Stationary Support Defense Min-ORG Enforcement | `[FrontAI]` (`AttackWithdrawMinOrgRatio`, `AttackWithdrawCollectiveOrg`, `EnforceSupportDefenseMinOrg`) | [`implemented/patch63_collective_attack_org_and_sd_min_org.md`](implemented/patch63_collective_attack_org_and_sd_min_org.md) |
 | **Patch 64** | `CInvasionAI` Transport Ping-Pong Deadlock Fix (Loop 1 Sea-Pickup Guard & Loop 2 Staging Reservation) | `[AI] FixTransportPingPong` | [`implemented/patch64_invasion_transport_ping_pong_fix.md`](implemented/patch64_invasion_transport_ping_pong_fix.md) |
 | **Patch 65** | Beachhead Unload Tag-3 Clearing & Beachhead Capture Bypass | Automatic (obeys `PersistUnitAIMembership`, `BeachheadMinDivisions`) | [`implemented/patch65_beachhead_tag3_clear_and_capture.md`](implemented/patch65_beachhead_tag3_clear_and_capture.md) |
+| **Patch 69** | Hybrid Front AI Distribution Mode (`hybrid` keyword + Global Override & INI Weights) | `[FrontAI] HybridFrontDistributionOverride`, `HybridWeight*` | [`implemented/patch69_hybrid_front_distribution.md`](implemented/patch69_hybrid_front_distribution.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 

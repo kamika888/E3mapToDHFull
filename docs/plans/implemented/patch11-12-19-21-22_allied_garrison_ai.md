@@ -369,7 +369,7 @@ flowchart TD
 ```
 
 1. **Active-Combat Guard Preserved at `0x00693B06` (`Hook 26` Reverted)**:
-   - Retail `0x00693AF0`ï¿½`0x00693B06` tests `[edi + 0x11C]` (`CArmy::m_Combats`, `Count() != 0` via `0x004EE3E0`), **not** `CMission` (`[edi + 0xCE]`). Peacetime units (including those on `anti_partisan_duty`) have `m_Combats.Count() == 0` and pass straight through to repatriation without modifying `0x00693B06`. The former 6-NOP `Hook 26` bypass was reverted back to retail `jne 0x00693EB1` because bypassing `[edi + 0x11C]` caused `0x006939F0` to pull wartime armies out of active combat once `CInvasionAI` returned control to `CGarrisonAI`/`CCountryAI`.
+   - Retail `0x00693AF0``0x00693B06` tests `[edi + 0x11C]` (`CArmy::m_Combats`, `Count() != 0` via `0x004EE3E0`), **not** `CMission` (`[edi + 0xCE]`). Peacetime units (including those on `anti_partisan_duty`) have `m_Combats.Count() == 0` and pass straight through to repatriation without modifying `0x00693B06`. The former 6-NOP `Hook 26` bypass was reverted back to retail `jne 0x00693EB1` because bypassing `[edi + 0x11C]` caused `0x006939F0` to pull wartime armies out of active combat once `CInvasionAI` returned control to `CGarrisonAI`/`CCountryAI`.
 
 2. **Hook 27 (Military Access Repatriation Gate Bypass @ `0x00693CB7`, 6 NOPs)**:
    - NOPs out retail's military access drop (`test al, al; jz 0x00693EB1`), ensuring units on military access soil are routed into `Cave I` for quota validation and surplus repatriation rather than abandoned.
@@ -399,12 +399,12 @@ flowchart TD
 
 When a needy allied or military-access area is landlocked (e.g., Inner Mongolia `MEN`, `5628 = 30`), `CGarrisonAI::UpdateGarrisons` Phase 4 finds a valid `[ebp - 0x38]` (`pBestDestProv`) inside `[ebp - 0x3C]`, while `[ebp - 0x28]` (`pBestPort`) remains `NULL`. In vanilla/Patch 11, retail `0x0068DFA1: je 0x68db11` aborted the entire candidate dispatch loop for that area whenever overland `FindPath` failed for a candidate army on another landmass.
 
-Patch 19 resolves this via a staging-port pipeline inside `.mod` (`0x00DD4000`ï¿½`0x00DD4B76`):
+Patch 19 resolves this via a staging-port pipeline inside `.mod` (`0x00DD4000``0x00DD4B76`):
 1. **Staging Port Lookup (`fn_FindNearestLandConnectedPort` @ `0x00DD471C`, called from `Hook A` @ `0x0068DF9C` -> `0x00DD4878`)**:
    - Skips immobile Garrison divisions (`0x00525660`) since they cannot march overland after landing at a staging port.
    - Scans `g_pCountryTable` (`0x0089CAD8`) for self and friendly countries passing `IsAlliedOrAccess_Switchable` (`0x00DCA700`), checks coastal areas (`0x004CA453 == 0`) that are land-connected to `pDestProv` (`CCountry::IsLandConnected` @ `0x004A4010`), and selects the nearest valid unloading port (`[prov + 0x46A] != 0`, `[prov + 0x3DC] > 0`, `0x004E8F30 != 0`, `CInvasionAI::CanTransportArmyTo` @ `0x006A0DE0`).
-   - Uses per-`UpdateGarrisons`-pass positive and negative caches (`0x00DD4000`ï¿½`0x00DD4013`) cleared on exit by `Hook F` (`Cave E` @ `0x00DCA61E` -> `0x00DD4AC8`).
-2. **En-Route Transit Table (`g_LandlockedTransitTable` @ `0x00DD4020`, 128 ï¿½ 12-byte slots)**:
+   - Uses per-`UpdateGarrisons`-pass positive and negative caches (`0x00DD4000``0x00DD4013`) cleared on exit by `Hook F` (`Cave E` @ `0x00DCA61E` -> `0x00DD4AC8`).
+2. **En-Route Transit Table (`g_LandlockedTransitTable` @ `0x00DD4020`, 128  12-byte slots)**:
    - Records `{ pArmy, nStagingPortId, nFinalDestProvId }` upon `CMilitaryAI::TransportArmy` (`0x00696EF0`) success.
    - **`Hook B` (`0x0068BDF9` -> `0x00DD499C`)**: Resolves `nFinalDestProvId` during `CGarrisonAI::UpdateGarrisons` en-route `CInvasionAI` division counting so shipping armies count toward the **landlocked target area** rather than the staging port's area, preventing multi-day over-dispatching.
    - **`Hook E1` (`0x006A0985` -> `0x00DD4A58`) & `Hook E2` (`0x0069DDE2` -> `0x00DD4A90`)**: Propagate entries when `CInvasionAI` splits transported armies; **`Hook D` (`0x006A1061` -> `0x00DD4A44`)** removes entries inside `CInvasionAI::RemoveArmy`; **`Hook H` (`0x00DCAE55` -> `0x00DD4B5C`)** wipes state/table on scenario load before chaining to `0x00DD1213`.
@@ -495,3 +495,17 @@ Evaluated by `DetermineGarrisonMode` (`0x00DCAB60`) from `pCountry->m_pAI->m_fla
 | `Darkest Hour_original.exe` | Pristine v1.05.2 (TENE) | `7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4` |
 | `Darkest Hour_modified.exe` | Patched (`v69` All Fixes + Unified Foreign Repatriation & Port Evacuation) | `5C08FCDEFCF00E4470A9F4B7DB93AAA7C06010670C5513ECE8261BD565043884` |
 | `Darkest Hour.exe` | Active Executable (Memory Live-Patched) | `5C08FCDEFCF00E4470A9F4B7DB93AAA7C06010670C5513ECE8261BD565043884` |
+
+---
+
+## 6. Patch 12 Ext: Non-Persisted Runtime `GAME_VERSION` Flag
+
+- **Generator:** [`scw_tuning/scripts/gen_patch12ext.py`](../../scw_tuning/scripts/gen_patch12ext.py) (bundled in `$PATCH12_CHUNKS`).
+- **Why:** Previously Patch 12 set `GAME_VERSION` on load (`0x0042EBF9`) and the engine saved it to disk inside `flags = { ... }`, so `NOT = { flag = GAME_VERSION }` (e.g., event `2400064`) could never fire when migrating a save back to the unpatched retail binary.
+- **How:**
+  - `Hook_P12Ext_SkipSaveGameVersion` (`0x006AEC3B`, `fo 0x002AEC3B`, `9 B`) inside `CFlagMap::SaveTreeNode` (`FUN_006aebf0`) jumps to `Cave_P12Ext_SkipSaveGameVersion` (`0x00DEED40..0x00DEED78`, `fo 0x004A9D40`, `57 B`, `23` insns; `4,743 B` remain free before `0x00DF0000`).
+  - Case-insensitively compares each flag name against Patch 12's `"GAME_VERSION\0"` string (`0x00DCAE24`) and skips emitting that node to the save AST (`jmp 0x006AED0F`).
+  - `GAME_VERSION` remains live in RAM throughout the patched session and is re-applied by Patch 12 on every patched load. On unpatched retail loads of that save, `NOT = { flag = GAME_VERSION }` evaluates true immediately from tick 0.
+- **Latest Full Build (incl. Patch 12 Ext + Patch 69):**
+  - `patch_darkest_hour.bat` SHA-256: `DEDE4C7571D63726E4DCF491DD0EEB39141739DDF1A40BD38356958D867EBFB1`
+  - `Darkest Hour.exe` == `Darkest Hour_modified.exe` SHA-256: `626B6027FB00B985BF4B41A1274150EB05A3F5393118599B2FEFC66A6084DD7A`

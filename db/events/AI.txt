@@ -927,6 +927,56 @@ event = {
 }
 
 ##########################
+# Hybrid distrib set/unset
+##########################
+
+event = {
+	id = 2400063
+	random = no 
+	persistent = yes
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		NOT = { local_flag = FrontAI_D_Hybrid }
+		flag = GAME_VERSION
+	}
+
+	name = "AI_EVENT"	
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 10
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = event which = 2400112 where = -1 when = 0 } #hybrid/hybrid
+	}
+}
+
+event = {
+	id = 2400064
+	random = no 
+	persistent = yes
+	
+	trigger = {	
+		ai = yes
+		local_flag = AllInit
+		local_flag = FrontAI_D_Hybrid
+		NOT = { flag = GAME_VERSION }
+	}
+
+	name = "AI_EVENT"	
+	
+	date = { day = 1 month = january year = 1936 }
+	offset = 10
+	deathdate = { day = 29 month = december year = 1963 }
+
+	action = {
+		command = { type = event which = 2400110 where = -1 when = 0 } #defensive/reactive
+	}
+}
+
+##########################
 # AllDefense set
 ##########################
 
@@ -4339,7 +4389,7 @@ event = {
 	}
 }
 
-# FrontAIdefensive
+# FrontAIdistrib
 
 event = {
 	id = 2400110
@@ -4349,7 +4399,9 @@ event = {
 	name = "AI_EVENT"
 
 	action = {
+		trigger = { NOT = { flag = GAME_VERSION } }
 		command = { type = ai which = "frontAI_D_Defensive.ai" }
+		command = { type = local_clrflag which = FrontAI_D_Hybrid	   }
 		command = { type = local_clrflag which = FrontAI_D_OpDefensive }
 		command = { type = local_setflag which = FrontAI_D_Defensive   }
 	}
@@ -4363,8 +4415,26 @@ event = {
 	name = "AI_EVENT"
 
 	action = {
+		trigger = { NOT = { flag = GAME_VERSION } }
 		command = { type = ai which = "frontAI_D_OpDefensive.ai" }
+		command = { type = local_clrflag which = FrontAI_D_Hybrid	   }
 		command = { type = local_setflag which = FrontAI_D_OpDefensive }
+		command = { type = local_clrflag which = FrontAI_D_Defensive   }
+	}
+}
+
+event = {
+	id = 2400112
+	random = no 
+	persistent = yes
+	
+	name = "AI_EVENT"
+
+	action = {
+		trigger = { flag = GAME_VERSION }
+		command = { type = ai which = "frontAI_D_Hybrid.ai" }
+		command = { type = local_setflag which = FrontAI_D_Hybrid	   }
+		command = { type = local_clrflag which = FrontAI_D_OpDefensive }
 		command = { type = local_clrflag which = FrontAI_D_Defensive   }
 	}
 }
@@ -5944,6 +6014,7 @@ event = {
 	action = {
 		command = { type = ai which = "nations\CHI_normal.ai" }
 		command = { type = ai which = "invasionYes.ai"		  }
+		command = { type = event which = 2400110 where = -1 when = 0 } #defensive/reactive
 		command = { type = local_clrflag which = garSpec 	  }
 		#command = { type = local_setflag which = strict_front_release }
 	}
@@ -14063,19 +14134,6 @@ event = {
 		command = { type = local_setflag which = exp value = 50 }
 		command = { type = ai which = "nations\FIN_CNT.ai" }
 		command = { type = ai which = "EXP_50.ai" }
-	}
-}
-
-event = {
-	id = 2401802
-	random = no 
-	country = FIN
-	
-	name = "AI_EVENT"
-
-	action = {
-		#Not needed?
-		#command = { type = ai which = "nations\FIN_SOV.ai" }
 	}
 }
 
