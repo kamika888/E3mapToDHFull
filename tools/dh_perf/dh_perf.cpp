@@ -46,14 +46,10 @@ static constexpr uintptr_t FN_SPRITE_BLIT_8TO16   = 0x00406C00;
 static constexpr uintptr_t FN_HOVER_CALLSITE      = 0x006521C5;
 static constexpr uintptr_t FN_HITTEST_ENTITIES    = 0x00652570;
 
-static constexpr uintptr_t FN_LIST_CONTAINS_INT   = 0x00417580;
-static constexpr uintptr_t FN_LIST_CONTAINS_PTR   = 0x00459ED0;
 static constexpr uintptr_t FN_LIST_FINDFROM_INT   = 0x004175C0;
 static constexpr uintptr_t FN_LIST_FINDFROM_PTR   = 0x00459F10;
 static constexpr uintptr_t VT_CMP_INT             = 0x004173D0;
 static constexpr uintptr_t VT_CMP_PTR             = 0x00457E50;
-static constexpr uintptr_t P57B_FALLBACK_INT      = 0x00DF2CC8;
-static constexpr uintptr_t P57B_FALLBACK_PTR      = 0x00DF2CFB;
 static constexpr uintptr_t ADDR_CURSOR_ARRAY      = 0x00BD1960;
 static constexpr uintptr_t ADDR_COLORKEY_16       = 0x0088CEE8;
 
@@ -110,7 +106,6 @@ static int g_cfg_fast_list        = 1;
 static int g_cfg_fast_stem        = 1;
 static int g_cfg_fast_stricmp     = 1;
 static int g_cfg_fast_astar_id    = 1;
-static int g_cfg_verify_lists     = 0;
 static int g_cfg_scroll_speed     = 100; // 100 = ~30 tile-steps/sec, 0 = uncapped
 static int g_cfg_freeze_unfocused = 1;   // 1 = freeze cursor & scroll when unfocused
 
@@ -184,25 +179,6 @@ static bool InstallJmpHookChecked(uintptr_t target, const uint8_t* expected, siz
         *out_tramp = tr;
     }
     return InstallJmp(target, detour, pro_len);
-}
-
-// ============================================================================
-// Verification logger (used only when VerifyShadowLists = 1)
-// ============================================================================
-static CRITICAL_SECTION g_log_cs;
-static bool g_log_cs_init = false;
-
-static void AppendVerifyLog(const char* line) {
-    if (!g_log_cs_init) return;
-    EnterCriticalSection(&g_log_cs);
-    HANDLE h = CreateFileA("dh_perf_verify.log", FILE_APPEND_DATA, FILE_SHARE_READ,
-                           nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (h != INVALID_HANDLE_VALUE) {
-        DWORD wr = 0;
-        WriteFile(h, line, static_cast<DWORD>(strlen(line)), &wr, nullptr);
-        CloseHandle(h);
-    }
-    LeaveCriticalSection(&g_log_cs);
 }
 
 // ============================================================================
@@ -693,7 +669,12 @@ static void __fastcall Hook_SpriteBlit8to16(uint8_t* self, void* /*edx*/,
 }
 
 // ============================================================================
-// Module Sim #1: Self-Validating O(1) Shadow Cache for FUN_00417580 & FUN_00459ED0
+// Module Sim #1: Devirtualized FindFrom (0x004175C0 & 0x00459F10)
+// NOTE (Patch 58.4): Unhooked (head, tail, count) shadow caches were removed
+// after live-memory forensics proved an interior remove+insert on CProvince::m_pArmies
+// caused a stale-cache false negative in Hook_FindFromPtr -> skipped unlink during
+// CList::Remove -> Use-After-Free crash at 0x0051CC56.
+// FUN_00417580 and FUN_00459ED0 use Patch 57B's exact in-EXE devirtualized scan.
 // ============================================================================
 struct DHNode {
     uint32_t val;
@@ -708,318 +689,6 @@ struct DHList {
     uint32_t  count;
 };
 
-static constexpr uint32_t INT_CACHE_SLOTS = 128;
-static constexpr uint32_t PTR_CACHE_SLOTS = 128;
-static constexpr uint32_t OVERFLOW_CAP    = 256; // power-of-2
-static constexpr uint32_t PTR_HT_CAP      = 512; // power-of-2 (loads up to ~350 elems)
-
-struct IntShadowSlot {
-    const void* list_ptr;
-    const void* head;
-    const void* tail;
-    uint32_t    count;
-    uint32_t    head_val;
-    uint32_t    tail_val;
-    uint32_t    overflow_used;
-    uint64_t    dirty_lo;
-    uint64_t    dirty_hi;
-    uint64_t    bits[128]; // 0..8191
-    uint32_t    ov_keys[OVERFLOW_CAP];
-    uint8_t     ov_occ[OVERFLOW_CAP];
-};
-
-struct PtrShadowSlot {
-    const void* list_ptr;
-    const void* head;
-    const void* tail;
-    uint32_t    count;
-    uint32_t    head_val;
-    uint32_t    tail_val;
-    uint32_t    keys[PTR_HT_CAP];
-    uint8_t     occ[PTR_HT_CAP];
-    bool        valid;
-};
-
-static IntShadowSlot g_int_cache[INT_CACHE_SLOTS];
-static PtrShadowSlot g_ptr_cache[PTR_CACHE_SLOTS];
-
-// Verification stats
-static volatile LONG g_v_int_hits = 0, g_v_int_inc = 0, g_v_int_miss = 0, g_v_int_err = 0;
-static volatile LONG g_v_ptr_hits = 0, g_v_ptr_inc = 0, g_v_ptr_miss = 0, g_v_ptr_err = 0;
-
-static __forceinline uint32_t HashU32(uint32_t x) {
-    x ^= x >> 16;
-    x *= 0x7FEB352Du;
-    x ^= x >> 15;
-    x *= 0x846CA68Bu;
-    x ^= x >> 16;
-    return x;
-}
-
-static __forceinline void IntSlotClear(IntShadowSlot* s) {
-    uint64_t lo = s->dirty_lo;
-    uint64_t hi = s->dirty_hi;
-    unsigned long idx;
-    uint32_t lo0 = static_cast<uint32_t>(lo);
-    while (_BitScanForward(&idx, lo0)) { s->bits[idx] = 0; lo0 &= lo0 - 1; }
-    uint32_t lo1 = static_cast<uint32_t>(lo >> 32);
-    while (_BitScanForward(&idx, lo1)) { s->bits[32 + idx] = 0; lo1 &= lo1 - 1; }
-    uint32_t hi0 = static_cast<uint32_t>(hi);
-    while (_BitScanForward(&idx, hi0)) { s->bits[64 + idx] = 0; hi0 &= hi0 - 1; }
-    uint32_t hi1 = static_cast<uint32_t>(hi >> 32);
-    while (_BitScanForward(&idx, hi1)) { s->bits[96 + idx] = 0; hi1 &= hi1 - 1; }
-    s->dirty_lo = 0;
-    s->dirty_hi = 0;
-    if (s->overflow_used != 0) {
-        memset(s->ov_occ, 0, sizeof(s->ov_occ));
-        s->overflow_used = 0;
-    }
-}
-
-static __forceinline void IntSlotInsert(IntShadowSlot* s, uint32_t v) {
-    if (v < 8192u) {
-        uint32_t w = v >> 6;
-        s->bits[w] |= (1ull << (v & 63u));
-        if (w < 64u) s->dirty_lo |= (1ull << w);
-        else         s->dirty_hi |= (1ull << (w - 64u));
-        return;
-    }
-    if (s->overflow_used >= (OVERFLOW_CAP * 3 / 4)) {
-        s->list_ptr = nullptr; // mark overflowed; caller falls back to linear
-        return;
-    }
-    uint32_t idx = HashU32(v) & (OVERFLOW_CAP - 1);
-    while (s->ov_occ[idx]) {
-        if (s->ov_keys[idx] == v) return;
-        idx = (idx + 1) & (OVERFLOW_CAP - 1);
-    }
-    s->ov_occ[idx] = 1;
-    s->ov_keys[idx] = v;
-    s->overflow_used++;
-}
-
-static __forceinline bool IntSlotQuery(const IntShadowSlot* s, uint32_t v) {
-    if (v < 8192u)
-        return ((s->bits[v >> 6] >> (v & 63u)) & 1ull) != 0;
-    if (s->overflow_used == 0) return false;
-    uint32_t idx = HashU32(v) & (OVERFLOW_CAP - 1);
-    while (s->ov_occ[idx]) {
-        if (s->ov_keys[idx] == v) return true;
-        idx = (idx + 1) & (OVERFLOW_CAP - 1);
-    }
-    return false;
-}
-
-static __forceinline bool LinearScanList(const DHNode* head, uint32_t needle) {
-    for (const DHNode* n = head; n; n = n->next) {
-        if (n->val == needle) return true;
-    }
-    return false;
-}
-
-static bool __fastcall Impl_ContainsInt(DHList* self, uint32_t needle, void* caller) {
-    DHNode* head = self->head;
-    if (!head) return false;
-    uint32_t cnt = self->count;
-    if (cnt <= 8) {
-        return LinearScanList(head, needle);
-    }
-    DHNode* tail = self->tail;
-    if (!tail) return LinearScanList(head, needle);
-
-    IntShadowSlot* s = &g_int_cache[(reinterpret_cast<uintptr_t>(self) >> 4) & (INT_CACHE_SLOTS - 1)];
-    uint32_t hval = head->val;
-    uint32_t tval = tail->val;
-    bool res = false;
-    bool used_cache = false;
-    bool was_inc = false;
-
-    if (s->list_ptr == self && s->head == head && s->head_val == hval) {
-        if (s->tail == tail && s->count == cnt && s->tail_val == tval) {
-            res = IntSlotQuery(s, needle);
-            used_cache = true;
-            if (g_cfg_verify_lists) {
-                LONG h = InterlockedIncrement(&g_v_int_hits);
-                if ((h & 0xFFFF) == 0) {
-                    char buf[220];
-                    _snprintf_s(buf, sizeof(buf), _TRUNCATE,
-                        "PROGRESS INT: hits=%ld inc=%ld miss=%ld err=%ld | PTR: hits=%ld inc=%ld miss=%ld err=%ld\r\n",
-                        h, g_v_int_inc, g_v_int_miss, g_v_int_err,
-                        g_v_ptr_hits, g_v_ptr_inc, g_v_ptr_miss, g_v_ptr_err);
-                    AppendVerifyLog(buf);
-                }
-            }
-        } else if (cnt == s->count + 1 && tail->prev == s->tail && tail->prev->val == s->tail_val) {
-            IntSlotInsert(s, tval);
-            if (s->list_ptr == self) {
-                s->tail = tail;
-                s->tail_val = tval;
-                s->count = cnt;
-                res = IntSlotQuery(s, needle);
-                used_cache = true;
-                was_inc = true;
-                if (g_cfg_verify_lists) InterlockedIncrement(&g_v_int_inc);
-            }
-        }
-    }
-
-    if (!used_cache) {
-        if (g_cfg_verify_lists) InterlockedIncrement(&g_v_int_miss);
-        IntSlotClear(s);
-        s->list_ptr = self;
-        s->head = head;
-        s->tail = tail;
-        s->count = cnt;
-        s->head_val = hval;
-        s->tail_val = tval;
-        for (const DHNode* n = head; n; n = n->next) {
-            uint32_t v = n->val;
-            if (v == needle) res = true;
-            IntSlotInsert(s, v);
-            if (s->list_ptr == nullptr) {
-                return res || LinearScanList(n->next, needle);
-            }
-        }
-        return res;
-    }
-
-    if (g_cfg_verify_lists) {
-        bool truth = LinearScanList(head, needle);
-        if (truth != res) {
-            LONG e = InterlockedIncrement(&g_v_int_err);
-            if (e <= 32) {
-                char buf[160];
-                _snprintf_s(buf, sizeof(buf), _TRUNCATE,
-                    "MISMATCH INT caller=%p list=%p needle=%u cnt=%u inc=%d got=%d truth=%d\r\n",
-                    caller, self, needle, cnt, was_inc ? 1 : 0, res ? 1 : 0, truth ? 1 : 0);
-                AppendVerifyLog(buf);
-            }
-            return truth;
-        }
-    }
-    return res;
-}
-
-static __forceinline bool PtrSlotInsert(PtrShadowSlot* s, uint32_t v) {
-    uint32_t idx = HashU32(v) & (PTR_HT_CAP - 1);
-    while (s->occ[idx]) {
-        if (s->keys[idx] == v) return true;
-        idx = (idx + 1) & (PTR_HT_CAP - 1);
-    }
-    s->occ[idx] = 1;
-    s->keys[idx] = v;
-    return true;
-}
-
-static __forceinline bool PtrSlotQuery(const PtrShadowSlot* s, uint32_t v) {
-    uint32_t idx = HashU32(v) & (PTR_HT_CAP - 1);
-    while (s->occ[idx]) {
-        if (s->keys[idx] == v) return true;
-        idx = (idx + 1) & (PTR_HT_CAP - 1);
-    }
-    return false;
-}
-
-static bool __fastcall Impl_ContainsPtr(DHList* self, uint32_t needle, void* caller) {
-    DHNode* head = self->head;
-    if (!head) return false;
-    uint32_t cnt = self->count;
-    if (cnt <= 8 || cnt > 320) {
-        return LinearScanList(head, needle);
-    }
-    DHNode* tail = self->tail;
-    if (!tail) return LinearScanList(head, needle);
-
-    PtrShadowSlot* s = &g_ptr_cache[(reinterpret_cast<uintptr_t>(self) >> 4) & (PTR_CACHE_SLOTS - 1)];
-    uint32_t hval = head->val;
-    uint32_t tval = tail->val;
-    bool res = false;
-    bool used_cache = false;
-    bool was_inc = false;
-
-    if (s->valid && s->list_ptr == self && s->head == head && s->head_val == hval) {
-        if (s->tail == tail && s->count == cnt && s->tail_val == tval) {
-            res = PtrSlotQuery(s, needle);
-            used_cache = true;
-            if (g_cfg_verify_lists) InterlockedIncrement(&g_v_ptr_hits);
-        } else if (cnt == s->count + 1 && tail->prev == s->tail && tail->prev->val == s->tail_val) {
-            PtrSlotInsert(s, tval);
-            s->tail = tail;
-            s->tail_val = tval;
-            s->count = cnt;
-            res = PtrSlotQuery(s, needle);
-            used_cache = true;
-            was_inc = true;
-            if (g_cfg_verify_lists) InterlockedIncrement(&g_v_ptr_inc);
-        }
-    }
-
-    if (!used_cache) {
-        if (g_cfg_verify_lists) InterlockedIncrement(&g_v_ptr_miss);
-        memset(s->occ, 0, sizeof(s->occ));
-        s->list_ptr = self;
-        s->head = head;
-        s->tail = tail;
-        s->count = cnt;
-        s->head_val = hval;
-        s->tail_val = tval;
-        s->valid = true;
-        for (const DHNode* n = head; n; n = n->next) {
-            uint32_t v = n->val;
-            if (v == needle) res = true;
-            PtrSlotInsert(s, v);
-        }
-        return res;
-    }
-
-    if (g_cfg_verify_lists) {
-        bool truth = LinearScanList(head, needle);
-        if (truth != res) {
-            LONG e = InterlockedIncrement(&g_v_ptr_err);
-            if (e <= 32) {
-                char buf[160];
-                _snprintf_s(buf, sizeof(buf), _TRUNCATE,
-                    "MISMATCH PTR caller=%p list=%p needle=%p cnt=%u inc=%d got=%d truth=%d\r\n",
-                    caller, self, reinterpret_cast<void*>(needle), cnt, was_inc ? 1 : 0, res ? 1 : 0, truth ? 1 : 0);
-                AppendVerifyLog(buf);
-            }
-            return truth;
-        }
-    }
-    return res;
-}
-
-static __declspec(naked) void Hook_ContainsInt_Naked() {
-    __asm {
-        mov eax, [ecx]
-        cmp dword ptr [eax + 0x0C], 0x004173D0
-        jne fallback_int
-        mov edx, [esp + 4]
-        push dword ptr [esp]
-        call Impl_ContainsInt
-        ret 4
-    fallback_int:
-        mov eax, P57B_FALLBACK_INT
-        jmp eax
-    }
-}
-
-static __declspec(naked) void Hook_ContainsPtr_Naked() {
-    __asm {
-        mov eax, [ecx]
-        cmp dword ptr [eax + 0x0C], 0x00457E50
-        jne fallback_ptr
-        mov edx, [esp + 4]
-        push dword ptr [esp]
-        call Impl_ContainsPtr
-        ret 4
-    fallback_ptr:
-        mov eax, P57B_FALLBACK_PTR
-        jmp eax
-    }
-}
-
-// Sim #1b: Devirtualized + shadow-cached FindFrom (0x00459F10 & 0x004175C0)
 typedef void (__thiscall *FnFindFrom)(DHList* self, DHNode** out_node, DHNode* start_node, uint32_t val);
 static FnFindFrom g_orig_findfrom_int = nullptr;
 static FnFindFrom g_orig_findfrom_ptr = nullptr;
@@ -1028,12 +697,6 @@ static DHNode** __fastcall Hook_FindFromInt(DHList* self, void* /*edx*/, DHNode*
     if (*reinterpret_cast<uint32_t*>(self->vtable + 0x0C) != VT_CMP_INT) {
         g_orig_findfrom_int(self, out_node, start_node, val);
         return out_node;
-    }
-    if (start_node && start_node == self->head && self->count > 8) {
-        if (!Impl_ContainsInt(self, val, _ReturnAddress())) {
-            *out_node = nullptr;
-            return out_node;
-        }
     }
     DHNode* n = start_node;
     while (n) {
@@ -1048,12 +711,6 @@ static DHNode** __fastcall Hook_FindFromPtr(DHList* self, void* /*edx*/, DHNode*
     if (*reinterpret_cast<uint32_t*>(self->vtable + 0x0C) != VT_CMP_PTR) {
         g_orig_findfrom_ptr(self, out_node, start_node, val);
         return out_node;
-    }
-    if (start_node && start_node == self->head && self->count > 8) {
-        if (!Impl_ContainsPtr(self, val, _ReturnAddress())) {
-            *out_node = nullptr;
-            return out_node;
-        }
     }
     DHNode* n = start_node;
     while (n) {
@@ -1700,7 +1357,6 @@ static void ReadConfig() {
     g_cfg_fast_stem        = GetPrivateProfileIntA("Engine", "EnableFastStemGraph", 1, ini);
     g_cfg_fast_stricmp     = GetPrivateProfileIntA("Engine", "EnableFastStricmpAndNames", 1, ini);
     g_cfg_fast_astar_id    = GetPrivateProfileIntA("Engine", "EnableFastAStarAndIdHash", 1, ini);
-    g_cfg_verify_lists     = GetPrivateProfileIntA("Engine", "VerifyShadowLists", 0, ini);
     g_cfg_scroll_speed     = GetPrivateProfileIntA("Engine", "MouseMapScrollSpeed", 100, ini);
     g_cfg_freeze_unfocused = GetPrivateProfileIntA("Engine", "FreezeCursorWhenUnfocused", 1, ini);
 }
@@ -1714,12 +1370,6 @@ extern "C" void __cdecl DHPerf_Init() {
         return;
 
     ReadConfig();
-
-    if (g_cfg_verify_lists) {
-        InitializeCriticalSection(&g_log_cs);
-        g_log_cs_init = true;
-        AppendVerifyLog("=== dh_perf VerifyShadowLists started ===\r\n");
-    }
 
     // R1: Async 32-bit GDI Present
     if (g_cfg_async_present) {
@@ -1762,15 +1412,9 @@ extern "C" void __cdecl DHPerf_Init() {
                               reinterpret_cast<void*>(Hook_SpriteBlit8to16), nullptr);
     }
 
-    // Sim #1: O(1) shadow caches for FUN_00417580, FUN_00459ED0, FUN_004175C0, FUN_00459F10
+    // Sim #1: Devirtualized FindFrom (0x004175C0, 0x00459F10); ContainsInt/Ptr stay on Patch 57B exact scan
     if (g_cfg_fast_list) {
-        static const uint8_t sig_int[] = { 0x8B, 0x01, 0x81, 0x78, 0x0C, 0xD0, 0x73, 0x41, 0x00 };
-        static const uint8_t sig_ptr[] = { 0x8B, 0x01, 0x81, 0x78, 0x0C, 0x50, 0x7E, 0x45, 0x00 };
-        static const uint8_t sig_ff[]  = { 0x53, 0x56, 0x8B, 0x74, 0x24, 0x10 };
-        if (MatchBytes(FN_LIST_CONTAINS_INT, sig_int, sizeof(sig_int)))
-            InstallJmp(FN_LIST_CONTAINS_INT, reinterpret_cast<void*>(Hook_ContainsInt_Naked), 5);
-        if (MatchBytes(FN_LIST_CONTAINS_PTR, sig_ptr, sizeof(sig_ptr)))
-            InstallJmp(FN_LIST_CONTAINS_PTR, reinterpret_cast<void*>(Hook_ContainsPtr_Naked), 5);
+        static const uint8_t sig_ff[] = { 0x53, 0x56, 0x8B, 0x74, 0x24, 0x10 };
         InstallJmpHookChecked(FN_LIST_FINDFROM_INT, sig_ff, sizeof(sig_ff),
                               reinterpret_cast<void*>(Hook_FindFromInt),
                               reinterpret_cast<void**>(&g_orig_findfrom_int));
@@ -1914,14 +1558,6 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID lpvReserved) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(hinst);
     } else if (reason == DLL_PROCESS_DETACH) {
-        if (g_cfg_verify_lists && g_log_cs_init) {
-            char buf[256];
-            _snprintf_s(buf, sizeof(buf), _TRUNCATE,
-                "SUMMARY INT: hits=%ld inc=%ld miss=%ld err=%ld | PTR: hits=%ld inc=%ld miss=%ld err=%ld\r\n",
-                g_v_int_hits, g_v_int_inc, g_v_int_miss, g_v_int_err,
-                g_v_ptr_hits, g_v_ptr_inc, g_v_ptr_miss, g_v_ptr_err);
-            AppendVerifyLog(buf);
-        }
         if (lpvReserved == nullptr && g_present_thread && g_shutdown_evt) {
             SetEvent(g_shutdown_evt);
             WaitForSingleObject(g_present_thread, 250);

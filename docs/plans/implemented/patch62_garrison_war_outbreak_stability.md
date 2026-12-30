@@ -6,11 +6,11 @@
 
 **Target:** Darkest Hour v1.05.2 (`TENE`), `.mod` tail `0x00DF7000..0x00DF7BF6` (no PE resize)  
 
-**Patched Binary SHA256:** `69CC6C3DD4669E7EC8A43FDD70A16B25E70C411AF83C8625B6E5ABB92CCBF0C4` (`Darkest Hour.exe == Darkest Hour_modified.exe`, full build Patches 1-68)  
+**Patched Binary SHA256:** `B0CF24E15CE80E3A0AA0FDD0DC05E20F115FE70E71911516566DFABA81D4BDDB` (`Darkest Hour.exe == Darkest Hour_modified.exe`, full build Patches 1-68)  
 
 **Generator Script:** [`scw_tuning/scripts/gen_patch62.py`](../../scw_tuning/scripts/gen_patch62.py)  
 
-**Patcher Bat SHA256:** `C5F325FAAE6C2048FFBCA16D32621BBD2E6F8B490595631ED39095BBF1B4CA2F` (synced identically in `tools/patch_darkest_hour.bat` and game root `patch_darkest_hour.bat`)  
+**Patcher Bat SHA256:** `1D8E96260168AB48EA89D012E5C96D6DAD9FD95F4DE542D65AC8EAAA52BB8F01` (synced identically in `tools/patch_darkest_hour.bat` and game root `patch_darkest_hour.bat`)  
 
 **Related:** [Garrison AI Architecture](../../engine/garrison_ai.md), [Patch 15/16/43](patch15-16-43_strategic_redeploy_garrison_count.md), [Patch 45](patch45_save_persisted_ai_membership.md), [Patch 47](patch47_garrison_reserves_mission.md), [Patch 60](patch60_physics_combat_odds_and_hysteresis_fixes.md), [Patch 61](patch61_beachhead_stability_and_puppet_landmasses.md)
 

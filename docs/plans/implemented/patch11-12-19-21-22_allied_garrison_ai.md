@@ -507,5 +507,5 @@ Evaluated by `DetermineGarrisonMode` (`0x00DCAB60`) from `pCountry->m_pAI->m_fla
   - Case-insensitively compares each flag name against Patch 12's `"GAME_VERSION\0"` string (`0x00DCAE24`) and skips emitting that node to the save AST (`jmp 0x006AED0F`).
   - `GAME_VERSION` remains live in RAM throughout the patched session and is re-applied by Patch 12 on every patched load. On unpatched retail loads of that save, `NOT = { flag = GAME_VERSION }` evaluates true immediately from tick 0.
 - **Latest Full Build (incl. Patch 12 Ext + Patch 69):**
-  - `patch_darkest_hour.bat` SHA-256: `DEDE4C7571D63726E4DCF491DD0EEB39141739DDF1A40BD38356958D867EBFB1`
-  - `Darkest Hour.exe` == `Darkest Hour_modified.exe` SHA-256: `626B6027FB00B985BF4B41A1274150EB05A3F5393118599B2FEFC66A6084DD7A`
+  - `patch_darkest_hour.bat` SHA-256: `1D8E96260168AB48EA89D012E5C96D6DAD9FD95F4DE542D65AC8EAAA52BB8F01`
+  - `Darkest Hour.exe` == `Darkest Hour_modified.exe` SHA-256: `B0CF24E15CE80E3A0AA0FDD0DC05E20F115FE70E71911516566DFABA81D4BDDB`
