@@ -2687,6 +2687,32 @@ function Format-ExeState([string]$state) {
 }
 
 
+function Test-BlankString([string]$value) {
+    return ([string]::IsNullOrEmpty($value) -or ($value.Trim().Length -eq 0))
+}
+
+function Get-Sha256Bytes([byte[]]$data) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash($data)
+        return ([System.BitConverter]::ToString($hashBytes)).Replace("-", "").ToUpper()
+    } finally {
+        $sha.Clear()
+    }
+}
+
+function Get-Sha256File([string]$filePath) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $fs = [System.IO.File]::OpenRead($filePath)
+    try {
+        $hashBytes = $sha.ComputeHash($fs)
+        return ([System.BitConverter]::ToString($hashBytes)).Replace("-", "").ToUpper()
+    } finally {
+        $fs.Close()
+        $sha.Clear()
+    }
+}
+
 function Find-GameDirectory {
     $candidates = @()
     if ($ScriptDir) {
@@ -2715,7 +2741,7 @@ function Check-FileState([string]$path) {
     }
     $fi = New-Object System.IO.FileInfo($path)
     $size = $fi.Length
-    $hash = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToUpper()
+    $hash = Get-Sha256File $path
 
     $sig1Orig = $false; $sig1Prev = $false; $sig1Patch = $false
     $sig2Orig = $false; $sig2Prev = $false; $sig2Patch = $false
@@ -3635,7 +3661,7 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
     $srcState = Check-FileState $srcPath
     $validSizes = @($EXPECTED_SIZE, 4739072, 4743168, 4751360, 4767744, 4800512, 4849664)
-    if ($srcState.Size -notin $validSizes) {
+    if ($validSizes -notcontains $srcState.Size) {
         throw "Source file size ($($srcState.Size) bytes) does not match expected Darkest Hour v1.05.2 ($EXPECTED_SIZE bytes)."
     }
     if (-not $srcState.Sig1Orig -and -not $srcState.Sig1Prev -and -not $srcState.Sig1Patch) {
@@ -4138,7 +4164,7 @@ GameVersion = 1
     # Also migrate any legacy mod_settings.ini in Mods\ folders
     $modsDir = Join-Path $dstDir "Mods"
     if (Test-Path $modsDir) {
-        Get-ChildItem -Path $modsDir -Directory | ForEach-Object {
+        Get-ChildItem -Path $modsDir | Where-Object { $_.PSIsContainer } | ForEach-Object {
             $modLegacyIni = Join-Path $_.FullName "mod_settings.ini"
             $modDbDir = Join-Path $_.FullName "db"
             $modDbIni = Join-Path $modDbDir "mod_settings.ini"
@@ -4247,27 +4273,27 @@ function Install-PerfDll([string]$gameDir) {
     $dllDst = Join-Path $gameDir "dh_perf.dll"
     $existingHash = ""
     if (Test-Path -LiteralPath $dllDst) {
-        $existingHash = (Get-FileHash -LiteralPath $dllDst -Algorithm SHA256).Hash.ToUpper()
+        $existingHash = Get-Sha256File $dllDst
     }
 
     # Priority 1: Local dev build adjacent to script in tools\dh_perf\dh_perf.dll
-    $localDevDll = if (-not [string]::IsNullOrWhiteSpace($ScriptDir)) {
+    $localDevDll = if (-not (Test-BlankString $ScriptDir)) {
         Join-Path $ScriptDir "dh_perf\dh_perf.dll"
     } else {
         $null
     }
     if ($localDevDll -and (Test-Path -LiteralPath $localDevDll)) {
-        $srcHash = (Get-FileHash -LiteralPath $localDevDll -Algorithm SHA256).Hash.ToUpper()
+        $srcHash = Get-Sha256File $localDevDll
         if ($existingHash -eq $srcHash) {
             Write-Host "[+] Performance helper up to date: dh_perf.dll" -ForegroundColor Green
             return
         }
         try {
-            Copy-Item -LiteralPath $localDevDll -Destination $dllDst -Force
+            [System.IO.File]::Copy($localDevDll, $dllDst, $true)
         } catch [System.IO.IOException] {
             throw "Target file '$dllDst' is locked or currently in use by Darkest Hour. Please close the game and try again."
         }
-        $dstHash = (Get-FileHash -LiteralPath $dllDst -Algorithm SHA256).Hash.ToUpper()
+        $dstHash = Get-Sha256File $dllDst
         if ($dstHash -ne $srcHash) {
             throw "Copied dh_perf.dll integrity check failed (expected $srcHash, got $dstHash)."
         }
@@ -4277,7 +4303,7 @@ function Install-PerfDll([string]$gameDir) {
 
     # Priority 2: Embedded GZip+Base64 payload inside patch_darkest_hour.bat
     $cleanB64 = ($PERF_DLL_GZ_B64 -replace '\s+', '')
-    if (-not [string]::IsNullOrWhiteSpace($cleanB64)) {
+    if (-not (Test-BlankString $cleanB64)) {
         if ($PERF_DLL_SHA256 -and ($existingHash -eq $PERF_DLL_SHA256)) {
             Write-Host "[+] Performance helper up to date: dh_perf.dll" -ForegroundColor Green
             return
@@ -4287,19 +4313,17 @@ function Install-PerfDll([string]$gameDir) {
         $gzIn = New-Object System.IO.Compression.GZipStream($msIn, [System.IO.Compression.CompressionMode]::Decompress)
         $msOut = New-Object System.IO.MemoryStream
         try {
-            $gzIn.CopyTo($msOut)
+            $buf = New-Object byte[] 65536
+            while (($read = $gzIn.Read($buf, 0, $buf.Length)) -gt 0) {
+                $msOut.Write($buf, 0, $read)
+            }
             $dllBytes = $msOut.ToArray()
         } finally {
-            $gzIn.Dispose()
-            $msIn.Dispose()
-            $msOut.Dispose()
+            $gzIn.Close()
+            $msIn.Close()
+            $msOut.Close()
         }
-        $sha = [System.Security.Cryptography.SHA256]::Create()
-        try {
-            $decHash = ([System.BitConverter]::ToString($sha.ComputeHash($dllBytes))).Replace("-", "").ToUpper()
-        } finally {
-            $sha.Dispose()
-        }
+        $decHash = Get-Sha256Bytes $dllBytes
         if ($PERF_DLL_SHA256 -and ($decHash -ne $PERF_DLL_SHA256)) {
             throw "Embedded dh_perf.dll integrity check failed (expected $PERF_DLL_SHA256, got $decHash)."
         }
@@ -4318,11 +4342,11 @@ function Install-PerfDll([string]$gameDir) {
     )
     $modsRoot = Join-Path $gameDir "Mods"
     if (Test-Path -LiteralPath $modsRoot) {
-        Get-ChildItem -LiteralPath $modsRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        Get-ChildItem -LiteralPath $modsRoot -ErrorAction SilentlyContinue | Where-Object { $_.PSIsContainer } | ForEach-Object {
             $dllCandidates += (Join-Path $_.FullName "tools\dh_perf\dh_perf.dll")
         }
     }
-    if (-not [string]::IsNullOrWhiteSpace($ScriptDir)) {
+    if (-not (Test-BlankString $ScriptDir)) {
         $dllCandidates += (Join-Path $ScriptDir "dh_perf.dll")
     }
     $dllDstFull = [System.IO.Path]::GetFullPath($dllDst)
@@ -4331,7 +4355,7 @@ function Install-PerfDll([string]$gameDir) {
     } | Select-Object -First 1
     if ($dllSrc) {
         try {
-            Copy-Item -LiteralPath $dllSrc -Destination $dllDst -Force
+            [System.IO.File]::Copy($dllSrc, $dllDst, $true)
         } catch [System.IO.IOException] {
             throw "Target file '$dllDst' is locked or currently in use by Darkest Hour. Please close the game and try again."
         }
@@ -4418,7 +4442,7 @@ if ($Help) {
     Write-Host "  [5] Exit"
     Write-Host ""
     $action = Read-Host "Enter selection [1-5] (default: 1)"
-    if ([string]::IsNullOrWhiteSpace($action)) { $action = "1" }
+    if (Test-BlankString $action) { $action = "1" }
 }
 
 if ($firstRunAuto -and $action -eq "1") {
@@ -4479,7 +4503,7 @@ try {
             Write-Host ("  Darkest Hour.exe          : {0} | SHA256={1}" -f (Format-ExeState $mainState.State), $mainState.Hash)
             $dllDst = Join-Path $gameDir "dh_perf.dll"
             if (Test-Path -LiteralPath $dllDst) {
-                $dllHash = (Get-FileHash -LiteralPath $dllDst -Algorithm SHA256).Hash.ToUpper()
+                $dllHash = Get-Sha256File $dllDst
                 $dllStatus = if ($PERF_DLL_SHA256 -and ($dllHash -eq $PERF_DLL_SHA256)) { "Installed (matches bundled)" } elseif ($PERF_DLL_SHA256) { "Installed (custom/older)" } else { "Installed" }
                 Write-Host ("  dh_perf.dll               : {0} | SHA256={1}" -f $dllStatus, $dllHash)
             } else {
