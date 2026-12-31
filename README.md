@@ -10,3 +10,5 @@ Tech pics and other graphics: Blood and Iron mod
 
 resources.txt and MP_MC.txt: TRP mod
 
+Axis/Allied victory soundtracks: Laibach
+
