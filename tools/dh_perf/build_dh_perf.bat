@@ -15,6 +15,9 @@ del /q dh_perf.obj dh_perf.exp dh_perf.lib 2>nul
 python audit_dll.py dh_perf.dll
 if errorlevel 1 goto auditfail
 
+python sync_perf_dll_to_patcher.py
+if errorlevel 1 goto syncfail
+
 echo BUILD_OK
 exit /b 0
 
@@ -29,4 +32,7 @@ echo ERROR: Build failed
 exit /b 1
 :auditfail
 echo ERROR: PE audit failed
+exit /b 1
+:syncfail
+echo ERROR: Patcher DLL sync failed
 exit /b 1
