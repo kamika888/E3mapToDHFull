@@ -466,10 +466,12 @@ static bool AsyncPresentCore() {
     if (!EnsureTripleBuffer(w, h))
         return false;
 
-    // Preserve DAT_00BD1530..153C identically (used by mouse coordinate transforms)
+    // Preserve DAT_00BD1530..153C identically (used by mouse coordinate transforms).
+    // Mirror the engine's own formula in FN_PRESENT: GetWindowRect + SM_CYDLGFRAME
+    // + SM_CYCAPTION. SM_CYFRAME is the resize border (8 px in-game) and is wrong.
     RECT rc;
     GetWindowRect(hwnd, &rc);
-    int top  = GetSystemMetrics(SM_CYFRAME) + GetSystemMetrics(SM_CYCAPTION) + rc.top;
+    int top  = GetSystemMetrics(SM_CYDLGFRAME) + GetSystemMetrics(SM_CYCAPTION) + rc.top;
     int left = rc.left + 4;
     *reinterpret_cast<int*>(ADDR_RECT_L) = left;
     *reinterpret_cast<int*>(ADDR_RECT_T) = top;

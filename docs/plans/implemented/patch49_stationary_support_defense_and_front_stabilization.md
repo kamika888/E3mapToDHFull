@@ -11,11 +11,11 @@ This plan covers four components implemented as **Patch 49** (`.mod` section fre
    - `[Engine] ReservesInstantJoin = 1`
    - `[Engine] SupportDefenseStayInPlace = 1`
    - `[Engine] ReservesStayInPlace = 1`
-2. **Engine & Patch Dependency Audit and Fixes** — keeping STEM, Patch 46, Patch 47, Patch 48, arrow rendering, and combat retreat/multi-combat edge cases safe and consistent.
-3. **FrontAI Movement Stabilization & Efficiency** — Loop B rebalance deadband, Loop A mid-march destination retention, and a 1-hop Front Chain Shift ("bucket brigade") along the existing `[fp + 0x5c]` front graph.
-4. **Dual-Layer Province & Division Placement Churn Benchmark** — retroactive save-based churn metrics in [scw_analyze.py](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scripts/scw_analyze.py) plus an optional exact hourly in-engine CSV logger (`[Debug] MovementChurnLog = 0`).
+2. **Engine & Patch Dependency Audit and Fixes** ï¿½ keeping STEM, Patch 46, Patch 47, Patch 48, arrow rendering, and combat retreat/multi-combat edge cases safe and consistent.
+3. **FrontAI Movement Stabilization & Efficiency** ï¿½ Loop B rebalance deadband, Loop A mid-march destination retention, and a 1-hop Front Chain Shift ("bucket brigade") along the existing `[fp + 0x5c]` front graph.
+4. **Dual-Layer Province & Division Placement Churn Benchmark** ï¿½ retroactive save-based churn metrics in [scw_analyze.py](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scripts/scw_analyze.py) plus an optional exact hourly in-engine CSV logger (`[Debug] MovementChurnLog = 0`).
 
-> **Status:** Implemented & Verified (Patch 49) — built, byte-verified, SCW-benchmarked, and runtime-verified.
+> **Status:** Implemented & Verified (Patch 49) ï¿½ built, byte-verified, SCW-benchmarked, and runtime-verified.
 
 ---
 
@@ -101,7 +101,7 @@ Free space verified in `Darkest Hour.exe` (`.mod` base `0x00DC9000`, `rsize = 0x
 
 Every VA and pristine byte sequence below was verified against `Darkest Hour_original.exe` and confirmed unpatched in the active `Darkest Hour.exe`.
 
-#### Hook P49-1 — Instant Join Gate (`CLandArmy::ProcessEvent` @ `0x0051F277`)
+#### Hook P49-1 ï¿½ Instant Join Gate (`CLandArmy::ProcessEvent` @ `0x0051F277`)
 - **Pristine bytes (5B):** `e8 24 8f fe ff` (`call 0x5081a0`)
 - **Behavior:**
   1. Call vanilla `0x005081A0`. If `al == 1`, return `1` unchanged (preserves attacks and paratrooper defense).
@@ -112,7 +112,7 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
      - Require `dest_prov` is friendly-controlled (`[dest_prov + 0x3d8] == [esi + 0x248]` or allied via `0x0044A690`).
   3. If all hold, return `al = 1`. Vanilla `0x0051F284..0x0051F2B0` checks `!FUN_00508170` (not already in that combat) and invokes `FUN_005AFD90 -> FUN_005AF430 -> CLandCombat::TryAddUnit (0x004B8CA0)`, which natively inserts the unit into `combat->def_side` (`[combat + 0x84]`) with no `cur_prov == combat->prov` restriction.
 
-#### Hook P49-2 — Stay-In-Place Arrival Handler (`UnitServer::OnMoveArrival` @ `0x005BA5CD`)
+#### Hook P49-2 ï¿½ Stay-In-Place Arrival Handler (`UnitServer::OnMoveArrival` @ `0x005BA5CD`)
 - **Pristine bytes (7B):** `83 bd f8 fe ff ff 04` (`cmp dword ptr [ebp - 0x108], 4`)
 - **Behavior:**
   1. If `[ebp - 0x108] == 4`, preserve vanilla behavior (`SUPPORT_ATTACK`).
@@ -125,7 +125,7 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
        - Jump to `0x005BA5D6` (vanilla `mission == 4` path calling `FUN_005BACBB(unit)` and returning `0`) so the unit never enters `A`. Mission 5/6 is kept, so the unit can rejoin if the battle restarts.
        - *Stage 2 check:* confirm whether `FUN_005BACBB` preserves `mission == 6` for Reserves; if it resets mission, restore `mission = 6` or invoke `StopMovement` directly.
 
-#### Hook P49-3A & P49-3B — Off-Province Defender Retreat Guard (`CLandCombatSide::OrderRetreat` @ `0x004BE935` & `0x004BEA76`)
+#### Hook P49-3A & P49-3B ï¿½ Off-Province Defender Retreat Guard (`CLandCombatSide::OrderRetreat` @ `0x004BE935` & `0x004BEA76`)
 - **Pristine bytes:**
   - **P49-3A (Single-unit, `0x004BE935`, 7B):** `84 c0 74 23 8b 4e 40` (`test al, al; je 0x4be95c; mov ecx, dword ptr [esi + 0x40]`)
   - **P49-3B (Whole-side, `0x004BEA76`, 7B):** `84 c0 74 1f 8b 4e 40` (`test al, al; je 0x4bea99; mov ecx, dword ptr [esi + 0x40]`)
@@ -133,16 +133,16 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
 - **Behavior:** When `side->is_attacker == 0` **and** `unit->cur_prov ([edi + 0xc]) != combat->prov->id ([combat->prov + 0x12])`, do NOT call `FUN_00522930`. Detach the unit cleanly from `def_side` and stop its movement in place (preserve `mission = 5/6`; do not clear the mission so the supporter resumes if the battle restarts).
   - *Stage 2 check:* decompile `FUN_0051BD30` in Ghidra to confirm it safely handles `def_side` units, or explicitly perform `FUN_005B02C0(combat, unit, 0)` + `FUN_0051ADB0` + `StopMovement`.
 
-#### Hook P49-4A — Multi-Combat Defender Detach (`CLandCombatSide::EndRound` @ `0x004BCBD9`)
+#### Hook P49-4A ï¿½ Multi-Combat Defender Detach (`CLandCombatSide::EndRound` @ `0x004BCBD9`)
 - **Pristine bytes (6B):** `8b 8f 80 00 00 00` (`mov ecx, dword ptr [edi + 0x80]`)
 - **Critical bug prevented:** When a unit in `B` is defeated in a battle at `B`, vanilla only detaches it from other combats where it is on `att_side` (`[edi + 0x80]`).
 - **Behavior:** Check `att_side` (`[edi + 0x80]`) first (vanilla path: `push 1; call 0x5b02c0`). If not found, also check `def_side` (`[edi + 0x84]`); if present, detach with `is_attacker = 0` (`push 0; call 0x5b02c0`) + `FUN_0051ADB0` + stop move (preserving `mission = 6` if not retreating).
 
-#### Hook P49-4B — Empty Target Province Defeat Check (`CLandCombatSide::EndRound` @ `0x004BC8F0`)
+#### Hook P49-4B ï¿½ Empty Target Province Defeat Check (`CLandCombatSide::EndRound` @ `0x004BC8F0`)
 - **Critical bug prevented:** If every local defender physically inside `A` shatters or retreats, stationary off-province supporters in `B` must **not** hold an empty `A` indefinitely.
 - **Behavior:** On `def_side` round evaluation (exact hook VA inside `0x004BC8F0` finalized during Stage 2), if `def_side` is non-empty, scan its units: if **zero** units satisfy `(u->cur_prov == combat->prov->id) || (u->mission == 5 && !SupportDefenseStayInPlace) || (u->mission == 6 && !ReservesStayInPlace) || (u->mission != 5 && u->mission != 6)`, trigger defender defeat (`def_side->vtable+0x48(0, 0)`). That routes through Hook P49-3B to detach the stationary supporters cleanly in place while attackers take `A`. Vanilla paratrooper defense (`mission == 0` or `StayInPlace == 0`) is preserved.
 
-#### Optional Hook P49-11 — Dug-In Preservation (`0x0051FE2C`, gated by `StationarySupportKeepDugIn`)
+#### Optional Hook P49-11 ï¿½ Dug-In Preservation (`0x0051FE2C`, gated by `StationarySupportKeepDugIn`)
 - **Pristine bytes (6B):** `8b 8e 64 02 00 00` (`mov ecx, dword ptr [esi + 0x264]`)
 - Only enabled if the user selects `StationarySupportKeepDugIn = 1` in Open Question 1. When active, skips zeroing `[esi + 0x29e]` for stationary `mission = 5 / 6` units.
 
@@ -169,7 +169,7 @@ Every VA and pristine byte sequence below was verified against `Darkest Hour_ori
 Even with stationary `support_defense` and `reserves`, FrontAI still emits blue arrows during routine hourly rebalancing. Three cleanly togglable mechanisms target that churn directly:
 
 ### 3A. Loop B Rebalance Deadband / Hysteresis (`[FrontAI] FrontAIRebalanceMinDeficit = 150`)
-- **Hook P49-7** at `0x0068457C` (pristine 5B: `e8 6b 19 12 00`, `call 0x7a5eec` — strictly before Patch 48 at `0x00684585`, zero overlap).
+- **Hook P49-7** at `0x0068457C` (pristine 5B: `e8 6b 19 12 00`, `call 0x7a5eec` ï¿½ strictly before Patch 48 at `0x00684585`, zero overlap).
 - At `0x0068457C`, `ST(0)` holds exact `deficit_f = (quota_ratio - cur_ratio) * total_front_divs` and `esi` (`[ebp - 0x1c]`) holds `cur_divs`.
 - **Logic:** If `FrontAIRebalanceMinDeficit > 0` **and** `cur_divs >= 2` (**never** suppresses empty `0`-div or thin `1`-div tiles!) **and** `ST(0) < (FrontAIRebalanceMinDeficit / 100.0)`: pop `ST(0)` and return `eax = 0`.
 - Eliminates hourly 4<->5 division ping-pong caused by weather, night, and org jitter.
@@ -193,7 +193,7 @@ Reuses existing `CFrontAI` structures: `CFrontProvince + 0x5c` stores the intra-
 | **3** | **Cross-front adjacency** (`C` and `B` physically adjacent, different `CFrontAI` objects) | As documented in [front_ai.md](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/docs/engine/front_ai.md), each `CProvince + 0x4A8` points to one owning `CFrontAI*`, and each front only manages its own `[CFrontAI + 0x04]` provinces and `[CFrontAI + 0xA4]` armies. | BFS traverses strictly along `[fp + 0x5c]` and verifies `[prov + 0x4A8] == pFront`. Never crosses into another `CFrontAI`, never steals units from a neighbor front, and never corrupts another front's quotas/incoming lists. If another front separates `A` and `D`, BFS returns no path and falls back to vanilla. |
 | **4** | **Hop-count vs. dug-in trade-off** | More hops = larger travel-time / SR savings, *but* more intermediate provinces lose dug-in. | Controlled purely via INI: `FrontAIChainShiftMinHops = 2`, `FrontAIChainShiftMaxHops = 5`, `FrontAIChainShiftMaxRelayDugIn = 20` (bypassed when `cur_divs(A) == 0` so open gaps are always plugged), and mode `1` (`UrgentCurDivs = 1`, `UrgentDeficit = 200`). |
 | **5** | **Exact corps division-count preservation** (`sum(divs) == k`) | Moving a 3-div corps into a tile that only sent out a 1-div corps leaves net `+2` / `-2` drift, triggering secondary rebalancing waves on the next hour. | Every relay node sends idle corps summing to **exact** `k = divs(u_D)` (`FrontAIChainShiftSizeTolerance = 0`), preferring a single corps with `divs == k`, else greedy subset sum `== k`. Guarantees zero net division drift on every intermediate tile. |
-| **6** | **Unit, combat & STEM eligibility guards** | Pulling a fighting unit, retreating unit, STEM evacuee, or shattered corps out of an intermediate tile breaks defense or overrides STEM. | Exclude relay units that are in combat (`[u + 0x11c] != 0`), retreating (`[u + 0x17b] != 0`), already moving (`!mq.IsEmpty()`), on `mission == 4 / 5 / 6`, present in `[CFrontAI + 0xC8]` (`m_ReserveUnits` — protects both retail rear reserves and STEM evacuating/salient units), HQ-only, immobile (`!CLandArmy::CanMoveTo`), or below `FrontAIChainShiftMinOrg = 15`. Exclude intermediate provinces with active combat (`[prov + 0x1aa] != 0`) or STEM-injected interior bottleneck tag (`[fp + 0x42] == 0x5B`). |
+| **6** | **Unit, combat & STEM eligibility guards** | Pulling a fighting unit, retreating unit, STEM evacuee, or shattered corps out of an intermediate tile breaks defense or overrides STEM. | Exclude relay units that are in combat (`[u + 0x11c] != 0`), retreating (`[u + 0x17b] != 0`), already moving (`!mq.IsEmpty()`), on `mission == 4 / 5 / 6`, present in `[CFrontAI + 0xC8]` (`m_ReserveUnits` ï¿½ protects both retail rear reserves and STEM evacuating/salient units), HQ-only, immobile (`!CLandArmy::CanMoveTo`), or below `FrontAIChainShiftMinOrg = 15`. Exclude intermediate provinces with active combat (`[prov + 0x1aa] != 0`) or STEM-injected interior bottleneck tag (`[fp + 0x42] == 0x5B`). |
 | **7** | **Loop B same-tick incoming list accounting** (`0x00684F81..0x00684F8B`) | Vanilla pushes `edi` (`u_D`) onto `A->GetIncomingUnitsList()` (`call 0x68a9d0` -> `0x459df0`). If left unchanged, `A` would track `u_D` instead of the actual relay unit arriving from `P_1`. | Push the **actual arriving unit(s)** `u_{relay_1}` onto `A->GetIncomingUnitsList()`, push `u_{relay_{j+1}}` onto each intermediate `P_{r_j}->GetIncomingUnitsList()`, and jump directly to `0x00684F90` (skipping vanilla's `0x00684F81` push of `u_D`). |
 | **8** | **Same-tick `[fp + 0x10]` & double-dispatch prevention** | A second Loop B dispatch on the same tick could overestimate stationary defenders at `P_{r_j}` or try to reuse a corps that just departed. | Decrement `[P_{r_j} + 0x10]` by `k` on departure so later checks see accurate remaining stationary divs for `MinKeepDivs`. `CAI::DispatchMoveOrder` (`0x006AAFF0`) sets `mq` immediately, so later donor scans see `!mq.IsEmpty()` and cannot double-dispatch any relay corps. |
 | **9** | **Skip-leg path sanity check** | When `MaxSkip >= 1` bridges `P_{i+1} -> P_{i-1}`, vanilla pathfinding might route across sea/gulf or far around an impassable border. | Validate each leg with `CLandArmy::CanMoveTo` (`0x005216C0`) and verify the chosen path stays on friendly land in `<= MaxSkip + 1` hops. |
@@ -226,18 +226,18 @@ Reuses existing `CFrontAI` structures: `CFrontProvince + 0x5c` stores the intra-
 
 Because 1-hop Chain Shift moves `m` divisions by 1 hop instead of 1 division by `m` hops, raw *"friendly relocations per division-year"* can tick **up** even while frontline stability and reinforcement speed improve. The benchmark therefore pairs **time-based / exposure metrics** (immune to that distortion) with `dig_in`, empty-frontline exposure, and province flips.
 
-### Layer 1 — Retroactive Save-Based Benchmark ([scw_analyze.py](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scripts/scw_analyze.py))
+### Layer 1 ï¿½ Retroactive Save-Based Benchmark ([scw_analyze.py](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scripts/scw_analyze.py))
 Computed immediately across archived baseline/v1-v5 runs for apples-to-apples before/after comparison:
 
 1. **Province Churn / Year & Ping-Pong Flips / Year:** total `SPA<->SPR` controller flips normalized per game-year, plus reversals returning to a coalition held within `<= 3` monthly saves.
-2. **Friendly Transit Time `%` & Transit Hours / Division-Year:** unbiased monthly-snapshot estimator — average `%` of non-combat, non-retreating land divisions actively marching to a friendly province (`mission == none/move`) plus `%` off-map in Strategic Redeployment (`landdivision` pool); `transit_hours_per_div_year = total_friendly_transit_pct / 100 * 8760`. Reported separately from active `support_defense` / `reserves` (`sd_res_pct`).
-3. **Mean Remaining March Hops:** average `len(movement)` across overland friendly-moving divisions — separates short 1-hop shifts from long 4-hop marches.
-4. **Mean Frontline `dig_in` Level:** average `dig_in` across divisions stationed in enemy-bordering mainland provinces — directly tracks the Chain Shift dug-in trade-off.
-5. **Empty Frontline Province `%`:** `%` of enemy-bordering mainland front provinces holding `0` non-retreating divisions at monthly snapshots — directly captures how fast holes are plugged.
+2. **Friendly Transit Time `%` & Transit Hours / Division-Year:** unbiased monthly-snapshot estimator ï¿½ average `%` of non-combat, non-retreating land divisions actively marching to a friendly province (`mission == none/move`) plus `%` off-map in Strategic Redeployment (`landdivision` pool); `transit_hours_per_div_year = total_friendly_transit_pct / 100 * 8760`. Reported separately from active `support_defense` / `reserves` (`sd_res_pct`).
+3. **Mean Remaining March Hops:** average `len(movement)` across overland friendly-moving divisions ï¿½ separates short 1-hop shifts from long 4-hop marches.
+4. **Mean Frontline `dig_in` Level:** average `dig_in` across divisions stationed in enemy-bordering mainland provinces ï¿½ directly tracks the Chain Shift dug-in trade-off.
+5. **Empty Frontline Province `%`:** `%` of enemy-bordering mainland front provinces holding `0` non-retreating divisions at monthly snapshots ï¿½ directly captures how fast holes are plugged.
 6. **Division Friendly Relocation Rate:** persistent `division = { id = { type = X id = Y } }` relocating between two friendly-controlled provinces across consecutive monthly saves (excluding combat retreats/advances), normalized per division-year and interpreted alongside Friendly Transit Time `%`.
 7. **Summary Comparison Table (`compare` subcommand):** compares archived pre-Patch-49 runs against post-Patch-49 batches across both historical SCW score and all churn/transit metrics.
 
-### Layer 2 — Optional Exact Hourly In-Engine Logger (`[Debug] MovementChurnLog = 0`)
+### Layer 2 ï¿½ Optional Exact Hourly In-Engine Logger (`[Debug] MovementChurnLog = 0`)
 - Hourly accumulator inside `CLandArmy::ProcessEvent` (`0x0051D770`) plus arrival/order hooks (`0x0051B481`, pristine 6B: `8b 86 64 02 00 00`; `0x006AAFF0`; `0x006AC380`).
 - Zero overhead when `0`. When `1`, catches intra-month moves and exact division-hours invisible to monthly saves, writing monthly rows to `churn_bench.csv`:
   `date,tag,friendly_move_div_hours,sr_div_hours,sd_res_div_hours,idle_div_hours,empty_front_prov_hours,friendly_arrivals,avg_friendly_move_hours,enemy_arrivals,ai_move_orders,ai_chain_shifts,ai_sr_orders,sd_orders`.
@@ -246,32 +246,32 @@ Computed immediately across archived baseline/v1-v5 runs for apples-to-apples be
 
 ## Staged Implementation & TDD Verification Plan
 
-Following TDD practice (tests first, code second) and strict patcher hygiene (always update **both** [tools/patch_darkest_hour.bat](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/tools/patch_darkest_hour.bat) and game-root `patch_darkest_hour.bat` programmatically — never hand-copy base64 — close any running `Darkest Hour` instance, apply, and verify identical SHA256):
+Following TDD practice (tests first, code second) and strict patcher hygiene (always update **both** [tools/patch_darkest_hour.bat](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/tools/patch_darkest_hour.bat) and game-root `patch_darkest_hour.bat` programmatically ï¿½ never hand-copy base64 ï¿½ close any running `Darkest Hour` instance, apply, and verify identical SHA256):
 
-1. **Stage 0 — Approval:** All 6 design decisions approved; confirm ready to start Stage 1.
-2. **Stage 1 — Baseline Churn Metrics & Core TDD Mini-Test Saves (5 tests):**
+1. **Stage 0 ï¿½ Approval:** All 6 design decisions approved; confirm ready to start Stage 1.
+2. **Stage 1 ï¿½ Baseline Churn Metrics & Core TDD Mini-Test Saves (5 tests):**
    - Extend [scw_analyze.py](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scripts/scw_analyze.py) with Layer 1 churn metrics and record baseline values from archived v5 runs.
    - Create 5 core targeted mini-test saves under `scenarios/save games/`:
-     - `test_p49_sd_instant_stay.eug` — SPA attacks SPR `A` with neighbor `B` on `mission = 5`: verify Hour 1 instant join, `B` stays in `B` throughout and after battle, emerald green arrow clears on battle end.
-     - `test_p49_res_instant_stay.eug` — Same for `mission = 6` (`RESERVES`): verify instant join, stays in `B`, **purple** arrow renders during battle, and `mission = 6` persists after battle ends.
-     - `test_p49_defeat_no_retreat.eug` — `A` loses while `B` supports: verify local defenders in `A` retreat, stationary supporters in `B` detach cleanly without retreating out of `B`, and empty `A` cannot be held by `B` alone.
-     - `test_p49_multicombat_b_defeated.eug` — `B` supports `A` while `B` itself is attacked and defeated: verify unit detaches from `A`'s `def_side` and retreats cleanly from `B` with no dangling pointer or crash.
-     - `test_p49_stem_evac_fallback.eug` — STEM pocket evacuation: verify evacuating unit receives overland `mission = 0` move (actually leaves pocket) rather than stationary `mission = 5`.
-3. **Stage 2 — Pre-Assembly Disassembly Checks:**
+     - `test_p49_sd_instant_stay.eug` ï¿½ SPA attacks SPR `A` with neighbor `B` on `mission = 5`: verify Hour 1 instant join, `B` stays in `B` throughout and after battle, emerald green arrow clears on battle end.
+     - `test_p49_res_instant_stay.eug` ï¿½ Same for `mission = 6` (`RESERVES`): verify instant join, stays in `B`, **purple** arrow renders during battle, and `mission = 6` persists after battle ends.
+     - `test_p49_defeat_no_retreat.eug` ï¿½ `A` loses while `B` supports: verify local defenders in `A` retreat, stationary supporters in `B` detach cleanly without retreating out of `B`, and empty `A` cannot be held by `B` alone.
+     - `test_p49_multicombat_b_defeated.eug` ï¿½ `B` supports `A` while `B` itself is attacked and defeated: verify unit detaches from `A`'s `def_side` and retreats cleanly from `B` with no dangling pointer or crash.
+     - `test_p49_stem_evac_fallback.eug` ï¿½ STEM pocket evacuation: verify evacuating unit receives overland `mission = 0` move (actually leaves pocket) rather than stationary `mission = 5`.
+3. **Stage 2 ï¿½ Pre-Assembly Disassembly Checks:**
    - Verify `FUN_0051BD30` (`StopAttackStay`) on `def_side` and `FUN_005BACBB` mission preservation for `mission = 6`.
    - Pinpoint exact VA for Hook P49-4B (empty target defeat in `0x004BC8F0`) and Hook P49-8 (Loop A mid-march retention in `0x00683C1D..0x0068416A`).
-4. **Stage 3 — Patch 49 Core + Dependencies + Purple `Reserves` Arrows:**
+4. **Stage 3 ï¿½ Patch 49 Core + Dependencies + Purple `Reserves` Arrows:**
    - Author `scw_tuning/scripts/gen_patch49.py` (with automated Capstone misaligned-target check: `bad_targets == 0`, including `PAL_PURPLE_DARK` / `PAL_PURPLE_LIGHT`).
    - Update `scw_tuning/scripts/gen_patch46.py` for `SupportDefenseHijackIncoming` interaction and `ReservesPurpleArrow` (`arrow_type = 4`).
    - Programmatically patch both `patch_darkest_hour.bat` copies, apply, verify SHA256, and pass Mini-Tests 1-5.
-5. **Stage 4 — Patch 49 FrontAI Stabilization & Chain Shift (4 Independent TDD Mini-Tests) + Optional Churn Logger:**
+5. **Stage 4 ï¿½ Patch 49 FrontAI Stabilization & Chain Shift (4 Independent TDD Mini-Tests) + Optional Churn Logger:**
    - Create 4 independent FrontAI / Chain Shift mini-test saves under `scenarios/save games/`:
-     - `test_p49_frontai_deadband.eug` — minor `< 1.5` div deficit produces zero blue arrows; empty/1-div tile is still rescued.
-     - `test_p49_chain_basic.eug` — `A=0, B=3, C=3, D=5` -> simultaneous 1-hop `D->C, C->B, B->A`, zero SR, exact incoming-list accounting.
-     - `test_p49_chain_thin_skip.eug` — `A=0, B=1, C=3, D=5` with `MinKeepDivs=1, MaxSkip=1` -> `B` untouched and never emptied; `C->A` + `D->C` bridge cleanly.
-     - `test_p49_chain_crossfront.eug` — `B` belongs to a separate `CFrontAI` -> zero cross-front stealing, clean fallback to vanilla.
+     - `test_p49_frontai_deadband.eug` ï¿½ minor `< 1.5` div deficit produces zero blue arrows; empty/1-div tile is still rescued.
+     - `test_p49_chain_basic.eug` ï¿½ `A=0, B=3, C=3, D=5` -> simultaneous 1-hop `D->C, C->B, B->A`, zero SR, exact incoming-list accounting.
+     - `test_p49_chain_thin_skip.eug` ï¿½ `A=0, B=1, C=3, D=5` with `MinKeepDivs=1, MaxSkip=1` -> `B` untouched and never emptied; `C->A` + `D->C` bridge cleanly.
+     - `test_p49_chain_crossfront.eug` ï¿½ `B` belongs to a separate `CFrontAI` -> zero cross-front stealing, clean fallback to vanilla.
    - Add Hooks P49-7, P49-8, P49-9, and optional P49-10 to `gen_patch49.py`, re-apply to both patchers, verify SHA256, and pass Mini-Tests 6-9.
-6. **Stage 5 — SCW 5-Run Validation Batch & Benchmark:**
+6. **Stage 5 ï¿½ SCW 5-Run Validation Batch & Benchmark:**
    - Run a 5-run SCW batch and compare Historical SCW Score, Province Churn/yr, Division Friendly Relocation Rate, and Monthly Blue-Arrow `%` against the pre-Patch-49 archived baseline.
    - Log all binary/config updates and results in [scw_tuning_log.md](file:///e:/Program%20Files%20(x86)/Steam/steamapps/common/Darkest%20Hour%20A%20HOI%20Game/Mods/E3mapToDHFull/scw_tuning/scw_tuning_log.md) (no git commits).
 
@@ -426,3 +426,11 @@ During intense, continuous multi-province offensives (such as Fall Gelb or Barba
   - `Hook_P49_AntiPartSkipImpassable` (`0x0050C938`, 9 B) -> `Cave_P49_AntiPartSkipImpassable` (`0x00DDFEEE`): skips `adj.type == 4` edges in `CMission::Update` case 7 (`je 0x0050C986`).
 - **SHA-256s:** `Darkest Hour.exe` / `Darkest Hour_modified.exe` = `77C31B398B8799D8160B70694F0B1737B0FE2BB424CB0BE625E75218B718BB11` (checksum `YMZD`), both `patch_darkest_hour.bat` = `95DA9AA4D013E28EB0D78FA229EAE7F14030753F27C50454CE8D03FD5BED0A41`.
 - **Live Verification (`autosave2.eug` -> `AutoSave_Argentina_1937_August_1.eug`, `autosave2.eug` untouched):** All 5 previously stuck JAP reserves corps stayed cleanly `idle` in `1237` on `mission = reserves, target = 1237` with no `mv = [2571, 1238]` detour. Worldwide scan of all 20 `reserves` units (plus all `anti_partisan_duty` units) shows **0** impassable or multi-hop moves.
+
+
+### 2026-12-31 Follow-up - Broken Local Garrison Held by Off-Province Supporters (`Cave_P49_DefSideOrgCheck`)
+- **Root Cause:** In the live 1939-09-16 session, German armies at province `480` had `mission = attack target = 484` and were simultaneously in battles `480` and `484`; province `480` stayed Polish. Battle `480` defender side had one local Polish army (`8 Armia`, `cur_prov = 480`, org `0.0`) plus 27 stationary off-province `mission = 5` supporters (many org `0.0`, but several in `3268` with org `9-27`). Because `Cave_P49_DefSideOrgCheck` counted all supporters in the average, the side average stayed above the `flt_87736C` defeat threshold and the battle for `480` never ended, preventing capture.
+- **Fix:** Added a local-garrison guard in `Cave_P49_DefSideOrgCheck` (`0x004BCB13`) in `scw_tuning/scripts/gen_patch49.py`: track local defender org separately and return `0.0f` (defender defeat) if there are zero local defenders or the local garrison average org is below `flt_87736C`, even when fresh off-province supporters are present. When the local garrison is still above the threshold, the existing combined local + supporter average is returned as before.
+- **Build:** `gen_patch49.py` = `1,349 insns / 4,910 B`, `bad_targets = 0`, end VA `0x00DDFF2E`, 24/24 Patch 49 chunks verified (with Patch 50/Patch 63 overrides).
+- **SHA-256s:** `Darkest Hour.exe` / `Darkest Hour_modified.exe` = `43C5BB45CCC6BABB179A63A9B363A99E4A094E7907BFD17571D81E20756BD110`, both `patch_darkest_hour.bat` = `6E3CD12955CA286C1C4F2DE1EA4E6E80CBAD39DD4122E9DFC49B46EF960F0573`.
+- **Verification status:** Generator assembly and patcher byte-verification passed. Live game was closed to apply the binary patch; runtime behavior not re-tested in-game yet.
