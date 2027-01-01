@@ -434,3 +434,11 @@ During intense, continuous multi-province offensives (such as Fall Gelb or Barba
 - **Build:** `gen_patch49.py` = `1,349 insns / 4,910 B`, `bad_targets = 0`, end VA `0x00DDFF2E`, 24/24 Patch 49 chunks verified (with Patch 50/Patch 63 overrides).
 - **SHA-256s:** `Darkest Hour.exe` / `Darkest Hour_modified.exe` = `43C5BB45CCC6BABB179A63A9B363A99E4A094E7907BFD17571D81E20756BD110`, both `patch_darkest_hour.bat` = `6E3CD12955CA286C1C4F2DE1EA4E6E80CBAD39DD4122E9DFC49B46EF960F0573`.
 - **Verification status:** Generator assembly and patcher byte-verification passed. Live game was closed to apply the binary patch; runtime behavior not re-tested in-game yet.
+
+
+### 2027-01-01 Follow-up - Support Defense Converts to Support Attack When Target Is Taken
+- **Request:** When the enemy takes a tile targeted by stationary `support_defense` (`mission = 5`), convert that order into `support_attack` (`mission = 4`) on the same target, like a move order becoming an attack.
+- **Fix:** In `Cave_P49_HourlyMissionTick` (`0x0050BED7`) in `scw_tuning/scripts/gen_patch49.py`, when `mission = 5` and `SupportDefenseStayInPlace != 0`, call new helper `fn_P49_ConvertSDToSA`. If the target province controller is at war with the unit owner (`0x0044B280`), set `[CMission + 4] = 4`; the unit then runs the normal `support_attack` mission path (Patch 54 instant-join/visibility applies). No new INI key.
+- **Build:** `gen_patch49.py` = `1,377 insns / 4,983 B`, `bad_targets = 0`, end VA `0x00DDFF77`, 24/24 Patch 49 chunks verified (with Patch 50/Patch 63 overrides).
+- **SHA-256s:** `Darkest Hour.exe` / `Darkest Hour_modified.exe` = `969904EEE0149CCEA79EB0E6D9E832B563C0874B77296B36044CC4F6BB7B52C2`, both `patch_darkest_hour.bat` = `16E4EB89EC80BF625CDBA8221494F21EF2BE31CFEB5D724204EDBCA453EA415B`.
+- **Live Verification:** `test_p49_defeat_no_retreat` (`convert_sd_sa_v1`, `1:00 Sep 5, 1936`): when SPR captured `3201` at `16:00 Sep 4`, SPA support unit in `3200` changed from `mission = 5` to `mission = 4` on the same target and stayed in `3200`. Test passed; temporary test saves removed.
