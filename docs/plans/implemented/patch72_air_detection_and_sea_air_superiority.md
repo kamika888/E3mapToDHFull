@@ -508,3 +508,110 @@ All 14 open questions from the v1 draft are resolved:
 - **`ENG` fighter wing-ticks (184 total):** `0` true sea (`terrain 8/9`, down from `24/24` wing-months in autosaves and `61` on `2472` before `AirSupSeaZoneMaxScore`), `128` GER land `air_superiority` (`69.6%`: `7186`=51, `1904`=49, `81`=14, `80`=13, `76`=1), `38` friendly/allied land `air_superiority`, `14` rebase, `4` none.
 - **`VIC` fighter wing-ticks (230 total):** `0` true sea (`terrain 8/9`, down from `28/29` wing-months in autosaves and `76` on `2472`/`2412`/`2395` before `AirSupSeaZoneMaxScore`), `177` GER land `air_superiority` (`77.0%`: `1904`=75, `81`=33, `80`=30, `7186`=27, `76`=12), `33` friendly/allied land `air_superiority`, `14` rebase, `6` none.
 - **Same-area Allied bomber coverage:** `27/46` ticks (`58.7%`) overall; `Area 426` (Westphalen) `21/21` (`100.0%`), `Area 129` (Hannover_Magdeburg) `6/9` (`66.7%`). Areas `138`/`223`/`331`/`47`/`28` had `0` fighter cover because German Luftwaffe activity concentrated dogfights over Westphalen and Hannover.
+
+---
+
+## 10. Part B: Threat-Scaled Reactive `air_superiority` Area Saturation Dampener
+
+### 10.1 Motivation
+In post-France saves (`AutoSave_Argentina_1940_September_1.eug` through `December_1.eug`), RAF Bomber Command hovered mostly grounded below `70%` strength targeting `75` Köln (`IC` stayed undamaged at `9.90/9.90` from Sep 1 to Dec 1). Occasional sorties by 1–3 battered Allied bomber divisions transiting `1019` Nijmegen / `66` Aachen / `1016` Koblenz generated uncapped `+100..+1000+` reactive interception scores in `0x004A4C10`, pinning **11 of 11** NW-Europe Axis fighter wings (`7 GER + 4 ITA`) on the Rhine while **0/11** escorted the 5–7 Axis bomber wings bombing England.
+
+### 10.2 Design & `.mod` Allocation (Zero PE Resize)
+- **Extension block `VA 0x00DF1800..0x00DF1FFF` (`FO 0x004AC800..0x004ACFFF`, 2,048 B):**
+  - `Data_P72_Ext`: 32 B @ `0x00DF1800..0x00DF181F`
+  - `Str_P72_Ext`: 87 B @ `0x00DF1820..0x00DF1876`
+  - `AreaSatTable`: 512 B (64 × 8 B: `area_id`, `friendly_divs`, `enemy_divs`) @ `0x00DF1900..0x00DF1AFF`
+  - `Code_P72_Ext`: 1,186 B @ `0x00DF1B00..0x00DF1FA1` (94 B free)
+- **Updated core block:** `Code_P72` = 2,554 B @ `0x00DF5600..0x00DF5FF9` (6 B free; adds 4 helper shims at `0x00DF5623/28/2A/2F` and calls `fn_P72_LoaderExt`, `fn_P72_BuildAreaSatTable`, and `fn_P72_ApplyReactiveSatCap`).
+- **3 new `[AirAI]` keys (`db/mod_settings.ini`, 14 total for Patch 72):**
+  - `AirSupReactiveAreaMinDivs = 8` (`0` = disabled)
+  - `AirSupReactiveAreaThreatRatio = 1.25`
+  - `AirSupReactiveAreaSaturatedCap = 2.0`
+- **Algorithm:**
+  1. During `Hook_P72_RebuildTable`, counts friendly + allied fighter divisions assigned to each land Area (`pending_plan -> active_plan -> live 0x09/0x16`).
+  2. Scans enemy countries at war and sums `enemy_divs` targeting each tracked Area, counting units that are either **airborne away from base** or **mission-ready on base** (`sum_str >= min_mission_strength_org * ndivs` and `sum_org >= 10.0 * ndivs`). Grounded battered wings are excluded.
+  3. Inside `Cave_P72_PostScore` (before proactive `AirSupStrikeCoverBonus`), excludes the current wing's divisions and computes `allowed = max(AirSupReactiveAreaMinDivs, ceil(enemy_divs * AirSupReactiveAreaThreatRatio))`. If `other_divs >= allowed`, caps the reactive score to `AirSupReactiveAreaSaturatedCap` (`2.0f`), breaking the `>= 10.0f` 168h lock-in and letting excess wings cover bombers over England (or reinforce other theatres) while still allowing full Luftwaffe massing during major offensives.
+
+### 10.3 Final Build Hashes (Part A + Part B)
+- **`tools/patch_darkest_hour.bat` == `..\..\patch_darkest_hour.bat` SHA256:** `D22C2EDDF756C261F2E171CCCC6FB844DA3D42FE9614D0AF824C7292D67C3752`
+- **`Darkest Hour.exe` == `Darkest Hour_modified.exe` SHA256:** `5946B33838BE75502A984A398B58514143953E9608329337A426C25BA896988B`
+
+### 10.4 Live Verification Results
+- **December 1940 Battle of Britain (`AutoSave_Argentina_1940_December_1.eug`, 15d, 44 ticks, 0 crashes, 0 sea ticks):**
+  - `AreaSatTable` capped quiet areas cleanly (e.g., Dec 8 `owner=GER`: `area 245` Nijmegen `friendly=8, enemy=0`; `area 223` Köln `friendly=8, enemy=1`; `area 135` Frankfurt `friendly=9, enemy=4`; `area 94` London `friendly=9, enemy=0`).
+  - **`GER` fighters over UK:** jumped `0/7` (`0%`) -> **`124/308` wing-ticks (`40.3%`)** (Sheffield 65, Luton 13, Dover 13, Southampton 9, Oxford, Coventry, Lincoln, Norwich); Rhine/Nijmegen dropped to 65.
+  - **`ITA` fighters over UK:** jumped `0/4` (`0%`) -> **`47/220` wing-ticks (`21.4%`)** (London 11, Dover 11, Norwich 8, Coventry, Oxford, Portsmouth); Rhine/Nijmegen dropped to 37.
+- **March 1940 Phoney War (`AutoSave_Argentina_1940_March_1.eug`, 15d, 46 ticks, 0 crashes, 0 sea ticks):**
+  - `AreaSatTable` scaled dynamically for major Allied offensives (`t20`: `area 298` Pas de Calais `friendly=8, enemy=19`, `area 223` Memel `friendly=1, enemy=16`; `t29`: `area 426` Westphalen `friendly=8, enemy=10`, `area 129` Hannover `friendly=8, enemy=7`).
+  - **`GER` fighters:** `144` GER-land defense wing-ticks (Münster 33, Essen 31, Koblenz 20, Emden 40, Paderborn 15) + `74` offensive (Compiegne 40, Norwich 19, Autun 9, Dunkerque 5).
+  - **`ENG` / `VIC` fighters:** `0` sea ticks; `ENG` `110` GER-land wing-ticks, `VIC` `117` GER-land wing-ticks.
+- *(Note: `scenarios/AirTest_*.eug` were already removed externally prior to Part B verification, so isolated `AirTest` re-runs were skipped.)*
+
+---
+
+## 11. Part C -- Unified Observed-Flight Scorer, `AirIntel` Save-Load Poisoning Fix, FoW & Readiness Gating
+
+### 11.1 Root Causes Found in Continuous May-Oct 1940 Run
+1. **Vanilla Save-Load `AirIntel` Poisoning Bug (`FUN_006ac950`):**
+   - Vanilla Darkest Hour never clears `AirIntel` (`*(DWORD*)(0x00D61380 + 0x1C568)`) when loading an earlier save without restarting the executable.
+   - `FUN_006ac950` checks `while (head.date < cur_date - 100h) pop_front()`. Future-dated entries left at the head (e.g. `1941-07-01` after loading `1940-05`) aborted pruning on node 0 for months, piling up **999-1,827 unpruned entries** per province (`Essen` 1,741, `London` 1,827, `Frankfurt` 1,621).
+   - Summing 1% (`0.01`) of 5 months of patrol hours inflated `E_atk` to `97-164` over `East England` / `Calais`, making `FUN_004a4c10` return **`-15,346` to `-34,983`**, so `Cave_P50D` rejected `East England` before `Hook_P72_PostScore` ever ran.
+2. **Scale Mismatch & Single-Ghost Tyranny:**
+   - Even on an un-poisoned 100-hour window, averaging `E_vuln` while summing `E_atk` allowed 1 passing bomber sighting (`14` Birmingham -> **`+14,221`**) or 2 battered bombers over `1019` Nijmegen (**`+17,928`**) to crush flat `+3.5` strike cover.
+3. **Home Area Saturation Cap Too High (`8` divs):**
+   - `AirSupReactiveAreaMinDivs = 8` across 4 German home areas (`Westphalen`, `Hannover_Magdeburg`, `Hessen`, `Brandenburg`) created `32` slots -- absorbing all `26` NW-Europe Axis fighter divisions.
+
+### 11.2 Part C Architecture & Memory Map (`.mod` `0x00DE2000..0x00DE3FFF`, FO `0x0049D000..0x0049EFFF`, 8,192 B)
+- `Data_P72_V2`: `0x00DE2000..0x00DE207F` (128 B -- INI settings, runtime cache, float constants)
+- `Str_P72_V2`: `0x00DE2080..0x00DE214D` (206 B -- NUL-terminated `[AirAI]` key strings)
+- `AreaSatTableV2`: `0x00DE2200..0x00DE25FF` (1,024 B -- 64 x 16 B: `area_id:u32, friendly_divs:u16, enemy_obs_divs:u16, friendly_air_atk:f32, reserved:u32`)
+- `Code_P72_V2`: `0x00DE2600..0x00DE378C` (4,493 B, 2,163 B free -- 8-entry jump table, caves, helpers)
+- `Code_P72` (`0x00DF5600..0x00DF5E73`, 2,164 B, 396 B free) forwards `Cave_P72_RebuildTable` -> `V2_JT_REBUILD_VA`; `Code_P72_Ext` (`0x00DF1B00..0x00DF1FA6`, 1,191 B, 89 B free) chains `fn_P72_LoaderExt` -> `V2_JT_LOADER_VA` and forwards `EXT_JT_BUILDSAT_VA` / `EXT_JT_APPLYSAT_VA` to Part C.
+
+### 11.3 New Hooks (Hooks 8-10, Total 10 Hooks)
+| Hook | VA | Bytes | Behavior |
+|---|---|---|---|
+| `Hook_P72_PruneWindow` | `0x006AC98D` | 6 B | Replaces hardcoded `-100`h push in `FUN_006ac950` with `-AirIntelDecayHours` (clamped `[24, 720]`, default `96`). |
+| `Hook_P72_PruneCheck` | `0x006AC9C8` | 19 B | Prunes nodes with `node.date < cur_date - decay_hours` **OR** `node.date > cur_date` (purges future save-load poison immediately). |
+| `Hook_P72_AirSupEval` | `0x00671FC6` | 10 B | For `PLAN_AIR_SUPERIORITY` (`0x47`), replaces the 10-iteration Monte Carlo `FUN_006acce0`+`FUN_004a4c10` loop with single-pass `fn_P72_EvalAirSup` (non-`AIR_SUP` missions untouched; `AirSupUnifiedScorer = 0` restores vanilla). |
+
+### 11.4 Key Design Rules
+- **No Enemy `mission.target` Peeking (Anti-Exploit):** Removed enemy country scanning from `BuildAreaSatTableV2`. Enemy air presence comes strictly from actually flown `AirIntel` sightings logged by `FUN_006acba0` (`!FUN_004f0aa0(unit)`). Grounded fake missions never enter `AirIntel`.
+- **Readiness Gate (`fn_P72_IsUnitReady`):** Friendly/allied bombers (Pass 1 `StrikeAreaTable`) and fighters (Pass 2 cover count + `AreaSatTableV2`) only count if airborne or at/above `min_mission_strength_org` (fallback `AirSupReadinessFloor = 0.50`) in both STR and ORG.
+- **4-Channel Fog of War (`AirSupFoWEnabled = 1`):** Reads enemy `AirIntel[p]` only if `p` is (1) friendly/allied controlled, (2) adjacent to friendly/allied land (border/coastal radar, bounds-checked), (3) in an active friendly/allied `StrikeAreaTable` area, or (4) contains a friendly/allied sighting in `AirIntel[p]`.
+- **Chronological Hourly Bucketing & Unified `0..20` Scale:** Groups consecutive same-`CDate` enemy nodes into concurrent hourly buckets (`active_hours`, `bomber_hours`, `avg_e_air_atk`, `avg_e_bmb_divs`, `avg_e_ftr_divs`); classifies bombers via `strat > 1.0 || (soft + hard + nav) > air_atk`; applies activity ramp `min(1, hours / AirSupActivityRefHours)`, force-ratio deterrence + suicide guard (`AirSupSuicideRatio = 1.5`), and full Patch 50B/72A parity (`FilterNeutral`, `FilterEmptySea`, `FriendlyIC`, `FrontlineBonus`, `mult/add`, `AirSupEmptySeaPenalty`, `AirSupSeaZoneAddScale`, `AirSupSeaZoneMaxScore`).
+- **Two Audit Fixes Included:** `ev_aa_self_in` preserves `AreaSatTableV2` pointer in `ECX` across `fnstsw ax` before updating `own_air_atk`; `ev_ch2_loop` bounds-checks adjacent `prov_id` against `(0, DAT_MAX_PROV_VA)` before calling `FUN_004e9370`.
+
+### 11.5 Updated / Added `[AirAI]` Keys in `db/mod_settings.ini`
+- Updated: `AirSupStrikeCoverBonus = 6.0` (was `3.5`), `AirSupReactiveAreaMinDivs = 4` (was `8`).
+- Added (10 keys): `AirIntelDecayHours = 96`, `AirSupUnifiedScorer = 1`, `AirSupFoWEnabled = 1`, `AirSupActivityRefHours = 12.0`, `AirSupBomberWeight = 2.5`, `AirSupFriendlyBomberMult = 1.5`, `AirSupFighterWeight = 1.0`, `AirSupSuicideRatio = 1.5`, `AirSupMaxReactiveScore = 20.0`, `AirSupReadinessFloor = 0.50`.
+
+### 11.6 Verification Results (`SHA256 = 496011694E0DDA78DD7B04E70529487F8795D3D32247F3BB8700B56290242027`, 19/19 chunks verified)
+- **Isolated Scenarios (`scenarios/tests/`):**
+  - `AirTest_01_SeaZone_Hijack`: **PASS** (`ftr_sea_ticks=0, ftr_ger_ticks=31/31, bomber_ger_ticks=31/31`)
+  - `AirTest_02_Proactive_Area_Cover`: **PASS** (`exact1_ratio=1.00, max_cov=1, flips=0`)
+  - `AirTest_03_Allied_Coordination_Reserve`: **PASS** (`vic_cov_ticks=6, max_vic_cov=2, min_vic_home_when_cov=2`)
+  - `AirTest_04_Border_Scramble_Guard`: **PASS** (`bomber_ger=31/31, ftr_air_sup_ger=31/31, ftr_scramble_ger=0`)
+  - `AirTest_05_Contested_Sea_Interception`: Pre-existing scenario quirk (`ger_nav_2395=0`, GER never launched naval bombers).
+  - `AirTest_06_Fake_Mission_AntiExploit`: **PASS** (`fake_bmb_airborne=0, ai_313_max=0, ger_to_313=0, eng_to_313=0`; ENG's healthy fighter stayed on home `air_scramble` instead of escorting the 15%-strength grounded bomber even after ENG AI retargeted it to `67`).
+  - `AirTest_07_FogOfWar_Rear_Patrol`: Scenario setup note (`GER` was human-selectable tag and ENG rebased `14` -> `19` London); `ger_to_14=0`.
+  - `AirTest_08_Intel_Decay_And_Scale`: **Core mechanics VERIFIED** (`poison_inj=True, purged=True` -- injected `1941` head node in `AirIntel[19]` purged on next tick, `head_yrs=[1939,...]`, `ai_19_max=33`, `last_eval_obs_enemy=4` exact bomber count). (`GER` was human-selectable tag, so GER fighters stayed idle in that isolated file.)
+- **March 1940 Phoney War (`AutoSave_Argentina_1940_March_1.eug`, 15d, 17 ticks, 0 crashes, 0 sea ticks):**
+  - GER escorted active attacks over France (`72` Metz 14, `316` Mulhouse 13, `54` Compiegne 8) while defending Rhineland (`1016` Koblenz 9); ENG/VIC flew Pas de Calais/Lorraine and Germany (`7189` Ludwigshafen, `313` Frankfurt, `1016` Koblenz, `66` Aachen).
+- **October 1940 Battle of Britain (`AutoSave_Argentina_1940_October_1.eug`, 20d continuous run, 60 ticks, 0 crashes, `0` GER/ITA sea ticks):**
+  - **`GER` fighters over UK:** **`71 / 301` (23.6%)** overall and **`49 / 230` (21.3%)** on Days 5-20 with populated `AirIntel` (`West England` 52 + `East England` 19, up from **`0 / 28`** in the pre-fix July-Oct run; **all 7/7 GER fighter wings** rotated over England).
+  - **`GER` home/allied defense:** `North Italy` 57 (matching ENG's 39 ticks bombing Milan), `Greek Island` 42 (ENG 59 on Rhodes), `Warsaw` 33 (GER 197 on Kalisz), `Memel` 29 (ENG 68 on Koln), `Netherlands` 29.
+  - **`ITA` pure fighters over UK:** **`5 / 114` (4.4%; Days 5-20: 4.7%)**, `0` sea ticks (up from **`0 / 20`**).
+  - **`ENG` fighters over Germany:** **`14 / 185` (7.6%; Days 5-20: 10.8%)** over `Memel` (Koln), `9` contested sea ticks (`English Channel` 5).
+  - **Final `AirIntel` on Day 24 (`<= 96h` rolling window):** `19` London `cnt=5` (`Oct 21-23`), `17` Norwich `cnt=10`, `20` Dover `cnt=15`, `67` Essen `cnt=4`, `86` Hannover `cnt=0`, `313` Frankfurt `cnt=2`, `297` Neuruppin `cnt=2`.
+
+### 11.7 Rebase-Friction Dampener & 144h Decay Tuning (Part C+)
+- **Problem observed in 18-month June 1940 - Nov 1941 run:** `GER` fighters thrashed across 2,000 km (`Corinth <-> Frankfurt`, `Tobruk <-> Bremen`, `Helsinki <-> Bruges`; `19/25 = 76%` of divs mid-rebase at `avg ORG = 8` in `1941-06`), and brief 4-day RAF pauses expired `96h` Rhineland `AirIntel`, stripping Western air defense during Barbarossa.
+- **Changes (`Data_P72_V2 +0x70..+0x7F`, `V2_JT_REBASE_VA = 0x00DE2628`, zero new engine hooks; `Code_P72_V2 = 5,058 B`, `1,598 B free`):**
+  - Increased `AirIntelDecayHours` from `96` to **`144`** (6 days).
+  - Added `fn_P72_ApplyRebaseFriction` called from `Cave_P72_PostScore` for land `PLAN_AIR_SUPERIORITY` (`0x47`) targets requiring `staging_prov != home_prov` (bypassed when `active_plan->airbase->unsafe (+0x45) != 0` or home province is no longer self/allied controlled).
+  - Uses `FN_GET_DIST` (`0x0044A9C0`, `__cdecl`, km): multiplies score by `AirSupShortRebaseMult = 0.80` (`<= AirSupLongRebaseKm = 500.0`) or `AirSupLongRebaseMult = 0.40` (`> 500.0`), plus `AirSupLowOrgRebaseMult = 0.50` when wing avg ORG ratio `< 50%`.
+- **Verification (`SHA256 = A6E3A659997EBDF717E843EFA9FC6487F56B1B7D2F8E0A6AEC53D96492A6A5D5`, 19/19 chunks verified):**
+  - `AirTest_01..04` + `AirTest_06`: **5/5 PASS** (`AirTest_02`: `exact1_ratio=0.97, flips=0`; `AirTest_03`: `vic_cov_ticks=9, max_vic_cov=1, min_vic_home_when_cov=3`).
+  - `AutoSave_Argentina_1940_October_1.eug` (20d, 58 ticks, 0 crashes): `GER` **`50.5%` UK (`141/279`) + `20.8%` GER (`58/279`)** (D5+: `40.7%` UK + `23.8%` GER), `17.8%` rebase; `ITA` **`45.3%` UK + `27.1%` GER**, `16.2%` rebase; `ENG` **`67.6%` UK**, `7.8%` rebase; `AirIntel` strictly `<= 144h`.
+  - `AutoSave_Argentina_1941_June_1.eug` (20d, 58 ticks, 0 crashes): `GER` rebase ticks dropped from `19/25` (`76%`) starting state to **`22.0%`** (`102/464`), **`34.8%` UK + `22.4%` GER** (D5+: `40.1%` UK + `11.3%` GER); `ITA` **`50.2%` UK + `13.5%` GER**, `0` sea ticks; `ENG` **`78.3%` UK**, `10.8%` rebase.

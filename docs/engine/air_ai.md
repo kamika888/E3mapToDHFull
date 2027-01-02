@@ -272,7 +272,8 @@ Aircraft stationed at an endangered airfield routinely fail to evacuate in time 
 ## Patch 72 — Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover
 
 Implemented in `.mod` space `VA 0x00DF5000..0x00DF5FFF` (`FO 0x004B0000..0x004B0FFF`, 4,096 B, no PE resize):
-* **Memory map:** `Data_P72` 68 B @ `0x00DF5000`, `Str_P72` 288 B @ `0x00DF5050`, `OwnCoverUnits` 32 B @ `0x00DF51E0`, `StrikeAreaTable` 1,024 B (32 x 32 B) @ `0x00DF5200`, `Code_P72` 2,470 B @ `0x00DF5600..0x00DF5FA5` (90 B free).
+* **Memory map (Part A):** `Data_P72` 68 B @ `0x00DF5000`, `Str_P72` 288 B @ `0x00DF5050`, `OwnCoverUnits` 32 B @ `0x00DF51E0`, `StrikeAreaTable` 1,024 B (32 x 32 B) @ `0x00DF5200`, `Code_P72` 2,554 B @ `0x00DF5600..0x00DF5FF9` (6 B free; helper shims @ `0x00DF5623/28/2A/2F`).
+* **Memory map (Part B — Reactive Area Saturation Dampener):** `Data_P72_Ext` 32 B @ `0x00DF1800`, `Str_P72_Ext` 87 B @ `0x00DF1820`, `AreaSatTable` 512 B (64 x 8 B) @ `0x00DF1900`, `Code_P72_Ext` 1,186 B @ `0x00DF1B00..0x00DF1FA1` (94 B free).
 * **7 Hooks:**
   1. `Hook_P72_Loader` @ `0x00DF0DD8` (5 B) — chains from Patch 71 loader tail, loads 11 `[AirAI]` INI keys.
   2. `Hook_P72_SeaBypass` @ `0x00DE06B0` (5 B) — removes the `add[prov] > 0` bypass inside `Cave_P50B`.
@@ -281,7 +282,7 @@ Implemented in `.mod` space `VA 0x00DF5000..0x00DF5FFF` (`FO 0x004B0000..0x004B0
   5. `Hook_P72_PostScore` @ `0x00DE0A09` (5 B) — enforces land-only `AirSupHomeBaseBonus` and applies proactive additive strike-cover bonus with self-excluding per-area cap and home-defense reserve check.
   6. `Hook_P72_Stride` @ `0x00DF07D0` (6 B) — forces `stride = 1` for `AIR_SUP`-only wings when strike areas are active.
   7. `Hook_P72_ScrambleGuard` @ `0x00672579` (6 B) — restricts `0x09 -> 0x16` (`air_scramble`) conversion to friendly/allied land provinces.
-* **11 `[AirAI]` INI keys (`db/mod_settings.ini`):** `AirSupEmptySeaPenalty = -2.0`, `AirSupSeaZoneAddScale = 0.0`, `AirSupSeaZoneMaxScore = 2.5`, `AirSupHomeBaseBonusLandOnly = 1`, `AirSupScrambleFriendlyLandOnly = 1`, `AirSupStrikeCoverBonus = 3.5`, `AirSupStrikeCoverAreaMult = 0.9`, `AirSupStrikeCoverMaxWings = 2`, `AirSupStrikeCoverAllies = 1`, `AirSupHomeDefenseReserveRatio = 0.25`, `AirSupStrikeCoverStrideOne = 1`.
+* **14 `[AirAI]` INI keys (`db/mod_settings.ini`):** `AirSupEmptySeaPenalty = -2.0`, `AirSupSeaZoneAddScale = 0.0`, `AirSupSeaZoneMaxScore = 2.5`, `AirSupHomeBaseBonusLandOnly = 1`, `AirSupScrambleFriendlyLandOnly = 1`, `AirSupStrikeCoverBonus = 3.5`, `AirSupStrikeCoverAreaMult = 0.9`, `AirSupStrikeCoverMaxWings = 2`, `AirSupStrikeCoverAllies = 1`, `AirSupHomeDefenseReserveRatio = 0.25`, `AirSupStrikeCoverStrideOne = 1`, `AirSupReactiveAreaMinDivs = 8`, `AirSupReactiveAreaThreatRatio = 1.25`, `AirSupReactiveAreaSaturatedCap = 2.0`.
 
 ---
 
@@ -291,3 +292,10 @@ Implemented in `.mod` space `VA 0x00DF5000..0x00DF5FFF` (`FO 0x004B0000..0x004B0
 * [Patch 50 Plan: Air AI Deadlock, Target Filtering & Intel Sampling Fixes](../plans/implemented/patch50_air_ai_fixes.md)
 * [Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode](../plans/implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md)
 * [Patch 72: Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover](../plans/implemented/patch72_air_detection_and_sea_air_superiority.md)
+
+### Part C Extension (`VA 0x00DE2000..0x00DE3FFF`, FO `0x0049D000..0x0049EFFF`, 8,192 B)
+- Fixes the vanilla `FUN_006ac950` save-load poisoning bug (`Hook_P72_PruneWindow @ 0x006AC98D`, `Hook_P72_PruneCheck @ 0x006AC9C8`): configurable `AirIntelDecayHours` (default `96`) and immediate purging of future-dated (`node.date > cur_date`) nodes left behind when loading an earlier save without restarting.
+- Replaces the 10-iteration Monte Carlo `FUN_006acce0` + `FUN_004a4c10` loop for `PLAN_AIR_SUPERIORITY` (`0x47`) via `Hook_P72_AirSupEval @ 0x00671FC6` with a single-pass, 4-channel Fog-of-War-gated, chronologically hourly-bucketed observed-flight scorer (`fn_P72_EvalAirSup`), keeping full Patch 50B/72A parity.
+- Adds `fn_P72_IsUnitReady` readiness gating on `StrikeAreaTable` (Pass 1 bombers, Pass 2 cover fighters) and `AreaSatTableV2` (`0x00DE2200`, 64 x 16 B with `friendly_air_atk`), and removes enemy `mission.target` peeking from `BuildAreaSatTableV2`.
+- Defaults updated: `AirSupStrikeCoverBonus = 6.0`, `AirSupReactiveAreaMinDivs = 4`. New `[AirAI]` keys: `AirIntelDecayHours = 96`, `AirSupUnifiedScorer = 1`, `AirSupFoWEnabled = 1`, `AirSupActivityRefHours = 12.0`, `AirSupBomberWeight = 2.5`, `AirSupFriendlyBomberMult = 1.5`, `AirSupFighterWeight = 1.0`, `AirSupSuicideRatio = 1.5`, `AirSupMaxReactiveScore = 20.0`, `AirSupReadinessFloor = 0.50`.
+- Rebase-friction dampener (`V2_JT_REBASE_VA = 0x00DE2628`, `Data_P72_V2 +0x70..+0x7F`, zero new hooks): raised `AirIntelDecayHours = 144`, added `AirSupShortRebaseMult = 0.80`, `AirSupLongRebaseMult = 0.40`, `AirSupLongRebaseKm = 500.0`, `AirSupLowOrgRebaseMult = 0.50` (using `FN_GET_DIST = 0x0044A9C0`; bypassed for unsafe-airbase evacuations and lost home bases).
