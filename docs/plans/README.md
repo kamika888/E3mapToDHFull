@@ -89,6 +89,7 @@ Implemented plan documents are named `patch<id>_<name>.md`. A document that cove
 | **Patch 65** | Beachhead Unload Tag-3 Clearing & Beachhead Capture Bypass | Automatic (obeys `PersistUnitAIMembership`, `BeachheadMinDivisions`) | [`implemented/patch65_beachhead_tag3_clear_and_capture.md`](implemented/patch65_beachhead_tag3_clear_and_capture.md) |
 | **Patch 69** | Hybrid Front AI Distribution Mode (`hybrid` keyword + Global Override & INI Weights) | `[FrontAI] HybridFrontDistributionOverride`, `HybridWeight*` | [`implemented/patch69_hybrid_front_distribution.md`](implemented/patch69_hybrid_front_distribution.md) |
 | **Patch 70** | Allied War-Front Garrison Recognition, Strict-Front Overseas Sync & BalanceFronts Allied Integration | `[AI] FixAlliedWarFrontGarrison`, `SyncStrictFrontOverseasLack` | [`implemented/patch70_allied_war_front_garrison.md`](implemented/patch70_allied_war_front_garrison.md) |
+| **Patch 72** | Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover (7 hooks, contested sea-zone cap) | `[AirAI] AirSupEmptySeaPenalty`, `AirSupSeaZoneMaxScore`, `AirSupStrikeCover*` | [`implemented/patch72_air_detection_and_sea_air_superiority.md`](implemented/patch72_air_detection_and_sea_air_superiority.md) |
 
 ### STEM Phase Documentation (Patch 18 family)
 

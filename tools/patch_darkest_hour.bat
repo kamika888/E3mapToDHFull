@@ -2533,6 +2533,33 @@ $PATCH71_CHUNKS = @(
     @{ Offset = 0x00288019; Data = '6YyWdgCQkJA=' }
 )
 
+# Patch 72: Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover (must run after Patch 50, Patch 56, Patch 60, and Patch 71)
+$SIG72_OFFSET  = 0x002A9668
+$ORIG72_SIG    = [byte[]]@(0xD8, 0x8C, 0xC8, 0xC0, 0x38, 0x01, 0x00)
+$PATCH72_SIG   = [byte[]]@(0xE9, 0x22, 0xC2, 0x74, 0x00, 0x90, 0x90)
+$PATCH72_CHUNKS = @(
+    # Data_P72 (fo 0x004B0000, 68 bytes)
+    @{ Offset = 0x004B0000; Data = 'AAAAwAAAAAABAAAAAQAAAAAAYEBmZmY/AgAAAAEAAAAAAIA+AQAAAPAjdMn/////AAAAAAAAAAAAAAAAAAAAAAAAIEA=' },
+    # Str_P72 (fo 0x004B0050, 288 bytes)
+    @{ Offset = 0x004B0050; Data = 'QWlyQUkAAEFpclN1cEVtcHR5U2VhUGVuYWx0eQBBaXJTdXBTZWFab25lQWRkU2NhbGUAQWlyU3VwU2VhWm9uZU1heFNjb3JlAEFpclN1cEhvbWVCYXNlQm9udXNMYW5kT25seQBBaXJTdXBTY3JhbWJsZUZyaWVuZGx5TGFuZE9ubHkAQWlyU3VwU3RyaWtlQ292ZXJCb251cwBBaXJTdXBTdHJpa2VDb3ZlckFyZWFNdWx0AEFpclN1cFN0cmlrZUNvdmVyTWF4V2luZ3MAQWlyU3VwU3RyaWtlQ292ZXJBbGxpZXMAQWlyU3VwSG9tZURlZmVuc2VSZXNlcnZlUmF0aW8AQWlyU3VwU3RyaWtlQ292ZXJTdHJpZGVPbmUA' },
+    # Code_P72 (fo 0x004B0600, 2470 bytes)
+    @{ Offset = 0x004B0600; Data = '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' },
+    # Hook_P72_Loader (@ 0x00DF0DD8 / fo 0x004ABDD8, 5 bytes)
+    @{ Offset = 0x004ABDD8; Data = '6YJJAAA=' },
+    # Hook_P72_SeaBypass (@ 0x00DE06B0 / fo 0x0049B6B0, 5 bytes)
+    @{ Offset = 0x0049B6B0; Data = '6RIAAAA=' },
+    # Hook_P72_AirSupApply (@ 0x006A9668 / fo 0x002A9668, 7 bytes)
+    @{ Offset = 0x002A9668; Data = '6SLCdACQkA==' },
+    # Hook_P72_RebuildTable (@ 0x0066E2EA / fo 0x0026E2EA, 7 bytes)
+    @{ Offset = 0x0026E2EA; Data = '6ZB4eACQkA==' },
+    # Hook_P72_PostScore (@ 0x00DE0A09 / fo 0x0049BA09, 5 bytes)
+    @{ Offset = 0x0049BA09; Data = '6cNSAQA=' },
+    # Hook_P72_Stride (@ 0x00DF07D0 / fo 0x004AB7D0, 6 bytes)
+    @{ Offset = 0x004AB7D0; Data = '6QdXAACQ' },
+    # Hook_P72_ScrambleGuard (@ 0x00672579 / fo 0x00272579, 6 bytes)
+    @{ Offset = 0x00272579; Data = '6bs5eACQ' }
+)
+
 # Historical release SHA256 hashes (reference only)
 $ORIG_SHA256     = "7A1AE8BB802377B6C9EC808F420ACE58475D1816464390422CF97AD450A51EB4"
 $PATCH_SHA256     = "7FE76199D5228FC03C03F5122DAC944EC2637F0260A3E1158930096F4341850D"
@@ -3322,6 +3349,14 @@ function Check-FileState([string]$path) {
             $sig71Orig = ((Compare-Object $buf71 $ORIG71_SIG) -eq $null)
             $sig71Patch = ((Compare-Object $buf71 $PATCH71_SIG) -eq $null)
         }
+        $sig72Orig = $true; $sig72Patch = $false
+        if ($fs.Length -ge ($SIG72_OFFSET + 7)) {
+            $null = $fs.Seek($SIG72_OFFSET, [System.IO.SeekOrigin]::Begin)
+            $buf72 = New-Object byte[] 7
+            $null = $fs.Read($buf72, 0, 7)
+            $sig72Orig = ((Compare-Object $buf72 $ORIG72_SIG) -eq $null)
+            $sig72Patch = ((Compare-Object $buf72 $PATCH72_SIG) -eq $null)
+        }
         $fs.Close()
     } catch {
         return @{ Exists = $true; State = "Locked/Unreadable"; Size = $size; Hash = $hash }
@@ -3642,6 +3677,8 @@ function Check-FileState([string]$path) {
         Sig70Patch  = $sig70Patch
         Sig71Orig   = $sig71Orig
         Sig71Patch  = $sig71Patch
+        Sig72Orig   = $sig72Orig
+        Sig72Patch  = $sig72Patch
     }
 }
 
@@ -3900,6 +3937,9 @@ function Apply-PatchToFile([string]$srcPath, [string]$dstPath) {
 
         # Patch 71: Small-Island Overseas Front Cap + Quality-Weighted Attack Selection & Wave Rotation
         Write-Chunks $fs $PATCH71_CHUNKS
+
+        # Patch 72: Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover (must run after Patch 50, Patch 56, Patch 60, and Patch 71)
+        Write-Chunks $fs $PATCH72_CHUNKS
 
 
         # Ensure file length is padded to match expanded .mod section raw size (0x00484000 + 0x30000 = 0x004B4000)
@@ -4248,6 +4288,7 @@ GameVersion = 1
     if (-not $dstState.Sig69Patch)  { $failedSigs += "Patch 69 (Hybrid Front Distribution Mode)" }
     if (-not $dstState.Sig70Patch)  { $failedSigs += "Patch 70 (Allied War-Front Garrison Fix)" }
     if (-not $dstState.Sig71Patch)  { $failedSigs += "Patch 71 (Small-Island Front Cap & Attack Wave Rotation)" }
+    if (-not $dstState.Sig72Patch)  { $failedSigs += "Patch 72 (Sea-Zone Air Superiority & Proactive Strike Cover)" }
     if ($failedSigs.Count -gt 0) {
         throw ("Verification failed: Target file signatures were not properly updated. Failed: " + ($failedSigs -join ', '))
     }

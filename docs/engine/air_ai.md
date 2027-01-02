@@ -7,7 +7,7 @@
 * `CAirMarshalAI::AssignTaskForces` (`FUN_0066af70` -> `FUN_0066abb0` -> `FUN_0066a980` / `FUN_0066b150` / `FUN_0066b470`)
 * `CAirMarshalAI::Update` (`FUN_0066c690`)
 * `CAirMarshalAI::UpdateAirbaseSafetyAndSupplyFlags` (`FUN_0066d190`)
-* `CAirMarshalAI::RebuildPriorityCaches` (`FUN_0066d6c0`), `CAirMarshalAI::IsFrontlineProvince` (`FUN_0066ce80`), `FUN_0066ead0` / `FUN_0066eba0` (invasion priority injectors called exclusively by `FUN_00666ee0`)
+* `CAirMarshalAI::RebuildPriorityCaches` (`FUN_0066d6c0`), `CAirMarshalAI::IsFrontlineProvince` (`FUN_0066ce80`), `FUN_0066ead0` / `FUN_0066eba0` (naval/fleet priority injectors called exclusively by `CAdmiralAI` via `FUN_00666ee0`)
 * `CAirMarshalAI::SelectBestPlan` (`FUN_0066e990`) -> `CreateCombatAirMissionPlan` (`FUN_0066da10`), `CreateNonCombatAirPlan` (`FUN_0066e560`), `FilterByTaskForceType` (`FUN_00669640`)
 * `CAirMissionPlan::EvaluateDesirability` (`0x00671F90`), `CAirMissionPlan::Execute` (`0x006722E0..0x006723E0`), `CAirSupremacyPlan::IssueMission` (`0x00672530`)
 * `SampleProvinceAirIntel` (`FUN_006acce0`, 1% roll at `0x006ACD6A..0x006ACD7B`)
@@ -54,14 +54,16 @@ flowchart TD
 | `CAirMarshalAI` | `+0x138C0` | `{float mult, float add}[]` | Per-province `(mult=1.0, add=0.0)` priority overlay indexed by `prov_id * 8` for `AirSupremacy` (`0x47`). |
 | `CAirMarshalAI` | `+0x2715A` | `uint32_t[]` | Per-province frontline flag array indexed by `prov_id * 4` (queried by `FUN_0066ce80`). |
 | `CAirMarshalAI` | `+0x30D9E` | List | Unassigned paradrop request queue (populated via `FUN_0066d0c0`). |
-| `CAirMarshalAI` | `+0x30DB0` | List | Time-windowed invasion `NavalStrike` priority records (`FUN_0066eba0`). |
-| `CAirMarshalAI` | `+0x30DC2` | List | Time-windowed invasion `AirSupremacy` priority records (`FUN_0066ead0`). |
+| `CAirMarshalAI` | `+0x30DB0` | List | Time-windowed `CAdmiralAI` fleet `NavalStrike` priority records (`FUN_0066eba0`). |
+| `CAirMarshalAI` | `+0x30DC2` | List | Time-windowed `CAdmiralAI` fleet `AirSupremacy` priority records (`FUN_0066ead0`). |
 | `CAirbase` (`CCountry + 0x11848`) | `+0x08` | `int` | Airbase province ID. |
 | `CAirbase` | `+0x34` / `+0x36` | `short` / `short` | Capacity (level) / air wings currently based here. |
 | `CAirbase` | `+0x44` / `+0x45` | `byte` / `byte` | Under attack / disabled flag (`1` = skipped by both `FUN_0066da10` and `FUN_0066e560`). |
 | `CAirUnit` (`CUnit`) | `+0x212` | `int` | Home airbase province ID. |
 | `CAirUnit` | `+0x248` | `CCountry*` | Owning country pointer. |
 | `CAirUnit` | `+0x260` | `CMissionController` | Embedded mission controller (`+0x264` = `m_nMissionType`: `0 = MISSION_NONE`, `9 = AIR_SUPERIORITY`, `0x16 = AIR_SCRAMBLE`). |
+| `CAirUnit` | `+0x29E` | `CAirMissionPlan*` | Pending air mission plan pointer (inspected by Patch 72 before active plan to prevent multi-wing rebase stampede). |
+| `CAirUnit` | `+0x2A2` | `CAirMissionPlan*` | Active air mission plan pointer (`+0xC4` = target `CProvince*`, vtable `0x007F26B4` = `AIR_SUPREMACY`). |
 | `CAirMissionPlan` | `+0x0A` | `CCountry*` | Controlling country pointer. |
 | `CAirMissionPlan` | `+0x8C` | `int` | Staging airbase province ID. |
 | `CAirMissionPlan` | `+0xC0` | `int` | State machine state (`0 = Init`, `1 = Rebase`, `2 = IssueMission`, `3 = Active`). |
@@ -118,9 +120,9 @@ When `CAirbase + 0x45 == 1`, both `FUN_0066da10` (combat plans) and `FUN_0066e56
 * Marks frontline provinces (`CAirMarshalAI + 0x2715A`, queried by `FUN_0066ce80`) from active fronts and invasion targets.
 * Initializes two per-province `(mult = 1.0, add = 0.0)` arrays (`+0x40` for `NavalStrike`, `+0x138C0` for `AirSupremacy`).
 * Populates those arrays **only** from the time-windowed lists `+0x30DB0` (`FUN_0066eba0`) and `+0x30DC2` (`FUN_0066ead0`).
-* **The sole caller of `FUN_0066ead0` / `FUN_0066eba0` is `FUN_00666ee0`** (amphibious invasion support, active from `arrival - 2 days` to `arrival + 10 days`), which adds:
-  * `AirSupremacy`: `+500,000 * divs` (`10x` on the beach province itself).
-  * `NavalStrike`: `+900,000 * divs`.
+* **The sole callers of `FUN_00666ee0` (`FUN_0066ead0` / `FUN_0066eba0`) are `CAdmiralAI` fleet-spotting/hunting routines** `FUN_00665470` (`0x00665597`) and `FUN_00665ec0` (`0x006660FF`) — **not** `CInvasionAI` — active for 12 days:
+  * `AirSupremacy` (`+0x138C0`): `+500,000 * ships` (up to `+5,000,000 * ships` on the primary sea zone).
+  * `NavalStrike` (`+0x40`): `+900,000 * ships`.
 * Zero `.ai` configuration fields write to these tables.
 
 ---
@@ -267,8 +269,25 @@ Aircraft stationed at an endangered airfield routinely fail to evacuate in time 
 
 ---
 
+## Patch 72 — Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover
+
+Implemented in `.mod` space `VA 0x00DF5000..0x00DF5FFF` (`FO 0x004B0000..0x004B0FFF`, 4,096 B, no PE resize):
+* **Memory map:** `Data_P72` 68 B @ `0x00DF5000`, `Str_P72` 288 B @ `0x00DF5050`, `OwnCoverUnits` 32 B @ `0x00DF51E0`, `StrikeAreaTable` 1,024 B (32 x 32 B) @ `0x00DF5200`, `Code_P72` 2,470 B @ `0x00DF5600..0x00DF5FA5` (90 B free).
+* **7 Hooks:**
+  1. `Hook_P72_Loader` @ `0x00DF0DD8` (5 B) — chains from Patch 71 loader tail, loads 11 `[AirAI]` INI keys.
+  2. `Hook_P72_SeaBypass` @ `0x00DE06B0` (5 B) — removes the `add[prov] > 0` bypass inside `Cave_P50B`.
+  3. `Hook_P72_AirSupApply` @ `0x006A9668` (7 B) — replaces empty sea/river `-1e6f` sentinel with `AirSupEmptySeaPenalty`, scales contested sea `add[prov]` by `AirSupSeaZoneAddScale`, and caps each contested sea sample to `AirSupSeaZoneMaxScore` (preventing transiting bombers over sea from outscoring land strike cover or tripping the `>= 10.0f` 168h lock-in).
+  4. `Hook_P72_RebuildTable` @ `0x0066E2EA` (7 B) — populates `StrikeAreaTable` once per `AIR_SUP` scan (two-pass self + allies; counts `OwnFighterWings` and `pending_plan -> active_plan -> live 0x09` cover).
+  5. `Hook_P72_PostScore` @ `0x00DE0A09` (5 B) — enforces land-only `AirSupHomeBaseBonus` and applies proactive additive strike-cover bonus with self-excluding per-area cap and home-defense reserve check.
+  6. `Hook_P72_Stride` @ `0x00DF07D0` (6 B) — forces `stride = 1` for `AIR_SUP`-only wings when strike areas are active.
+  7. `Hook_P72_ScrambleGuard` @ `0x00672579` (6 B) — restricts `0x09 -> 0x16` (`air_scramble`) conversion to friendly/allied land provinces.
+* **11 `[AirAI]` INI keys (`db/mod_settings.ini`):** `AirSupEmptySeaPenalty = -2.0`, `AirSupSeaZoneAddScale = 0.0`, `AirSupSeaZoneMaxScore = 2.5`, `AirSupHomeBaseBonusLandOnly = 1`, `AirSupScrambleFriendlyLandOnly = 1`, `AirSupStrikeCoverBonus = 3.5`, `AirSupStrikeCoverAreaMult = 0.9`, `AirSupStrikeCoverMaxWings = 2`, `AirSupStrikeCoverAllies = 1`, `AirSupHomeDefenseReserveRatio = 0.25`, `AirSupStrikeCoverStrideOne = 1`.
+
+---
+
 ## See Also
 * [Nuclear Strike AI Architecture & Targeting Engine](nuclear_ai.md)
 * [Front AI Architecture & Evaluation Engine](front_ai.md)
 * [Patch 50 Plan: Air AI Deadlock, Target Filtering & Intel Sampling Fixes](../plans/implemented/patch50_air_ai_fixes.md)
 * [Patch 56: Airbase Evacuation Fixes, Frontline Airbase Avoidance, `@NUKE_*` Priorities & Overrun Air Unit Mode](../plans/implemented/patch56_airbase_evac_nuke_prio_and_overrun_mode.md)
+* [Patch 72: Sea-Zone Air Superiority Fix & Proactive Area-Aware Strike Cover](../plans/implemented/patch72_air_detection_and_sea_air_superiority.md)
